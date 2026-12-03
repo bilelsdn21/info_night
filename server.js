@@ -27,6 +27,12 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 
 const spells = require("./data/spells.json");
 
+// ---- Browsers ask for /favicon.ico on pages without an icon (e.g. dropped challenges): answer with the lightning bolt ----
+app.get("/favicon.ico", (req, res) => {
+  res.type("image/svg+xml").set("Cache-Control", "public, max-age=86400")
+    .send(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">⚡</text></svg>`);
+});
+
 // ---- Health check (Render uses it to know the app is alive) ----
 app.get("/api/health", (req, res) => res.json({ status: "Mischief managed", storage: store.backend, time: new Date() }));
 
@@ -274,7 +280,8 @@ async function serveChallenge(req, res, next) {
   res.send(file.data);
 }
 app.get("/c/:slug/*", wrap(serveChallenge));
-app.get("/c/:slug", (req, res, next) => (safeSlug(req.params.slug) ? res.redirect(301, `/c/${req.params.slug}/`) : next()));
+// "/c/name" (no slash) → "/c/name/". Paths that already end with "/" fall through to the 404 page (no redirect loop).
+app.get("/c/:slug", (req, res, next) => (!req.path.endsWith("/") && safeSlug(req.params.slug) ? res.redirect(301, `/c/${req.params.slug}/`) : next()));
 
 function fileListPage(c, files) {
   const rows = files.map((f) => `<li><a href="${f.path.split("/").map(encodeURIComponent).join("/")}">${esc(f.path)}</a> <span class="muted">${(f.size / 1024).toFixed(1)} KB</span></li>`).join("");
@@ -296,8 +303,9 @@ app.use((req, res) => {
 });
 // ---- errors ----
 app.use((err, req, res, next) => {
-  console.error(err);
+  if (!err.type) console.error(err); // log real bugs only, not bad requests
   if (err.type === "entity.too.large") return res.status(413).json({ error: `File too large (max ${MAX_FILE_MB} MB)` });
+  if (err.type === "entity.parse.failed") return res.status(400).json({ error: "The owl could not read that (invalid JSON)" });
   res.status(500).json({ error: "A spell backfired on the server" });
 });
 
