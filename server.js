@@ -138,3 +138,6 @@ app.use((err, req, res, next) => {
 });
 
 app.listen(PORT, () => console.log(`Monde ouvert : http://localhost:${PORT}  (stockage : ${store.backend})`));
+
+// L'offre gratuite de Render endort le site après 15 minutes sans visite : il se rend visite lui-même.
+if (process.env.RENDER_EXTERNAL_URL) setInterval(() => fetch(process.env.RENDER_EXTERNAL_URL + "/api/health").catch(() => {}), 10 * 60 * 1000);
