@@ -6,6 +6,7 @@ services:
     name: hogwarts-castle
     runtime: node
     plan: free
+    region: frankfurt     # same region as the Neon database (eu-central-1) = fast queries
     buildCommand: npm install
     startCommand: npm start
     healthCheckPath: /api/health

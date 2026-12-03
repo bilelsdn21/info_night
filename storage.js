@@ -85,8 +85,10 @@ function makePgStore(url) {
   return {
     async slugs() { return (await q("SELECT slug FROM ch_meta UNION SELECT DISTINCT slug FROM ch_files")).rows.map((r) => r.slug); },
     async get(slug) {
-      const m = await q("SELECT meta FROM ch_meta WHERE slug=$1", [slug]);
-      const f = await q("SELECT path, size, mtime FROM ch_files WHERE slug=$1 ORDER BY path", [slug]);
+      const [m, f] = await Promise.all([ // in parallel: one network round trip instead of two
+        q("SELECT meta FROM ch_meta WHERE slug=$1", [slug]),
+        q("SELECT path, size, mtime FROM ch_files WHERE slug=$1 ORDER BY path", [slug]),
+      ]);
       if (!m.rows.length && !f.rows.length) return null;
       return { slug, meta: m.rows[0]?.meta || {}, files: f.rows.map((r) => ({ path: r.path, size: r.size, mtime: Number(r.mtime) })) };
     },
@@ -118,8 +120,8 @@ const store = {
   async slugs() { return [...new Set([...(await fsStore.slugs()), ...(pg ? await pg.slugs() : [])])]; },
   async get(slug) { return (pg && (await pg.get(slug))) || fsStore.get(slug); },
   async readFile(slug, rel) {
-    if (pg && (await pg.get(slug))) return pg.readFile(slug, rel);
-    return fsStore.readFile(slug, rel);
+    // one query: try the database, fall back to the committed challenges/ folder
+    return (pg && (await pg.readFile(slug, rel))) || fsStore.readFile(slug, rel);
   },
   async saveMeta(slug, meta) { return (pg || fsStore).saveMeta(slug, meta); },
   async saveFile(slug, rel, buf) { return (pg || fsStore).saveFile(slug, rel, buf); },
