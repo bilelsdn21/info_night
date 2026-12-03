@@ -1,0 +1,13 @@
+{
+  "title": "The Staircase Cipher",
+  "author": "The Castle",
+  "house": "",
+  "type": "Cipher",
+  "icon": "🗝️",
+  "description": "A locked door on a moving staircase. Turn the cipher wheel to decode two secret passwords.",
+  "url": "",
+  "location": "staircases",
+  "intro": "",
+  "solve": true,
+  "castle": true
+}

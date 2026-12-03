@@ -1,10 +1,13 @@
 {
-  "title": "Potion Mixer (example)",
-  "author": "The Captain",
-  "house": "slytherin",
-  "type": "Game",
+  "title": "Potion Mixer",
+  "author": "The Castle",
+  "house": "",
+  "type": "Puzzle",
   "icon": "⚗️",
-  "description": "Example challenge showing the folder format. Mix three ingredients to brew a potion. Delete this folder once real challenges arrive.",
+  "description": "The labels have been swapped. Read the old recipe book and brew all three potions.",
   "url": "",
-  "location": "potions"
+  "location": "potions",
+  "intro": "",
+  "solve": true,
+  "castle": true
 }

@@ -116,6 +116,8 @@ function summarize(c) {
     url: m.url || "",
     location: m.location || "",
     intro: m.intro || "",
+    solve: Boolean(m.solve),   // relic only when the challenge calls StoryFrame.complete()
+    castle: Boolean(m.castle), // a puzzle of the castle itself (not a team project)
     created: m.created || 0,
     hasIndex: c.files.some((f) => f.path === "index.html"),
     fileCount: c.files.length,
@@ -158,6 +160,7 @@ app.post("/api/drop/:slug/meta", dropGuard, wrap(async (req, res) => {
     url,
     location: str(b.location, 40),
     intro: str(b.intro, 600),
+    solve: Boolean(b.solve) && !url, // a link-only challenge can't report a win
     created: old.created || Date.now(),
     updated: Date.now(),
   };

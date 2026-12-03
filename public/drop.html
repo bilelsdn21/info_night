@@ -84,6 +84,7 @@
           <input type="file" id="in-files" multiple hidden>
           <ul class="files" id="list" aria-live="polite"></ul>
           <label class="flex" style="margin-top:1rem;font-size:1rem"><input type="checkbox" id="replace" checked> Replace my previous upload (delete the old files first)</label>
+          <label class="flex" style="margin-top:.6rem;font-size:1rem;align-items:flex-start;flex-wrap:nowrap"><input type="checkbox" id="solve" style="margin-top:.35rem"> <span>🧩 <strong>Players must solve it</strong> to earn the relic. When the player wins, my code calls <code>StoryFrame.complete()</code>.</span></label>
         </div>
 
         <div id="link-part" hidden>
@@ -140,7 +141,7 @@
     if (pre) Promise.all([Magic.api("/api/challenges/" + encodeURIComponent(pre)), locReady]).then(([c]) => {
       $("title").value = c.title; $("slug").value = c.slug; slugTouched = true; $("author").value = c.author;
       $("house").value = c.house; $("type").value = c.type; $("icon").value = c.icon; $("description").value = c.description;
-      $("location").value = c.location || ""; $("intro").value = c.intro || "";
+      $("location").value = c.location || ""; $("intro").value = c.intro || ""; $("solve").checked = !!c.solve;
       if (c.url && !c.fileCount) { document.querySelector('[value="link"]').click(); $("url").value = c.url; }
       updateSlug();
     }).catch(() => {});
@@ -220,7 +221,7 @@
         await Magic.api(`/api/drop/${slug}/meta`, { method: "POST", headers, body: {
           title: $("title").value, author: $("author").value, house: $("house").value, type: $("type").value,
           icon: $("icon").value, description: $("description").value, url: linkMode ? $("url").value : "",
-          location: $("location").value, intro: $("intro").value } });
+          location: $("location").value, intro: $("intro").value, solve: !linkMode && $("solve").checked } });
 
         if (!linkMode) {
           let done = 0, failed = 0, next = 0;

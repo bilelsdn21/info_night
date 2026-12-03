@@ -703,5 +703,7 @@
 
   window.Magic = { toast, letter, setHouse, setTheme, candles, sparkleAt, footprints, api, patronus, openPalette, store, quest, ink, tilt, flyTo, reveals,
     confirm: confirmBox, celebrate, countUps, countdowns, options: toggleOptions,
-    sfx, ambient, say, stopSay, listen, get soundOn() { return OPTS.sound === "on"; } };
+    sfx, ambient, say, stopSay, listen, get soundOn() { return OPTS.sound === "on"; },
+    // a challenge calls this when the player wins (same as StoryFrame.complete())
+    complete: () => window.StoryFrame && window.StoryFrame.complete() };
 })();

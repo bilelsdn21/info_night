@@ -1,0 +1,13 @@
+{
+  "title": "The Sphinx's Riddles",
+  "author": "The Castle",
+  "house": "",
+  "type": "Riddle",
+  "icon": "🦁",
+  "description": "A stone sphinx guards the Restricted Section. Answer its three riddles to recover the relic.",
+  "url": "",
+  "location": "library",
+  "intro": "",
+  "solve": true,
+  "castle": true
+}

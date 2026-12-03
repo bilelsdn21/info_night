@@ -2,13 +2,24 @@
 //  STORY FRAME — injected automatically by the server into every
 //  page of a dropped challenge (/c/<slug>/...). Teammates do nothing.
 //  • grants the chapter's relic to the visitor
-//  • shows a small ribbon: chapter, relic, ← chapter · map · next →
+//      - normal challenge: as soon as the page is visited
+//      - "must be solved" challenge: only when the page calls
+//            StoryFrame.complete();
+//  • shows a small ribbon: chapter, relic, ← chapter · grounds · next →
 //  Lives in a Shadow DOM so it never clashes with the challenge's CSS.
 // =============================================================
 (function () {
   "use strict";
   const me = document.currentScript;
   const slug = me && me.dataset.slug;
+
+  // Always defined, so challenge code can call it safely (even in previews)
+  let pendingWin = false, onWin = null;
+  window.StoryFrame = window.StoryFrame || {
+    slug,
+    complete() { if (onWin) onWin(); else pendingWin = true; }, // the player solved the challenge
+  };
+
   if (!slug || window.__storyFrame) return;
   // inside a preview (chapter "peek" or the Professor's Office): no relic, no ribbon
   try { if (window.self !== window.top) return; } catch { return; }
@@ -24,6 +35,7 @@
   };
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const has = () => { try { return (JSON.parse(ls.get("quest-relics", "[]")) || []).includes(slug); } catch { return false; } };
 
   function collect() {
     if (window.Magic && window.Magic.quest) return window.Magic.quest.collect(slug);
@@ -39,8 +51,10 @@
     const ch = story.chapters.find((c) => c.slug === slug);
     if (!ch) return;
     ls.set("quest-total", String(story.chapters.length));
-    const isNew = collect();
-    if (ss.get("frame-hidden")) return;
+    ls.set("quest-chapters", JSON.stringify(story.chapters.map((c) => c.slug)));
+
+    const locked = ch.solve && !has();          // a riddle not solved yet
+    const isNew = locked ? false : collect();   // normal challenge: the visit is enough
 
     const host = document.createElement("div");
     host.setAttribute("data-story-frame", "");
@@ -66,7 +80,9 @@
         .place { font: italic 15px "Cormorant Garamond", Georgia, serif; margin: 0 0 10px; }
         .found { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 8px; background: rgba(212,175,55,.25); margin-bottom: 12px;
           font: 15px "Cormorant Garamond", Georgia, serif; }
+        .found.lock { background: rgba(60,40,90,.12); }
         .found .r { font-size: 28px; ${reduce ? "" : "animation: glow 1.6s ease-in-out infinite alternate;"} }
+        .found.lock .r { animation: none; filter: grayscale(1) brightness(.55); }
         @keyframes glow { to { filter: drop-shadow(0 0 10px #d4af37); transform: scale(1.1); } }
         .row { display: flex; gap: 6px; flex-wrap: wrap; }
         a.b { flex: 1; text-align: center; text-decoration: none; font: 600 12px "Cinzel", Georgia, serif; padding: 8px 6px; border-radius: 8px;
@@ -74,7 +90,7 @@
         a.b.main { background: linear-gradient(180deg, #f7e08a, #c99a2e); }
         a.b:hover { filter: brightness(1.05); }
         .x { position: absolute; top: 6px; right: 8px; border: 0; background: none; font-size: 16px; cursor: pointer; color: #7a5c12; }
-        .burst { animation: burst .9s ease-out; }
+        .burst { animation: burst .9s ease-out 2; }
         @keyframes burst { 0% { box-shadow: 0 0 0 0 rgba(212,175,55,.9), 0 8px 24px rgba(0,0,0,.35); } 100% { box-shadow: 0 0 0 26px rgba(212,175,55,0), 0 8px 24px rgba(0,0,0,.35); } }
       </style>
       <div class="wrap">
@@ -83,8 +99,7 @@
           <div class="k">Chapter ${esc(ch.roman)} of ${story.chapters.length}</div>
           <h3>${esc(ch.title)}</h3>
           <p class="place">${esc(ch.location.icon)} ${esc(ch.location.name)}</p>
-          <div class="found"><span class="r" aria-hidden="true">${esc(ch.relicIcon)}</span>
-            <span>${isNew ? "You found the" : "You hold the"} <strong>${esc(ch.relic)}</strong>!</span></div>
+          <div class="found" id="state" role="status"></div>
           <div class="row">
             <a class="b" href="/chapter/${esc(ch.slug)}">← Chapter</a>
             <a class="b" href="/">🏰 Grounds</a>
@@ -93,20 +108,44 @@
           </div>
         </div>
         <button class="pill" id="pill" aria-expanded="false" aria-controls="panel">
-          <span class="ic" aria-hidden="true">${esc(ch.relicIcon)}</span>
+          <span class="ic" id="pill-ic" aria-hidden="true"></span>
           <span>${esc(ch.roman)} · ${esc(ch.location.name.replace(/^The /, ""))}</span>
         </button>
       </div>`;
 
-    const pill = root.getElementById("pill"), panel = root.getElementById("panel");
+    const pill = root.getElementById("pill"), panel = root.getElementById("panel"), state = root.getElementById("state");
     const toggle = (open) => { panel.hidden = !open; pill.setAttribute("aria-expanded", open); };
+    function render(lockedNow, fresh) {
+      state.className = "found" + (lockedNow ? " lock" : "");
+      state.innerHTML = lockedNow
+        ? `<span class="r" aria-hidden="true">${esc(ch.relicIcon)}</span><span>🧩 Solve this challenge to recover the <strong>${esc(ch.relic)}</strong>.</span>`
+        : `<span class="r" aria-hidden="true">${esc(ch.relicIcon)}</span><span>${fresh ? "You found the" : "You hold the"} <strong>${esc(ch.relic)}</strong>!</span>`;
+      root.getElementById("pill-ic").textContent = lockedNow ? "🔒" : ch.relicIcon;
+    }
+    render(locked, isNew);
     pill.addEventListener("click", () => toggle(panel.hidden));
-    root.getElementById("x").addEventListener("click", () => { ss.set("frame-hidden", "1"); host.remove(); });
+    root.getElementById("x").addEventListener("click", () => { ss.set("frame-hidden", "1"); host.style.display = "none"; });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape") toggle(false); });
+    if (ss.get("frame-hidden")) host.style.display = "none";
 
-    if (isNew) { // first visit: celebrate briefly, then fold away
+    // the challenge reports a win → the relic is earned
+    onWin = () => {
+      if (!ch.solve || has()) return;
+      collect();
+      host.style.display = "";
+      render(false, true);
+      toggle(true); pill.classList.remove("burst"); void pill.offsetWidth; pill.classList.add("burst");
+      if (window.Magic && window.Magic.toast) window.Magic.toast(`${ch.relicIcon} ${ch.relic} recovered!`);
+      setTimeout(() => toggle(false), 9000);
+    };
+    if (pendingWin) { pendingWin = false; onWin(); }
+
+    if (isNew) { // first visit of a normal challenge: celebrate briefly, then fold away
       setTimeout(() => { toggle(true); pill.classList.add("burst"); }, 600);
       setTimeout(() => toggle(false), 6500);
+    } else if (locked) { // a riddle: show the goal once, then fold away
+      setTimeout(() => toggle(true), 700);
+      setTimeout(() => toggle(false), 5000);
     }
   }).catch(() => {});
 })();

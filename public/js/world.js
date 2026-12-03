@@ -1045,7 +1045,7 @@
       const got = M.quest.has(it.slug);
       kicker = `Chapter ${it.ch.roman} · ${it.name}`;
       title = it.ch.title;
-      sub = `by ${it.ch.author} · ${got ? `${it.ch.relicIcon} ${it.ch.relic} recovered` : "a relic is hidden here"}`;
+      sub = `by ${it.ch.author} · ${got ? `${it.ch.relicIcon} ${it.ch.relic} recovered` : it.ch.solve ? "🧩 solve it to recover the relic" : "a relic is hidden here"}`;
     } else if (it.kind === "npc") { kicker = "A friendly ghost"; title = "Talk to the ghost"; sub = "It knows where the ink trail leads…"; }
     else { kicker = "Place"; title = it.name; sub = it.text; }
     const verb = it.kind === "npc" ? "Talk" : "Enter";

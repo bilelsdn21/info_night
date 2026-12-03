@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Sphinx's Riddles</title>
+  <meta name="description" content="Answer the stone sphinx's three riddles.">
+  <link rel="stylesheet" href="/css/magic.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header id="nav"></header>
+  <main id="main" class="section">
+    <div class="container sphinx-page">
+      <p class="kicker">The Library · Restricted Section</p>
+      <h1 class="gold-text">The Sphinx's Riddles</h1>
+
+      <div class="sphinx" aria-hidden="true">
+        <div class="face">🦁</div>
+        <div class="eyes"><span></span><span></span></div>
+      </div>
+      <p class="says" id="says" aria-live="polite">“Three riddles guard this door. Answer them all, and the relic is yours.”</p>
+
+      <ol class="seals" aria-label="Riddles solved">
+        <li data-i="0"><span>I</span></li><li data-i="1"><span>II</span></li><li data-i="2"><span>III</span></li>
+      </ol>
+
+      <section class="parchment scroll riddle" id="riddle-box">
+        <p class="r-num" id="r-num">Riddle I</p>
+        <p class="r-text" id="r-text"></p>
+        <form id="form" class="answer-row" autocomplete="off">
+          <label class="sr-only" for="answer">Your answer</label>
+          <input class="input" id="answer" placeholder="Your answer…" maxlength="40" required>
+          <button class="btn btn-gold" type="submit">Answer</button>
+        </form>
+        <div class="flex tools">
+          <button class="btn btn-sm btn-ghost" id="hint" type="button">💡 A hint, please</button>
+          <button class="btn btn-sm btn-ghost" id="listen" type="button">🔊 Listen</button>
+        </div>
+        <p class="hint-text" id="hint-text" aria-live="polite"></p>
+      </section>
+
+      <section class="parchment victory" id="victory" hidden>
+        <h2>The sphinx bows its head.</h2>
+        <p>“Wise you are. Take what you came for.” A silver quill floats down from the highest shelf.</p>
+        <p class="relic" aria-hidden="true">🪶</p>
+        <p><a class="btn btn-gold" href="/">🏰 Back to the grounds</a></p>
+      </section>
+    </div>
+  </main>
+  <footer id="footer"></footer>
+  <script src="/js/magic.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

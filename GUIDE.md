@@ -49,7 +49,8 @@ challenges/                    ← one folder per challenge (created by the Drop
 │   ├── index.html             ← main page (REQUIRED to open as a site)
 │   ├── style.css
 │   └── img/cat.png
-└── example-potions/           ← example, delete it once real ones arrive
+├── castle-sphinx/ …           ← the 4 castle puzzles (keep them, or delete to remove)
+└── example-potions/           ← the Potion Mixer puzzle (also a good example to copy)
 ```
 
 | URL | What it does |
@@ -124,6 +125,28 @@ The database is on **Neon** (free, outside Render, so no Render database limit).
 - To move a place: edit `LOC` (story locations) or `PLACES` (site pages) at the top of `public/js/world.js`.
 - **Interactive extras:** a 👻 friendly ghost wanders the grounds and gives spoken hints (walk up, press `E`); a ✨ golden orb flutters over the meadow, and catching it gives **+5 points** to your house; casting a spell (`F`, or the spell **Revelio**) deep in the Forbidden Forest reveals a 🚪 hidden door.
 - **Sound & voice:** 🔊 in the HUD turns on night ambience and sound effects (all generated live, no audio files). The **narrator** reads the prologue, the chapters (🔊 Listen buttons) and the ghost's hints aloud with the browser's own voice. Both can be switched off in ⚙️ Options.
+
+### 🧩 Castle puzzles and "earned" relics
+
+Four puzzles belong to the castle itself and live in the repo (`challenges/castle-*` and `challenges/example-potions`). They are chapters like the others, but the relic is only given when the player **solves** them:
+
+| Chapter | Location | The puzzle | Solution (for you, not for the professor 😉) |
+|---|---|---|---|
+| The Sphinx's Riddles | 📚 Library | 3 riddles (English or French answers accepted) | book · footsteps · dawn |
+| Potion Mixer | ⚗️ Potions Dungeon | brew the 3 recipes of the book | 🌙🌿💧 · 🍄🐸🔥 · 🌿🔥💧 |
+| The Staircase Cipher | 🪜 Moving Staircases | Caesar cipher wheel, 2 locks | wheel on 3 → ALOHOMORA · wheel on 13 → LUMOS |
+| The Star Chart | 🔭 Astronomy Tower | light the stars from faintest to brightest | smallest → biggest draws ⚡ |
+
+- The Professor's Office marks them **🏰 Castle puzzle** and leaves them out of the project statistics.
+- Don't want them? Delete their folders and push; the story re-numbers itself.
+
+**Make your own project a puzzle:** in the Drop Zone tick **🧩 Players must solve it**, and in your code, when the player wins, call:
+```js
+window.StoryFrame && StoryFrame.complete(); // grants this chapter's relic
+```
+(Until then the ribbon shows 🔒 "Solve this challenge".) See any `challenges/castle-*/app.js` for a complete example.
+
+⚠ If your page loads `/css/magic.css` + `/js/magic.js`, don't reuse these names for your own elements: ids `sky`, `nav`, `footer`, `main`, and the class `star`. They belong to the castle (a puzzle of ours broke exactly like that).
 
 ### 📋 The Professor's Office (`/professor`)
 Built for the professor / jury who evaluates the projects. It's also a building by the castle gates, and the title screen has a "I'm a professor" button.
@@ -416,7 +439,8 @@ Tonight's challenges can be anything. Here's how to quickly "Hogwarts-ify" commo
 ---
 
 ## 8. Final checklist ✅
-- [ ] `example-potions` deleted, every challenge appears in `/challenges` and on the `/quest` map **on the Render URL**
+- [ ] Every team challenge appears in `/challenges` and on the grounds **on the Render URL** (castle puzzles kept or deleted on purpose)
+- [ ] Played the 4 castle puzzles once (solutions in the 🧩 section) so you can help the professor
 - [ ] Walked through the whole story once (Chapter I → last → ending), then cast `Obliviate` before the jury arrives
 - [ ] Online Drop Zone closed (`DROP_PASSWORD` removed) before judging
 - [ ] Captain ran `npm run ship` after the last drop

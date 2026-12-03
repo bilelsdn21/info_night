@@ -165,7 +165,7 @@
         : `
           <span class="relic-icon" aria-hidden="true">${ch.relicIcon}</span>
           <h3 style="margin:.8rem 0 .4rem">A relic is hidden here…</h3>
-          <p class="muted">Enter the challenge to recover the <strong>${esc(ch.relic)}</strong>.</p>`;
+          <p class="muted">${ch.solve ? "🧩 Enter and <strong>solve</strong> the challenge" : "Enter the challenge"} to recover the <strong>${esc(ch.relic)}</strong>.</p>`;
       if (found && inkOutro) Magic.ink($("outro"), ch.outro);
     }
 

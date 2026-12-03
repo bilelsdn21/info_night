@@ -1,0 +1,34 @@
+.cipher-page { max-width: 760px; text-align: center; }
+.kicker { font: 600 .8rem var(--font-head); letter-spacing: .35em; text-transform: uppercase; color: var(--text-dim); }
+.cipher-page h1 { font-size: clamp(2rem, 6vw, 3.2rem); }
+.lead { font-size: 1.2rem; font-style: italic; color: var(--text-dim); max-width: 620px; margin: 0 auto 1rem; }
+.steps-row { display: flex; gap: 12px; justify-content: center; margin-bottom: 1.4rem; }
+.lock { font: 600 .85rem var(--font-head); padding: .4rem .9rem; border-radius: 99px; border: 1px solid var(--border); background: var(--surface); }
+.lock.open { border-color: var(--gold); background: rgba(212,175,55,.2); box-shadow: var(--glow); }
+.lock.now { outline: 2px dashed var(--gold); outline-offset: 3px; }
+
+#stage { text-align: center; }
+.clue-k, .decoded-k { font: 600 .75rem var(--font-head); letter-spacing: .25em; text-transform: uppercase; color: #7a5c12; margin: 0; }
+.clue { font-size: 1.3rem; font-style: italic; margin: .3rem 0 .6rem; }
+.coded { font: 700 clamp(1.5rem, 5vw, 2.2rem) ui-monospace, Consolas, monospace; letter-spacing: .25em; color: #7a1f12; margin: .2rem 0 1rem; }
+.decoded { font: 700 clamp(1.5rem, 5vw, 2.2rem) ui-monospace, Consolas, monospace; letter-spacing: .25em; color: #1f4d2e; margin: .2rem 0 1rem; min-height: 1.3em; transition: color .3s; }
+
+.wheel-wrap { display: flex; align-items: center; justify-content: center; gap: 12px; margin: .4rem 0 1rem; }
+.wheel { width: min(300px, 70vw); aspect-ratio: 1; }
+.wheel svg { width: 100%; height: 100%; display: block; }
+.wheel .outer { fill: #3b2a1e; stroke: #c9a14a; stroke-width: 4; }
+.wheel .inner { fill: #f3e6c4; stroke: #8a6a17; stroke-width: 3; }
+.wheel .hub { fill: #2a1d4a; stroke: #c9a14a; stroke-width: 3; }
+.wheel text { font: 700 15px "Cinzel", Georgia, serif; text-anchor: middle; dominant-baseline: central; }
+.wheel .o-l { fill: #f6e7b8; }
+.wheel .i-l { fill: #3b230a; }
+.wheel .shift { fill: #ffd36b; font-size: 34px; dominant-baseline: auto; }
+.inner-g { transition: transform .45s cubic-bezier(.3, 1.4, .5, 1); }
+.turn { color: var(--ink) !important; border-color: #8a6a17; font-size: 1.1rem; }
+
+.answer-row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.answer-row .input { flex: 1; max-width: 340px; min-width: 180px; text-align: center; letter-spacing: .15em; text-transform: uppercase; background: rgba(255,255,255,.65); color: var(--ink); border-color: #8a6a17; }
+#stage .btn-ghost { color: var(--ink) !important; border-color: #8a6a17; }
+.hint-text { color: #5a3a0a; font-style: italic; min-height: 1.4em; margin: .8rem 0 0; }
+.victory { margin-top: 1.5rem; }
+.victory .relic { font-size: 5rem; margin: .5rem 0; animation: float 3s ease-in-out infinite; filter: drop-shadow(0 0 20px #d4af37); }

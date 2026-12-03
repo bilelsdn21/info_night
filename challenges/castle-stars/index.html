@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Star Chart</title>
+  <meta name="description" content="Light the stars in the right order to reveal the lost constellation.">
+  <link rel="stylesheet" href="/css/magic.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header id="nav"></header>
+  <main id="main" class="section">
+    <div class="container stars-page">
+      <p class="kicker">The Astronomy Tower · Top of the stairs</p>
+      <h1 class="gold-text">The Star Chart</h1>
+      <div class="parchment note">
+        <p>Under a broken telescope, an old star chart. In faded ink:</p>
+        <p class="riddle">“Begin with the faintest whisper of light and end with the loudest.<br>Link them, and the sky will show you the mark of the castle.”</p>
+      </div>
+
+      <div class="sky-box">
+        <svg id="chart" viewBox="0 0 600 420" role="group" aria-label="The night sky. Light the stars in order."></svg>
+        <p class="status" id="status" aria-live="polite">Click the first star.</p>
+      </div>
+      <p class="flex" style="justify-content:center">
+        <button class="btn btn-sm btn-ghost" id="hint" type="button">💡 Show me the next star</button>
+        <button class="btn btn-sm btn-ghost" id="reset" type="button">↺ Start again</button>
+        <button class="btn btn-sm btn-ghost" id="listen" type="button">🔊 Listen</button>
+      </p>
+
+      <section class="parchment victory" id="victory" hidden>
+        <h2>⚡ The mark of the castle!</h2>
+        <p>The constellation blazes across the sky, and the stars slide back into their places. On the chart, a new star points the way home.</p>
+        <p class="relic" aria-hidden="true">🌌</p>
+        <p><a class="btn btn-gold" href="/">🏰 Back to the grounds</a></p>
+      </section>
+    </div>
+  </main>
+  <footer id="footer"></footer>
+  <script src="/js/magic.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

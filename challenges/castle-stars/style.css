@@ -1,0 +1,26 @@
+.stars-page { max-width: 760px; text-align: center; }
+.kicker { font: 600 .8rem var(--font-head); letter-spacing: .35em; text-transform: uppercase; color: var(--text-dim); }
+.stars-page h1 { font-size: clamp(2rem, 6vw, 3.2rem); }
+.note { text-align: center; margin-bottom: 1.4rem; }
+.note p { margin: 0; }
+.note .riddle { font-size: 1.3rem; font-style: italic; margin-top: .4rem; }
+
+.sky-box { border-radius: var(--radius); overflow: hidden; border: 2px solid var(--gold); box-shadow: var(--shadow), var(--glow);
+  background: radial-gradient(ellipse at 50% 20%, #1d2552, #070a1a 75%); margin-bottom: 1rem; }
+#chart { display: block; width: 100%; height: auto; touch-action: manipulation; }
+#chart .dust { fill: #fff; }
+#chart .sky-star { cursor: pointer; outline: none; }
+#chart .sky-star circle.core { fill: #fff; transition: fill .3s, filter .3s; }
+#chart .sky-star circle.halo { fill: transparent; }
+#chart .sky-star:hover circle.core, #chart .sky-star:focus-visible circle.core { fill: #ffe9a8; }
+#chart .sky-star:focus-visible circle.halo { stroke: #d4af37; stroke-width: 2; stroke-dasharray: 4 4; }
+#chart .sky-star.lit circle.core { fill: #ffd36b; filter: drop-shadow(0 0 8px #ffb300); }
+#chart .sky-star.hint circle.halo { stroke: #8ab4ff; stroke-width: 2; animation: pulse-h 1s ease-out 3; }
+@keyframes pulse-h { from { stroke-opacity: 1; } to { stroke-opacity: 0; } }
+#chart .link { stroke: #ffd36b; stroke-width: 3; stroke-linecap: round; filter: drop-shadow(0 0 6px #ffb300); }
+#chart.done .link { stroke-width: 5; animation: blaze 1.2s ease-in-out infinite alternate; }
+@keyframes blaze { to { stroke: #fff6cf; } }
+.status { margin: 0; padding: .6rem; font: 600 .95rem var(--font-head); color: #e8dfc8; background: rgba(0,0,0,.35); }
+.stars-page .btn-ghost { margin: 0 .2rem; }
+.victory { margin-top: 1.5rem; }
+.victory .relic { font-size: 5rem; margin: .5rem 0; animation: float 3s ease-in-out infinite; filter: drop-shadow(0 0 20px #8ab4ff); }

@@ -179,12 +179,13 @@
     const scoreClass = (s) => (s >= 80 ? "good" : s >= 55 ? "mid" : "low");
 
     function renderStats() {
-      const teams = new Set(projects.map((p) => p.author.toLowerCase())).size;
-      const files = projects.reduce((a, p) => a + p.fileCount, 0), size = projects.reduce((a, p) => a + p.size, 0);
-      const scores = projects.map((p) => scoreOf(p.slug)).filter((s) => s != null);
+      const team = projects.filter((p) => !p.castle); // castle puzzles are not team projects
+      const teams = new Set(team.map((p) => p.author.toLowerCase())).size;
+      const files = team.reduce((a, p) => a + p.fileCount, 0), size = team.reduce((a, p) => a + p.size, 0);
+      const scores = team.map((p) => scoreOf(p.slug)).filter((s) => s != null);
       const rs = Object.values(ratings), avgR = rs.length ? (rs.reduce((a, r) => a + r.avg * r.count, 0) / rs.reduce((a, r) => a + r.count, 0)).toFixed(1) : "–";
       $("stats").innerHTML = [
-        ["📜", projects.length, "Projects"], ["👥", teams, "Teams"], ["📁", files, "Files"], ["⚖️", kb(size), "Total weight"],
+        ["📜", team.length, "Projects"], ["👥", teams, "Teams"], ["📁", files, "Files"], ["⚖️", kb(size), "Total weight"],
         ["✅", scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) + "%" : "–", "Avg. quality"], ["⭐", avgR, "Avg. rating"],
       ].map(([i, v, l]) => `<div class="stat"><span class="stat-value">${typeof v === "number" ? `<span data-count="${v}">0</span>` : v}</span><span class="stat-label">${i} ${l}</span></div>`).join("");
       Magic.countUps($("stats"));
@@ -198,7 +199,7 @@
       if (by === "rating") list = list.slice().sort((a, b) => (ratings[b.slug]?.avg ?? 0) - (ratings[a.slug]?.avg ?? 0));
       if (by === "files") list = list.slice().sort((a, b) => b.fileCount - a.fileCount);
       if (by === "new") list = list.slice().sort((a, b) => b.updated - a.updated);
-      return list;
+      return [...list.filter((p) => !p.castle), ...list.filter((p) => p.castle)]; // team projects first, castle puzzles last
     }
     function renderList() {
       const list = sorted();
@@ -206,7 +207,7 @@
         const s = scoreOf(p.slug), r = ratings[p.slug];
         return `<li><button class="pitem" role="option" data-slug="${esc(p.slug)}" aria-selected="${p.slug === current}">
           <span class="ic" aria-hidden="true">${esc(p.icon)}</span>
-          <span style="min-width:0"><b>${esc(p.roman)} · ${esc(p.title)}</b><small>${p.house ? EMO[p.house] + " " : ""}${esc(p.author)} · ${esc(p.type)}</small>
+          <span style="min-width:0"><b>${esc(p.roman)} · ${esc(p.title)}</b><small>${p.castle ? "🏰 Castle puzzle · not a team project" : `${p.house ? EMO[p.house] + " " : ""}${esc(p.author)} · ${esc(p.type)}`}</small>
             ${r ? `<span class="stars-mini" aria-label="Rated ${r.avg} of 5">${starsTxt(r.avg)} (${r.count})</span>` : ""}</span>
           ${s != null ? `<span class="score ${scoreClass(s)}" title="Automatic quality report">${s}%</span>` : `<span class="score mid" title="Hosted elsewhere">↗</span>`}
         </button></li>`;
