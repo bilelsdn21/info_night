@@ -108,3 +108,43 @@ form small { font-weight: 400; color: var(--gris); }
 #persos span { font-size: 0.9rem; }
 #perso-dit { grid-column: 1 / -1; margin: 0.4rem 0 0; min-height: 1.6em; }
 @media (max-width: 420px) { #persos canvas { width: 60px; height: 68px; } #persos span { font-size: 0.75rem; } }
+
+/* ---------- un style par personnage : l'interface de son époque ---------- */
+/* Cube, 2006–2015 : fenêtres, dégradés brillants, gros pixels */
+[data-perso="0"] { font-family: Verdana, Tahoma, sans-serif; font-size: 0.97rem; }
+[data-perso="0"] #scene, [data-perso="0"] #plan { image-rendering: pixelated; }
+[data-perso="0"] button:not(#persos button), [data-perso="0"] .fort, [data-perso="0"] summary { border: 1px solid #1d4f91 !important; border-radius: 5px !important; color: #0b2a52 !important; background: linear-gradient(#fdfeff, #d3e5f9 49%, #abcdf1 50%, #dcefff) !important; box-shadow: inset 0 1px #fff, 0 1px 3px #0006; }
+[data-perso="0"] button:hover { filter: brightness(1.07); }
+[data-perso="0"] dialog { border: 4px solid #1f5fcb; border-radius: 9px 9px 2px 2px; background: #efecdd; }
+[data-perso="0"] dialog[open] { display: flex; flex-direction: column; }
+[data-perso="0"] dialog h2 { order: -1; margin: -1.7rem -1.7rem 1.2rem; padding: 0.5rem 1rem; font-size: 1.1rem; color: #fff; text-shadow: 1px 1px #0a2f7a; background: linear-gradient(#4b93f5, #1a5ad0 12%, #1650bd 80%, #1048ad); }
+[data-perso="0"] .invite, [data-perso="0"] #annonce { border: 2px solid #1f5fcb; border-radius: 5px; background: #ffffe1; }
+[data-perso="0"] .score { border: 2px outset #7fb0ee; border-radius: 0; background: #0b2f6b; }
+[data-perso="0"] #plan { border: 4px ridge #cfe0f5; border-radius: 0; }
+
+/* Bulle, 2016–2025 : aplats, pilules, bulles de discussion */
+[data-perso="1"] { font-family: system-ui, "Segoe UI", Roboto, sans-serif; }
+[data-perso="1"] #scene { filter: saturate(1.45) contrast(1.06); }
+[data-perso="1"] button:not(#persos button), [data-perso="1"] .fort, [data-perso="1"] summary { border-radius: 99px !important; background: #fff; color: #101820; font-weight: 600; }
+[data-perso="1"] button:not(#persos button):hover { background: #ffe3ee; }
+[data-perso="1"] button.fort, [data-perso="1"] a.fort, [data-perso="1"] .invite button { background: #c81e5b !important; color: #fff !important; }
+[data-perso="1"] dialog { border-radius: 30px; background: #fff; }
+[data-perso="1"] dialog h2 { font-weight: 800; letter-spacing: -0.03em; }
+[data-perso="1"] .invite, [data-perso="1"] #annonce { background: #fff; border-radius: 26px 26px 26px 6px; }
+[data-perso="1"] .score { border-radius: 99px; padding-inline: 1.5rem; background: #c81e5b; }
+[data-perso="1"] #plan { border-radius: 26px; }
+
+/* Écho, 2026–2035 : le style par défaut */
+
+/* Pousse, 2036–2046 : plus de cadres, des formes qui poussent */
+[data-perso="3"] { font-weight: 400; }
+[data-perso="3"] button:not(#persos button), [data-perso="3"] .fort, [data-perso="3"] summary { border-radius: 22px 6px 22px 6px !important; background: #c5f3da; color: #063f2d; }
+[data-perso="3"] button:not(#persos button):hover { background: #a6ebc6; border-radius: 6px 22px 6px 22px !important; }
+[data-perso="3"] button.fort, [data-perso="3"] a.fort, [data-perso="3"] .invite button { background: #0b5a40 !important; color: #eafff4 !important; }
+[data-perso="3"] button { transition: border-radius 0.35s, background 0.35s; }
+[data-perso="3"] dialog { border-radius: 64px 14px 64px 14px; padding: 2rem 2.2rem; background: #e9fbf1; }
+[data-perso="3"] dialog h2 { font-weight: 400; letter-spacing: 0.01em; }
+[data-perso="3"] .invite, [data-perso="3"] #annonce { border-radius: 34px 8px 34px 8px; background: #e9fbf1; }
+[data-perso="3"] .score { background: none; padding-left: 0; color: #c9ffe6; text-shadow: 0 0 6px #04231a, 0 0 14px #04231a, 0 1px 3px #000; }
+[data-perso="3"] #plan { border: 0; border-radius: 48px 10px 48px 10px; }
+#persos button[aria-pressed="true"] { color: #fff; }

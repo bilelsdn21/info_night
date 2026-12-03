@@ -32,8 +32,10 @@ let g = cv.getContext("2d");
 const nuit = document.createElement("canvas"), n = nuit.getContext("2d");
 let dpr = 1, zoom = 1, vw = 0, vh = 0;
 const cam = { x: 0, y: 0 };
+let K = 1; // en 2006, gros pixels et gros caractères
 function taille() {
-  dpr = Math.min(2, devicePixelRatio || 1); cv.width = innerWidth * dpr; cv.height = innerHeight * dpr;
+  const pixels = document.body.dataset.perso === "0"; K = pixels ? 1.3 : 1;
+  dpr = pixels ? 0.5 : Math.min(2, devicePixelRatio || 1); cv.width = innerWidth * dpr; cv.height = innerHeight * dpr;
   zoom = Math.max(innerWidth < 700 ? 0.78 : 1.08, innerWidth / L, innerHeight / H); vw = innerWidth / zoom; vh = innerHeight / zoom;
   nuit.width = Math.ceil(innerWidth / 2); nuit.height = Math.ceil(innerHeight / 2);
 }
@@ -52,6 +54,25 @@ const PERSOS = [
   { nom: "Pousse", de: 2036, a: 2046, dit: "Ne touche plus terre, mais l'arrose." },
 ];
 const modeleDe = (an) => PERSOS.findIndex((p) => an <= p.a);
+// chaque personnage voit le monde avec les yeux de son époque (styles dans monde.css)
+function habiller(m) { if (document.body.dataset.perso !== String(m)) { document.body.dataset.perso = m; taille(); } }
+// et laisse derrière lui la trace de son époque
+const traces = [];
+function tracer(t) {
+  for (const p of [j, ...autres.values()]) {
+    if (p.tx === undefined || Math.hypot(p.x - p.tx, p.y - p.ty) > 400) { p.tx = p.x; p.ty = p.y; }
+    if (Math.hypot(p.x - p.tx, p.y - p.ty) > 27) { traces.push({ x: p.x + (traces.length % 2 ? 7 : -7), y: p.y + 2, m: modeleDe(p === j ? profil.an : p.an), c: p.coul, t, s: traces.length }); p.tx = p.x; p.ty = p.y; if (traces.length > 260) traces.shift(); }
+  }
+  for (const q of traces) {
+    const u = Math.max(0, t - q.t) / 3200; if (u > 1) continue;
+    g.globalAlpha = Math.min(1, (1 - u) * 1.6);
+    if (q.m === 0) { r(q.c, q.x - 5, q.y - 5, 8, 8); r("#fff", q.x + 4, q.y - 11, 4, 4); }                                                   // pixels
+    else if (q.m === 1) { const y = q.y - u * 46, a = 4 + (q.s % 3) * 2; o(q.c, q.x + Math.sin(u * 9 + q.s) * 6, y, a); o("#fff", q.x + Math.sin(u * 9 + q.s) * 6 - a / 3, y - a / 3, a / 3); } // bulles
+    else if (q.m === 2) { g.strokeStyle = q.c; g.lineWidth = 2.5; g.beginPath(); g.ellipse(q.x, q.y, 4 + u * 24, 2 + u * 11, 0, 0, 7); g.stroke(); }                                          // ondes
+    else { const h = Math.min(1, u * 5) * 13; ligne("#63cf98", 2.5, [q.x, q.y], [q.x, q.y - h]); o("#8ff5c0", q.x - 4, q.y - h * 0.6, 4, 2); o(q.c, q.x, q.y - h, 3 * Math.min(1, u * 5)); }     // fleurs
+  }
+  g.globalAlpha = 1;
+}
 Object.assign(j, { coul: profil.coul });
 const gardienne = { x: 1395, y: 1395, genre: "pnj", nom: "La gardienne de nuit", verbe: "Parler" };
 const choses = [
@@ -205,6 +226,7 @@ PERSOS.forEach((p, i) => {
 });
 function choisir() {
   const an = +$("an").value, m = modeleDe(an), coul = document.querySelector("[name=couleur]:checked").value;
+  habiller(m);
   $("an-lu").textContent = an; $("an-lu").style.fontVariationSettings = `"YEAR" ${an}`; $("an").setAttribute("aria-valuetext", `${an}, ${PERSOS[m].nom}`); $("perso-dit").textContent = `${PERSOS[m].nom}. ${PERSOS[m].dit}`;
   [...$("persos").children].forEach((b, i) => {
     b.setAttribute("aria-pressed", i === m); const ecran = g; g = b.firstChild.getContext("2d");
@@ -293,14 +315,14 @@ function chat(t) { // deux passages identiques toutes les dix secondes
     o("rgba(0,10,12,.4)", x, 1428, 13, 4); ligne("#0c1216", 3, [x - 7, y], [x - 7 + s, y + 8]); ligne("#0c1216", 3, [x + 7, y], [x + 7 - s, y + 8]); o("#0c1216", x, y - 2, 12, 6); o("#0c1216", x + 13, y - 8, 6); ligne("#0c1216", 3, [x - 11, y - 3], [x - 19, y - 15]); o("#ffe27a", x + 15, y - 9, 1.6);
   }
 }
-const texte = (t, x, y, px, c = "#fff") => { g.font = `600 ${px}px Lexend, sans-serif`; g.textAlign = "center"; g.lineWidth = 5; g.lineJoin = "round"; g.strokeStyle = "rgba(6,18,24,.85)"; g.strokeText(t, x, y); g.fillStyle = c; g.fillText(t, x, y); };
+const texte = (t, x, y, px, c = "#fff") => { g.font = `600 ${px * K}px ${K > 1 ? "Verdana" : "Lexend"}, sans-serif`; g.textAlign = "center"; g.lineWidth = 5; g.lineJoin = "round"; g.strokeStyle = "rgba(6,18,24,.85)"; g.strokeText(t, x, y); g.fillStyle = c; g.fillText(t, x, y); };
 
 function bulle(t, x, y) {
-  g.font = "600 15px Lexend, sans-serif"; g.textAlign = "center"; const l = [""];
-  for (const m of t.split(" ")) g.measureText(l.at(-1) + " " + m).width > 210 && l.at(-1) ? l.push(m) : (l[l.length - 1] += (l.at(-1) ? " " : "") + m);
-  const w = Math.max(...l.map((s) => g.measureText(s).width)) + 26, h = l.length * 20 + 14;
+  g.font = `600 ${15 * K}px ${K > 1 ? "Verdana" : "Lexend"}, sans-serif`; g.textAlign = "center"; const l = [""];
+  for (const m of t.split(" ")) g.measureText(l.at(-1) + " " + m).width > 210 * K && l.at(-1) ? l.push(m) : (l[l.length - 1] += (l.at(-1) ? " " : "") + m);
+  const w = Math.max(...l.map((s) => g.measureText(s).width)) + 26, h = l.length * 20 * K + 14;
   r("#f6f4ea", x - w / 2, y - h, w, h, 10); g.beginPath(); g.moveTo(x - 7, y - 1); g.lineTo(x, y + 9); g.lineTo(x + 7, y - 1); g.fill();
-  g.fillStyle = "#0c1c26"; l.forEach((s, i) => g.fillText(s, x, y - h + 23 + i * 20));
+  g.fillStyle = "#0c1c26"; l.forEach((s, i) => g.fillText(s, x, y - h + 7 + 16 * K + i * 20 * K));
 }
 function dessinerTrain(t) { // il arrive, attend, repart. Comme tout le monde à la Gare
   const l = monde.lieux.find((l) => l.id === "gare"); if (!l.projet) return null;
@@ -380,6 +402,7 @@ function dessiner(t) {
   g.globalCompositeOperation = "lighter";
   const lueur = (x, y, R, c, a) => { if (x < cam.x - R || x > cam.x + vw + R || y < cam.y - R || y > cam.y + vh + R) return; const d = g.createRadialGradient(x, y, 0, x, y, R); d.addColorStop(0, `rgba(${c},${a})`); d.addColorStop(1, `rgba(${c},0)`); g.fillStyle = d; g.fillRect(x - R, y - R, 2 * R, 2 * R); };
   vives.forEach((l) => lueur(l.x, l.y, l.r, l.c, 0.26 * l.a)); g.globalCompositeOperation = "source-over";
+  tracer(t);
   if (chute) { const u = Math.min(1, Math.max(0, t - chute) / 1150), R = Math.hypot(j.x - NUAGE.x, j.y - NUAGE.y) * (1 - u), A = Math.atan2(j.y - NUAGE.y, j.x - NUAGE.x) + u * 7; robot(t, { ...j, annee: profil.an, lanterne: true, x: NUAGE.x + Math.cos(A) * R, y: NUAGE.y + Math.sin(A) * R, tourne: u * 9 + 0.01, taille: 1 - u * 0.9 }); } else robot(t);
   for (const a of [...autres.values()].sort((a, b) => a.y - b.y)) robot(t, { ...a, bouge: a.marche, annee: a.an, lanterne: true });
   g.globalCompositeOperation = "lighter"; ambiance(t, lueur); lueur(j.x + 22 * j.face, j.y - 36, 34, "255,225,160", 0.5); g.globalCompositeOperation = "source-over";
@@ -401,6 +424,13 @@ function dessiner(t) {
   if (but) { const b = but.at(-1); g.strokeStyle = "#fff"; g.lineWidth = 2; g.beginPath(); g.ellipse(b.x, b.y, 15, 7, 0, 0, 7); g.stroke(); }
 }
 
+// en 2046, les lumières débordent un peu
+const flou = document.createElement("canvas"), fl = flou.getContext("2d");
+function deborder() {
+  flou.width = Math.ceil(cv.width / 10); flou.height = Math.ceil(cv.height / 10); fl.drawImage(cv, 0, 0, flou.width, flou.height);
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = "screen"; g.globalAlpha = 0.42; g.drawImage(flou, 0, 0, cv.width, cv.height); g.globalAlpha = 1; g.globalCompositeOperation = "source-over";
+}
+
 // ---------- plan ----------
 const plan = $("plan"), pg = plan.getContext("2d"), k = plan.width / L;
 function dessinerPlan() {
@@ -416,7 +446,7 @@ function image(t) {
   const dt = Math.min(0.05, Math.max(0, t - avant) / 1000); avant = t;
   glisser(dt);
   if (!ouvert()) { vivre(dt); avancer(dt, t); }
-  dessiner(t); if (im++ % 10 === 0) dessinerPlan();
+  dessiner(t); if (document.body.dataset.perso === "3") deborder(); if (im++ % 10 === 0) dessinerPlan();
   const v = Math.round(j.annee); if (v !== an) { an = v; const a = $("annee"); a.textContent = v; a.style.fontVariationSettings = `"YEAR" ${v}`; document.body.dataset.epoque = v < 2016 ? "passe" : v > 2036 ? "futur" : ""; }
   requestAnimationFrame(image);
 }
