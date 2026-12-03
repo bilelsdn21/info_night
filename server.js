@@ -160,7 +160,8 @@ wss.on("connection", (ws) => {
     let j = gens.get(ws);
     if (typeof m.n === "string") {
       const n = m.n.replace(/[\p{C}]/gu, "").trim().slice(0, 16) || "Visiteur", c = COULEURS.includes(m.c) ? m.c : COULEURS[0];
-      if (!j) { j = { id: ++numero, n, c, x: 1300, y: 1560, f: 1, b: 0 }; gens.set(ws, j); ws.send(JSON.stringify({ tous: [...gens.values()].filter((g) => g !== j && !g.parti) })); }
+      if (!j) { j = { id: ++numero, n, c, a: 2026, x: 1300, y: 1560, f: 1, b: 0 }; gens.set(ws, j); ws.send(JSON.stringify({ tous: [...gens.values()].filter((g) => g !== j && !g.parti) })); }
+      if (Number.isInteger(m.a)) j.a = Math.max(2006, Math.min(2046, m.a)); // l'année où il veut vivre
       Object.assign(j, { n, c }); atous({ plus: j }, ws);
     }
     if (!j) return;

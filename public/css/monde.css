@@ -94,3 +94,17 @@ form small { font-weight: 400; color: var(--gris); }
 #dire summary::-webkit-details-marker { display: none; }
 #phrases { position: absolute; right: 0; bottom: 52px; display: grid; gap: 0.35rem; width: max-content; }
 #phrases button { text-align: left; }
+
+/* ---------- choisir son année ---------- */
+#accueil { width: min(41rem, calc(100vw - 2rem)); }
+.epoque { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0.2rem 1rem; margin-bottom: 1rem; }
+.epoque label { font-weight: 600; }
+#an-lu { font: 400 2.5rem/1 "Climate Crisis", sans-serif; }
+#an { grid-column: 1 / -1; width: 100%; height: 34px; accent-color: #c2570f; cursor: pointer; }
+#persos { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; }
+#persos button { display: grid; justify-items: center; padding: 0.4rem 0.2rem 0.6rem; line-height: 1.3; background: #17313d; color: #fff; }
+#persos button[aria-pressed="true"] { background: #2f6272; box-shadow: 0 0 0 4px #f07a2b; }
+#persos canvas { width: 75px; height: 85px; }
+#persos span { font-size: 0.9rem; }
+#perso-dit { grid-column: 1 / -1; margin: 0.4rem 0 0; min-height: 1.6em; }
+@media (max-width: 420px) { #persos canvas { width: 60px; height: 68px; } #persos span { font-size: 0.75rem; } }

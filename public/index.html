@@ -34,9 +34,11 @@
 
   <dialog id="accueil" aria-labelledby="a-titre">
     <h2 id="a-titre">Vous revenez de 2046</h2>
-    <p>Cette nuit de 2026, il fait noir et vos souvenirs du futur s'éparpillent. Retrouvez les douze lumières : chacune rallume une fenêtre du musée.</p>
-    <p>Ce monde est reconstruit de mémoire. Certains détails sont faux. À vous de les repérer.</p>
+    <p>Cette nuit de 2026, il fait noir et vos souvenirs du futur s'éparpillent. Retrouvez les douze lumières : chacune rallume une fenêtre du musée. Mais ce monde est reconstruit de mémoire, et certains détails sont faux.</p>
     <p class="aide"><span class="clavier">Marchez avec les flèches ou ZQSD, ou cliquez où vous voulez aller.</span><span class="tactile">Touchez l'endroit où vous voulez aller.</span></p>
+    <div class="epoque"><label for="an">En quelle année voulez-vous vivre ?</label><output id="an-lu" for="an">2026</output>
+      <input type="range" id="an" min="2006" max="2046" value="2026">
+      <div id="persos"></div><p id="perso-dit"></p></div>
     <label class="champ">Votre prénom, visible par les autres <input id="prenom" maxlength="16" autocomplete="given-name"></label>
     <fieldset class="pastilles"><legend>Votre couleur</legend><label><input type="radio" name="couleur" value="#f07a2b" checked><span style="background:#f07a2b"></span><span class="cache">orange</span></label><label><input type="radio" name="couleur" value="#3f7fd0"><span style="background:#3f7fd0"></span><span class="cache">bleu</span></label><label><input type="radio" name="couleur" value="#c9443c"><span style="background:#c9443c"></span><span class="cache">rouge</span></label><label><input type="radio" name="couleur" value="#2f9d78"><span style="background:#2f9d78"></span><span class="cache">vert</span></label><label><input type="radio" name="couleur" value="#e0b03a"><span style="background:#e0b03a"></span><span class="cache">jaune</span></label><label><input type="radio" name="couleur" value="#8a62c4"><span style="background:#8a62c4"></span><span class="cache">violet</span></label><label><input type="radio" name="couleur" value="#d9778f"><span style="background:#d9778f"></span><span class="cache">rose</span></label><label><input type="radio" name="couleur" value="#4aa7b8"><span style="background:#4aa7b8"></span><span class="cache">turquoise</span></label></fieldset>
     <div class="actions"><button type="button" class="fort" data-fermer>Allumer la lanterne</button> <a href="/collection">Version texte</a></div>
@@ -52,7 +54,7 @@
   <dialog id="carnet" aria-labelledby="k-titre">
     <h2 id="k-titre">Carnet</h2>
     <ul id="liste"></ul>
-    <div class="actions"><a href="/collection">Version texte</a> <a href="/depot">Déposer un projet</a> <button type="button" data-fermer>Fermer</button></div>
+    <div class="actions"><a href="/collection">Version texte</a> <a href="/depot">Déposer un projet</a> <button type="button" id="changer">Changer de personnage</button> <button type="button" data-fermer>Fermer</button></div>
   </dialog>
 
   <div id="voile" aria-hidden="true"></div>
