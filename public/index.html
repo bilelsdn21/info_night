@@ -1,84 +1,83 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>The Castle Grounds</title>
-  <meta name="description" content="Explore the castle grounds at night and recover every relic before dawn.">
-  <meta name="theme-color" content="#05070f">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
-  <link rel="stylesheet" href="/css/magic.css">
-  <link rel="stylesheet" href="/css/world.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Musée des réussites de l'Humanité, 2006–2046</title>
+  <meta name="description" content="Un musée à parcourir en 3D : ce que l'Humanité a réussi entre 2006 et 2046.">
+  <link rel="icon" href="/icone.svg">
+  <link rel="stylesheet" href="/css/musee.css">
+  <noscript><meta http-equiv="refresh" content="0; url=/collection"></noscript>
 </head>
-<body class="world-page" data-world>
-  <header id="nav"></header>
-  <h1 class="sr-only">The Night the Castle Went Dark: explore the castle grounds</h1>
+<body class="visite" data-epoque="2026">
+  <a class="evitement" href="/collection">Lire la collection en version texte</a>
+  <h1 class="cache">Musée des réussites de l'Humanité</h1>
+  <canvas id="scene" aria-label="Vue 3D du musée. La même collection existe en version texte."></canvas>
 
-  <canvas id="world" aria-label="The castle grounds at night. Use the quest log (M) to travel to any place with the keyboard."></canvas>
+  <header class="bandeau">
+    <a class="enseigne" href="/">Musée des réussites</a>
+    <nav aria-label="Principale">
+      <button type="button" id="ouvrir-visites">Visites guidées</button>
+      <a href="/collection">Version texte</a>
+    </nav>
+  </header>
 
-  <!-- player plate + current objective -->
-  <div id="plate" class="world-ui">
-    <div class="glass plate-card">
-      <div class="plate-crest" id="plate-crest" aria-hidden="true">✦</div>
-      <div style="min-width:0">
-        <div class="plate-name" id="plate-name">Young Wizard</div>
-        <div class="plate-sub" id="plate-sub">…</div>
-        <div class="plate-bar" title="From midnight to dawn"><span id="plate-dawn"></span></div>
-      </div>
-    </div>
-    <button id="objective" class="glass world-ui" aria-label="Travel to your next objective">…</button>
+  <div class="souvenirs">
+    <label for="jauge">Souvenirs du futur sauvés : <b id="compte"></b></label>
+    <progress id="jauge" value="0" max="1"></progress>
   </div>
 
-  <!-- "press E" prompt -->
-  <div id="prompt" class="glass world-ui" role="status" aria-live="polite"></div>
-
-  <!-- minimap -->
-  <div id="minimap-wrap" class="glass"><span class="mm-title">MAP</span><canvas id="minimap" width="420" height="280" aria-label="Minimap: click to walk there"></canvas></div>
-
-  <!-- how to play -->
-  <div id="hint" class="glass world-ui" hidden></div>
-
-  <!-- quest log + satchel -->
-  <aside id="log" class="side glass world-ui" hidden aria-label="Quest log">
-    <h2>🗺️ Quest Log <button class="btn btn-ghost btn-icon btn-sm" onclick="this.closest('aside').hidden=true" aria-label="Close">✕</button></h2>
-    <div id="log-body"></div>
-  </aside>
-  <aside id="bag" class="side glass world-ui" hidden aria-label="Your relics">
-    <h2>🎒 Your Relics <button class="btn btn-ghost btn-icon btn-sm" onclick="this.closest('aside').hidden=true" aria-label="Close">✕</button></h2>
-    <div id="bag-body"></div>
-  </aside>
-
-  <!-- title screen (first visit) -->
-  <div class="intro world-ui" id="intro" hidden role="dialog" aria-modal="true" aria-labelledby="intro-title">
-    <div class="intro-inner">
-      <p class="kicker">A tale in many chapters</p>
-      <h1 class="gold-text" id="intro-title">The Night the Castle Went Dark</h1>
-      <div class="parchment scroll"><p id="intro-text" class="drop-cap" style="margin:0;min-height:6em"></p></div>
-      <p class="flex" style="justify-content:center;margin:.8rem 0 0">
-        <button type="button" class="btn btn-ghost btn-sm" id="intro-listen">🔊 Read it to me</button>
-        <a class="btn btn-ghost btn-sm" href="/professor" id="intro-prof">📋 I'm a professor: show me the projects</a>
-      </p>
-      <div class="intro-form">
-        <label class="sr-only" for="intro-name">Your wizard name</label>
-        <input class="input" id="intro-name" maxlength="24" placeholder="Your wizard name" autocomplete="nickname">
-        <div class="houses-pick" role="group" aria-label="Choose your house">
-          <button type="button" data-house="gryffindor"><span>🦁</span>Gryffindor</button>
-          <button type="button" data-house="slytherin"><span>🐍</span>Slytherin</button>
-          <button type="button" data-house="ravenclaw"><span>🦅</span>Ravenclaw</button>
-          <button type="button" data-house="hufflepuff"><span>🦡</span>Hufflepuff</button>
-          <button type="button" data-house=""><span>🎩</span>Let the Hat decide</button>
-        </div>
-        <button class="btn btn-gold btn-lg pulse" id="intro-go">🪄 Enter the grounds</button>
-      </div>
-    </div>
+  <div class="invite" id="invite" hidden>
+    <span id="invite-titre"></span>
+    <button type="button" id="regarder">Regarder <kbd>E</kbd></button>
   </div>
 
-  <div id="world-loading"><div class="loader" role="status" aria-label="Loading the castle"></div></div>
-  <div id="wipe" aria-hidden="true"></div>
+  <footer class="temps">
+    <output id="annee" aria-label="Année">2026</output>
+    <nav aria-label="Aller à une année">
+      <button type="button" data-annee="2006">2006</button>
+      <button type="button" data-annee="2016">2016</button>
+      <button type="button" data-annee="2026">2026</button>
+      <button type="button" data-annee="2036">2036</button>
+      <button type="button" data-annee="2046">2046</button>
+    </nav>
+  </footer>
 
-  <noscript><p style="color:#fff;padding:2rem">The castle needs JavaScript. You can still visit <a href="/quest">the quest</a> and <a href="/challenges">the challenges</a>.</p></noscript>
+  <dialog id="accueil" aria-labelledby="a-titre">
+    <h2 id="a-titre">Vous revenez de 2046</h2>
+    <p>Pendant quelques minutes, vous avez vu ce que l'Humanité allait réussir. Vos souvenirs s'effacent déjà.</p>
+    <p>À gauche, le passé, jusqu'en 2006. À droite, ce que vous avez vu du futur. Sauvez ce qui peut l'être.</p>
+    <p class="aide"><span class="clavier">Marchez avec les flèches ou ZQSD, ou cliquez sur le sol.</span><span class="tactile">Touchez le sol pour marcher, une œuvre pour la regarder.</span></p>
+    <div class="actions"><button type="button" class="fort" data-fermer>Entrer dans le musée</button> <a href="/collection">Lire en version texte</a></div>
+  </dialog>
 
-  <script src="/js/magic.js"></script>
-  <script src="/js/world.js"></script>
+  <dialog id="visites" aria-labelledby="v-titre">
+    <h2 id="v-titre">Visites guidées</h2>
+    <p>Le robot vous emmène d'une œuvre à l'autre.</p>
+    <div id="liste-visites" class="choix"></div>
+    <div class="actions"><button type="button" data-fermer>Fermer</button></div>
+  </dialog>
+
+  <dialog id="fiche" aria-labelledby="f-titre">
+    <p class="an"><span id="f-an"></span> <span class="futur" id="f-futur">Souvenir du futur, imaginé</span></p>
+    <h2 id="f-titre"></h2>
+    <p id="f-texte"></p>
+    <div id="f-question" class="choix" aria-live="polite"></div>
+    <div class="actions">
+      <a class="fort" id="f-lien" hidden></a>
+      <button type="button" class="fort" id="f-suite" hidden></button>
+      <button type="button" id="f-ecouter">Écouter</button>
+      <button type="button" id="f-fermer">Fermer</button>
+    </div>
+  </dialog>
+
+  <dialog id="fin" aria-labelledby="fin-titre">
+    <h2 id="fin-titre">Tous vos souvenirs sont sauvés</h2>
+    <p>Rien de tout cela n'existe encore. Entre 2026 et 2046, il reste vingt ans, et quelqu'un doit commencer.</p>
+    <p>Le banc, tout au bout du musée, vous attend.</p>
+    <div class="actions"><button type="button" class="fort" data-fermer>Revenir en 2026</button></div>
+  </dialog>
+
+  <script type="module" src="/js/musee.js"></script>
 </body>
 </html>

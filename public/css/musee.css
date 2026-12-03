@@ -1,0 +1,96 @@
+@import url("https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&display=swap");
+
+:root { --encre: #14231f; --papier: #fbfcfa; --sol: #e6ebe7; --doux: #4d5f58; --c: #14231f; --titre: "Bricolage Grotesque", system-ui, sans-serif; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--sol); color: var(--encre); font: 1.125rem/1.55 "Atkinson Hyperlegible", system-ui, sans-serif; }
+h1, h2, h3 { font-family: var(--titre); font-weight: 800; line-height: 1.08; letter-spacing: -0.02em; text-wrap: balance; margin: 0 0 0.6rem; }
+p { margin: 0 0 1rem; }
+a { color: inherit; text-underline-offset: 0.2em; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid #2f5fd0; outline-offset: 3px; }
+.cache { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.evitement { position: fixed; left: 1rem; top: -5rem; z-index: 9; background: var(--encre); color: var(--papier); padding: 0.7rem 1rem; }
+.evitement:focus { top: 1rem; }
+
+/* boutons */
+button, .actions a.fort, .bandeau nav a { min-height: 44px; padding: 0.5rem 1rem; border: 2px solid var(--encre); border-radius: 8px; background: var(--papier); }
+button:hover { background: var(--sol); }
+button.fort, .actions a.fort { background: var(--encre); color: var(--papier); text-decoration: none; display: inline-flex; align-items: center; }
+button.fort:hover, .actions a.fort:hover { background: #2c443d; }
+button:disabled { opacity: 0.5; text-decoration: line-through; cursor: default; }
+kbd { font: 700 0.8em "Atkinson Hyperlegible", monospace; border: 1px solid currentColor; border-radius: 4px; padding: 0 0.35em; margin-left: 0.3em; }
+
+.bandeau { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.6rem 1.5rem; padding: 1rem clamp(1rem, 3vw, 2rem); }
+.enseigne { font: 800 1.35rem/1 var(--titre); letter-spacing: -0.02em; text-decoration: none; }
+.bandeau nav { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.bandeau nav a { text-decoration: none; display: inline-flex; align-items: center; }
+
+/* ---------- visite 3D ---------- */
+.visite { height: 100dvh; overflow: hidden; }
+#scene { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: manipulation; }
+.visite > .bandeau, .visite > .souvenirs, .visite > .temps, .visite > .invite { position: fixed; z-index: 2; }
+.visite > .bandeau { inset: 0 0 auto; background: var(--papier); padding-block: 0.6rem; }
+.souvenirs { top: 5.2rem; left: clamp(1rem, 3vw, 2rem); font-size: 1rem; background: var(--papier); padding: 0.5rem 0.9rem 0.7rem; border-radius: 8px; }
+.souvenirs progress { display: block; width: 100%; height: 8px; margin-top: 0.3rem; accent-color: var(--encre); }
+.temps { left: clamp(1rem, 3vw, 2rem); right: clamp(1rem, 3vw, 2rem); bottom: 1rem; display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; pointer-events: none; }
+.temps > nav { pointer-events: auto; display: flex; gap: 0.35rem; }
+#annee { font: 800 clamp(4rem, 12vw, 9rem)/0.8 var(--titre); letter-spacing: -0.05em; font-variant-numeric: tabular-nums; }
+.invite { left: 50%; bottom: 6rem; translate: -50% 0; display: flex; align-items: center; gap: 1rem; max-width: calc(100vw - 2rem); padding: 0.6rem 0.6rem 0.6rem 1.2rem; background: var(--encre); color: var(--papier); border-radius: 12px; font-weight: 700; }
+.invite button { color: var(--encre); white-space: nowrap; }
+
+/* l'interface vieillit avec l'époque que l'on traverse */
+[data-epoque="2006"] .temps button, [data-epoque="2006"] .bandeau nav > * { border: 1px solid #2b5f9e; border-radius: 6px; color: #0c2d55; background: linear-gradient(#fdfeff, #cfe3f8 49%, #a9cdf0 50%, #d8edff); box-shadow: inset 0 1px #fff, 0 2px 4px #0004; font-family: Verdana, Tahoma, sans-serif; font-size: 0.9rem; }
+[data-epoque="2006"] #annee { font-family: Verdana, Tahoma, sans-serif; font-size: clamp(3rem, 9vw, 6.5rem); color: #1d5ca8; text-shadow: 0 1px #fff, 0 3px 6px #0005; }
+[data-epoque="2016"] .temps button, [data-epoque="2016"] .bandeau nav > * { border-color: transparent; border-radius: 2px; background: #2f5fd0; color: #fff; }
+[data-epoque="2016"] #annee { color: #2f5fd0; font-weight: 500; }
+[data-epoque="2036"] .temps button, [data-epoque="2036"] .bandeau nav > * { border: 0; border-radius: 99px; background: #14603c; color: #fff; }
+[data-epoque="2036"] #annee { color: #14603c; }
+[data-epoque="2046"] .temps button, [data-epoque="2046"] .bandeau nav > * { border-color: transparent; background: none; text-decoration: underline; text-underline-offset: 0.3em; }
+[data-epoque="2046"] #annee { color: transparent; -webkit-text-stroke: 2px var(--encre); }
+
+/* ---------- fenêtres ---------- */
+dialog { width: min(34rem, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem); overflow: auto; border: 0; border-top: 10px solid var(--c); border-radius: 12px; padding: 1.6rem; background: var(--papier); color: var(--encre); }
+dialog::backdrop { background: #14231f99; }
+dialog h2 { font-size: clamp(1.7rem, 5vw, 2.3rem); }
+#fiche { margin-right: clamp(1rem, 4vw, 4rem); }
+#fiche::backdrop { background: none; }
+.visite:has(#fiche[open]) .invite { visibility: hidden; }
+.an { font: 800 1.3rem/1.2 var(--titre); margin-bottom: 0.3rem; }
+.futur { font: 400 1rem "Atkinson Hyperlegible", sans-serif; color: var(--doux); margin-left: 0.5rem; }
+.choix { display: grid; gap: 0.5rem; }
+.choix button { text-align: left; }
+.choix strong { display: block; }
+.consigne { font-weight: 700; margin: 0; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem; margin-top: 1.4rem; }
+.aide { color: var(--doux); }
+.tactile { display: none; }
+@media (pointer: coarse) { .tactile { display: inline; } .clavier, kbd { display: none; } }
+
+/* ---------- pages de texte ---------- */
+.texte { background: var(--papier); }
+.texte main { max-width: 72rem; margin: 0 auto; padding: 1.5rem clamp(1rem, 3vw, 2rem) 5rem; }
+.texte h1 { font-size: clamp(2.6rem, 8vw, 5rem); }
+.texte h2 { font-size: clamp(1.8rem, 5vw, 2.8rem); }
+.chapo { font-size: 1.3rem; max-width: 42rem; }
+.sommaire ul { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; list-style: none; padding: 0; margin: 0; }
+.sommaire a { display: inline-block; padding: 0.6rem 0; font-weight: 700; text-decoration-color: var(--c); text-decoration-thickness: 4px; }
+.salle { border-top: 10px solid var(--c); margin-top: 4rem; padding-top: 1.2rem; }
+.cartels { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(19rem, 100%), 1fr)); gap: 2.2rem 2.5rem; margin-top: 1.5rem; }
+.cartel h3 { font-size: 1.4rem; }
+.cartel:target { outline: 3px solid var(--c); outline-offset: 12px; }
+form { display: grid; gap: 1.1rem; max-width: 36rem; }
+form label { display: grid; gap: 0.3rem; font-weight: 700; }
+form input, form textarea { font: inherit; width: 100%; padding: 0.7rem; border: 2px solid var(--encre); border-radius: 8px; background: #fff; color: inherit; }
+form small { font-weight: 400; color: var(--doux); }
+#etat { font-weight: 700; }
+
+@media (max-width: 640px) {
+  .temps { flex-direction: column; align-items: stretch; gap: 0.6rem; }
+  .temps > nav button { flex: 1; padding: 0.4rem 0; font-size: 0.95rem !important; }
+  .invite { bottom: 9.5rem; width: calc(100vw - 2rem); justify-content: space-between; }
+  #annee { font-size: 4rem !important; }
+  .souvenirs { top: 7.6rem; }
+  #fiche { margin: auto auto 1rem; }
+  .visite:has(#fiche[open]) .souvenirs { visibility: hidden; }
+}

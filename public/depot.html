@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Exposer un défi · Musée des réussites</title>
+  <link rel="icon" href="/icone.svg">
+  <link rel="stylesheet" href="/css/musee.css">
+</head>
+<body class="texte">
+  <header class="bandeau"><a class="enseigne" href="/">Musée des réussites</a><nav aria-label="Principale"><a href="/">Visite en 3D</a> <a href="/collection">Collection</a></nav></header>
+  <main>
+    <h1>Exposer un défi</h1>
+    <p class="chapo">Déposez votre travail : il est mis en ligne et accroché dans l'exposition éphémère du musée.</p>
+    <form id="f">
+      <label>Titre du défi <input id="titre" required maxlength="80"></label>
+      <label>Adresse <input id="slug" required maxlength="50" pattern="[a-z0-9]+(-[a-z0-9]+)*"><small>Minuscules, chiffres et tirets. Reprendre la même adresse remplace l'ancien dépôt.</small></label>
+      <label>Votre prénom <input id="auteur" required maxlength="60"></label>
+      <label>En une phrase <textarea id="desc" rows="3" maxlength="400"></textarea></label>
+      <label>Le dossier du projet <input id="dossier" type="file" webkitdirectory multiple><small>La page principale doit s'appeler index.html.</small></label>
+      <label>Ou un lien, s'il est déjà en ligne <input id="url" type="url" placeholder="https://"></label>
+      <label id="mdp-zone" hidden>Mot de passe de l'équipe <input id="mdp" type="password" autocomplete="current-password"></label>
+      <button class="fort" id="envoyer">Exposer ce défi</button>
+      <p id="etat" role="status"></p>
+    </form>
+  </main>
+  <script>
+    const $ = (id) => document.getElementById(id), dire = (t) => ($("etat").textContent = t);
+    let max = 25;
+    fetch("/api/drop/status").then((r) => r.json()).then((s) => {
+      max = s.maxFileMb; $("mdp-zone").hidden = !s.needsPassword;
+      if (!s.open) { $("envoyer").disabled = true; dire("Le dépôt est fermé sur ce serveur."); }
+    });
+    $("titre").oninput = () => ($("slug").value = $("titre").value.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 50).replace(/-$/, ""));
+    async function appel(url, o) {
+      const r = await fetch(url, { ...o, headers: { ...o.headers, "x-drop-password": $("mdp").value } });
+      if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || "Le serveur n'a pas répondu.");
+    }
+    $("f").onsubmit = async (e) => {
+      e.preventDefault();
+      const url = $("url").value.trim(), slug = $("slug").value;
+      let fichiers = [...$("dossier").files].map((f) => ({ f, p: f.webkitRelativePath.split("/").slice(1).join("/") || f.name }))
+        .filter(({ p }) => !p.split("/").some((x) => x.startsWith(".") || x === "node_modules"));
+      if (!fichiers.length && !url) return dire("Choisissez un dossier, ou indiquez un lien.");
+      const lourd = fichiers.find(({ f }) => f.size > max * 1048576);
+      if (lourd) return dire(`${lourd.p} dépasse ${max} Mo.`);
+      $("envoyer").disabled = true;
+      try {
+        await appel("/api/drop/" + slug, { method: "DELETE" });
+        await appel(`/api/drop/${slug}/meta`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title: $("titre").value, author: $("auteur").value, description: $("desc").value, url }) });
+        for (const [i, { f, p }] of fichiers.entries()) {
+          dire(`Envoi du fichier ${i + 1} sur ${fichiers.length}`);
+          await appel(`/api/drop/${slug}/file?path=${encodeURIComponent(p)}`, { method: "PUT", headers: { "Content-Type": "application/octet-stream" }, body: f });
+        }
+        $("etat").innerHTML = `Défi exposé. <a href="${fichiers.length ? `/c/${slug}/` : "/collection#defis"}">Le voir</a>`;
+      } catch (err) { dire(err.message); }
+      $("envoyer").disabled = false;
+    };
+  </script>
+</body>
+</html>

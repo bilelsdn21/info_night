@@ -1,18 +1,20 @@
-# ⚡ Hogwarts Starter
+# Musée des réussites de l'Humanité, 2006–2046
 
-A magical starter platform: HTML/CSS/JS + a small Express API, ready to deploy on Render.
+Nuit de l'Info 2026. Un musée en 3D à parcourir avec un robot : à gauche le passé, à droite les souvenirs du futur.
 
 ```bash
 npm install
-npm run dev      # → http://localhost:3000
+npm run dev     # http://localhost:3000
 ```
 
-- **The Quest:** every challenge is a chapter of one story (`/quest` map → `/chapter/<name>` → challenge → relic). Text in `data/story.json`.
-- **Render:** `render.yaml` creates the site + free PostgreSQL (drops survive deploys). See GUIDE.md §0.5.
-- **Drop Zone:** teammates upload their challenge at `/drop` → hosted at `/c/<name>/` → listed at `/challenges`. Captain runs `npm run ship` to publish.
-- **Pages:** Great Hall `/`, Sorting `/sorting`, Spellbook `/spells`, Seeker game `/game`, Talking Portrait `/portrait`, UI Kit `/components`
-- **New page:** copy `public/_template.html`
-- **Components:** open `/components` and click **Copy**
-- **Full team guide + Render hosting:** see [GUIDE.md](GUIDE.md)
+| Page | Contenu |
+|---|---|
+| `/` | Le musée en 3D |
+| `/collection` | La même collection en texte, sans JavaScript |
+| `/depot` | Déposer un défi dans l'exposition éphémère |
 
-Fan-made project for a coding night. Not affiliated with any studio or publisher.
+- **Ajouter ou corriger une œuvre :** `data/musee.json`. Une œuvre datée après 2026 est un souvenir du futur : elle a besoin de `question`, `choix` et `bonne` (numéro de la bonne réponse, à partir de 0).
+- **Créer une sculpture :** une fonction dans `public/js/formes.js`, dont le nom va dans `forme`.
+- **En ligne (Render) :** variables `DATABASE_URL` et `DROP_PASSWORD`.
+
+Three.js (licence MIT) est inclus dans `public/vendor`.

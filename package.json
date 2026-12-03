@@ -1,7 +1,7 @@
 {
-  "name": "hogwarts-starter",
+  "name": "musee-des-reussites",
   "version": "1.0.0",
-  "description": "Magical starter platform for the night challenge - HTML/CSS/JS + tiny Express API, ready for Render",
+  "description": "Musée des réussites de l'Humanité, 2006-2046 (Nuit de l'Info 2026)",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
