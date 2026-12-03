@@ -79,7 +79,7 @@
 
     Magic.api("/api/story").then((s) => {
       story = s;
-      Magic.quest.setTotal(s.chapters.length);
+      Magic.quest.setTotal(s.chapters);
       ch = s.chapters.find((c) => c.slug === slug);
       if (!ch) { $("loc-name").textContent = "This chapter was never written"; $("intro").textContent = "The ink has faded. Return to the map."; return; }
 

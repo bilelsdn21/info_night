@@ -86,7 +86,7 @@
 
     Magic.api("/api/story").then((story) => {
       const list = story.chapters; // already in story order
-      Magic.quest.setTotal(list.length);
+      Magic.quest.setTotal(list);
       all = list;
       [...new Set(list.map((c) => c.type))].sort().forEach((t) => $t.insertAdjacentHTML("beforeend", `<option>${esc(t)}</option>`));
       render();

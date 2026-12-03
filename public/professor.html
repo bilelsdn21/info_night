@@ -161,7 +161,7 @@
     // ---------- load everything ----------
     Promise.all([Magic.api("/api/story"), Magic.api("/api/feedback-summary").catch(() => ({}))]).then(async ([story, fb]) => {
       projects = story.chapters; ratings = fb;
-      Magic.quest.setTotal(projects.length);
+      Magic.quest.setTotal(projects);
       await Promise.all(projects.map(async (p) => { try { reports[p.slug] = await Magic.api("/api/inspect/" + p.slug); } catch {} }));
       renderStats(); renderList();
       const fromHash = decodeURIComponent(location.hash.slice(1));

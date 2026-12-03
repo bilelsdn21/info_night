@@ -59,7 +59,8 @@
   // ---------- quest progress (relics collected by THIS visitor) ----------
   const readList = (k) => { try { return JSON.parse(store.get(k, "[]")) || []; } catch { return []; } };
   const quest = {
-    relics: () => readList("quest-relics"),
+    // only relics of chapters that still exist count (a deleted challenge must not inflate the satchel)
+    relics: () => { const all = readList("quest-relics"), live = readList("quest-chapters"); return live.length ? all.filter((s) => live.includes(s)) : all; },
     has: (slug) => readList("quest-relics").includes(slug),
     collect(slug) {
       const l = readList("quest-relics");
@@ -70,7 +71,11 @@
     },
     seen: (slug) => readList("quest-seen").includes(slug),
     markSeen(slug) { const l = readList("quest-seen"); if (!l.includes(slug)) { l.push(slug); store.set("quest-seen", JSON.stringify(l)); } },
-    setTotal(n) { store.set("quest-total", String(n)); updateDawn(); },
+    // pass the list of chapters (objects with .slug, or slugs); a plain number still works
+    setTotal(x) {
+      if (Array.isArray(x)) { store.set("quest-chapters", JSON.stringify(x.map((c) => (typeof c === "string" ? c : c.slug)))); x = x.length; }
+      store.set("quest-total", String(x)); updateDawn(); updateSatchel();
+    },
     total: () => +store.get("quest-total", 0),
     reset() { ["quest-relics", "quest-seen"].forEach((k) => store.set(k, "[]")); updateSatchel(); updateDawn(); },
   };

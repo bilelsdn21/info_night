@@ -782,6 +782,7 @@
     lctx.globalCompositeOperation = "destination-out";
     const hole = (x, y, r, a = 1) => {
       const [sx, sy] = toScreen(x, y); const rr = r * zoom * ls, cx = sx * ls, cy = sy * ls;
+      if (!(rr > 0.5)) return; // a radius of 0 or less would throw and stop the game
       if (cx < -rr || cy < -rr || cx > lw + rr || cy > lh + rr) return;
       const gr = lctx.createRadialGradient(cx, cy, 0, cx, cy, rr);
       gr.addColorStop(0, `rgba(0,0,0,${a})`); gr.addColorStop(0.55, `rgba(0,0,0,${a * 0.55})`); gr.addColorStop(1, "rgba(0,0,0,0)");
@@ -797,7 +798,8 @@
     hole(ghost.x, ghost.y - 34, 80, 0.55);
     if (orb.active) hole(orb.x, orb.y - 30, 70, 0.8);
     if (secretFound) hole(SECRET.x, SECRET.y - 50, 120, 0.8);
-    bursts.forEach((b) => hole(b.x, b.y, (b.small ? 150 : 260) * Math.min(1, (now - b.t) / (b.small ? 200 : 600)) * (b.small ? Math.max(0, 1 - (now - b.t) / 1200) : 1), 1));
+    // (bursts are stamped with performance.now(), which can be a few ms ahead of this frame's time → clamp at 0)
+    bursts.forEach((b) => { const age = Math.max(0, now - b.t); hole(b.x, b.y, (b.small ? 150 : 260) * Math.min(1, age / (b.small ? 200 : 600)) * (b.small ? Math.max(0, 1 - age / 1200) : 1), 1); });
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.drawImage(light, 0, 0, cvs.width, cvs.height);
 
@@ -815,7 +817,7 @@
       beam.addColorStop(0, "rgba(255,220,140,0)"); beam.addColorStop(1, `rgba(255,220,140,${0.28 + 0.08 * Math.sin(t * 2)})`);
       ctx.fillStyle = beam; ctx.fillRect(nx.x - 18, nx.y - 400, 36, 372);
     }
-    bursts.forEach((b) => { const a = Math.min(1, (now - b.t) / (b.small ? 1200 : 2600)); glow(b.x, b.y - 40, (b.small ? 60 : 140) + a * (b.small ? 90 : 160), b.small ? "200,190,255" : "255,210,120", 0.6 * (1 - a)); });
+    bursts.forEach((b) => { const a = Math.min(1, Math.max(0, now - b.t) / (b.small ? 1200 : 2600)); glow(b.x, b.y - 40, (b.small ? 60 : 140) + a * (b.small ? 90 : 160), b.small ? "200,190,255" : "255,210,120", 0.6 * (1 - a)); });
     ctx.globalCompositeOperation = "source-over";
     // dawn warmth
     if (p > 0) {
@@ -1218,10 +1220,17 @@
   //  LOOP
   // ---------------------------------------------------------------
   let last = performance.now(), frames = 0, fpsT = last, fps = 60, tick = 0;
+  let loopErrors = 0;
   function loop(now) {
-    const dt = Math.min(0.05, (now - last) / 1000); last = now;
-    update(dt, now); draw(now);
-    if (tick++ % 4 === 0) drawMinimap(now / 1000);
+    const dt = Math.min(0.05, Math.max(0, now - last) / 1000); last = now;
+    // a drawing error must never freeze the whole game: report it, skip the frame, keep going
+    try {
+      update(dt, now); draw(now);
+      if (tick++ % 4 === 0) drawMinimap(now / 1000);
+    } catch (err) {
+      if (loopErrors++ < 3) console.warn("World frame skipped:", err);
+      ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = "source-over"; ctx.setLineDash([]); ctx.shadowBlur = 0;
+    }
     frames++; if (now - fpsT > 1000) { fps = frames; frames = 0; fpsT = now; }
     requestAnimationFrame(loop);
   }
@@ -1235,7 +1244,7 @@
     M.api("/api/houses").catch(() => housePoints),
   ]).then(([s, hp]) => {
     story = s; housePoints = hp;
-    M.quest.setTotal(story.chapters.length);
+    M.quest.setTotal(story.chapters);
     placeChapters();
     renderPlate();
     const first = intro();

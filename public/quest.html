@@ -157,7 +157,7 @@
       $("story-title").textContent = story.title;
       document.title = story.title;
       const chapters = story.chapters;
-      Magic.quest.setTotal(chapters.length);
+      Magic.quest.setTotal(chapters);
 
       // ---------- prologue: ink-written the first time, instant after ----------
       const pro = $("prologue");
