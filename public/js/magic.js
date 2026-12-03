@@ -168,6 +168,7 @@
   function candles(container, n = 8) {
     if (!container) return;
     container.setAttribute("aria-hidden", "true");
+    container.style.overflow = "hidden"; // a candle's glow near the edge must never widen the page
     for (let i = 0; i < n; i++) {
       const c = document.createElement("span");
       c.className = "candle";
