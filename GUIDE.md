@@ -61,17 +61,21 @@ challenges/                    ← one folder per challenge (created by the Drop
 ### Option A (recommended): everything hosted on Render ☁️
 
 ```
- Teammates (anywhere) ──▶ https://hogwarts-castle-xxxx.onrender.com/drop ──▶ saved in Render's free PostgreSQL
+ Teammates (anywhere) ──▶ https://hogwarts-castle-xxxx.onrender.com/drop ──▶ saved in our Neon PostgreSQL database
 ```
-The Blueprint (`render.yaml`) creates **the website + a free database**. Dropped files are stored in the database, so they **survive deploys and the free plan sleeping**.
+The database is on **Neon** (free, outside Render, so no Render database limit). Dropped files, house points and owls are stored there, so they **survive deploys and the free plan sleeping**. Your laptop uses the **same** database (via the `.env` file), so local and online always show the same challenges.
 
 1. Push the project to GitHub (part 2).
-2. Render → **New + → Blueprint** → choose the repo → Render asks for **`DROP_PASSWORD`**: type a password (e.g. `alohomora`) → **Apply**.
-3. Wait until both `hogwarts-db` and `hogwarts-castle` are green (3–5 min).
-4. Share `https://<your-app>.onrender.com/drop` + the password with the team. Done: no Git needed for them.
-5. Check it works: `https://<your-app>.onrender.com/api/health` must say `"storage":"postgres"`.
+2. Render → **New + → Blueprint** → choose the repo. Render asks for two secrets:
+   - **`DATABASE_URL`** → paste the Neon connection string (`postgresql://…neon.tech/neondb?sslmode=require…`). The captain has it.
+   - **`DROP_PASSWORD`** → a password for the Drop Zone (e.g. `alohomora`).
+   → **Apply**.
+3. Wait until `hogwarts-castle` is green (2–4 min).
+4. Check it works: `https://<your-app>.onrender.com/api/health` must say `"storage":"postgres"`.
+5. Share `https://<your-app>.onrender.com/drop` + the password with the team. Done: no Git needed for them.
 
-> Free PostgreSQL lasts 30 days and holds 1 GB: plenty for one night. Keep files small anyway (compress images).
+> 🔐 The Neon connection string is a **password**. It lives only in `.env` (ignored by Git) and in Render → Environment. Never paste it in code, `render.yaml`, Discord or a commit.
+> Neon free plan: 0.5 GB, plenty for one night. Keep files small anyway (compress images).
 > To close the online Drop Zone at the end (before judging): Render → Environment → delete `DROP_PASSWORD` → Save.
 
 ### Option B: drop on the captain's laptop, then push
@@ -203,10 +207,10 @@ Render offers 3 kinds of hosting. Pick based on the challenge:
 ### 3.1 Deploy THIS project (Web Service), method A: Blueprint (easiest)
 1. Push the project to GitHub (part 2).
 2. Render dashboard → **New +** → **Blueprint**.
-3. Connect GitHub → choose the `hogwarts-starter` repo → enter a `DROP_PASSWORD` when asked → **Apply**.
-4. Render reads `render.yaml` and creates the **web service + free PostgreSQL**. Wait for **"Live"** ✅ (3–5 min).
+3. Connect GitHub → choose the repo → paste the Neon `DATABASE_URL` and a `DROP_PASSWORD` when asked → **Apply**.
+4. Render reads `render.yaml` and creates the **web service**. Wait for **"Live"** ✅ (2–4 min).
 5. Your URL: `https://hogwarts-castle-xxxx.onrender.com`. Check `/api/health` → `"storage":"postgres"`.
-   ⚠ Render allows **one free PostgreSQL per account**. If you already have one, delete it, or deploy from a teammate's account.
+   Forgot the URL during setup? Render → your service → **Environment** → add `DATABASE_URL` → Save (it redeploys).
 
 ### 3.2 Method B: by hand (if the Blueprint doesn't work)
 **New +** → **Web Service** → choose the repo, then fill in:
@@ -255,7 +259,7 @@ On Render: **Web Service** → Runtime **Python 3** →
 - Start Command: `gunicorn app:app` (FastAPI: `uvicorn main:app --host 0.0.0.0 --port $PORT`)
 
 ### 3.5 Database (if a challenge needs saved data)
-✅ **This castle is already done:** the Blueprint creates `hogwarts-db` and links it as `DATABASE_URL`. Drops, house points and owls are saved there (see `storage.js`). Without `DATABASE_URL` (e.g. on your laptop), house points/owls live in memory and drops go to the `challenges/` folder.
+✅ **This castle is already done:** it uses the Neon database given in `DATABASE_URL` (`.env` on the laptop, Environment on Render). Drops, house points and owls are saved there (see `storage.js`). Without `DATABASE_URL`, house points/owls live in memory and drops go to the `challenges/` folder.
 
 For **another** challenge service that needs a database:
 1. **New +** → **PostgreSQL** → Free → Create.

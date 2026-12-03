@@ -5,6 +5,9 @@
 //    3. the DROP ZONE + the STORY that links every challenge
 //  Beginners: to add a page, just drop an .html file in /public.
 // =============================================================
+// Load secrets from a local .env file if there is one (e.g. DATABASE_URL). On Render, use Environment settings instead.
+try { process.loadEnvFile(); } catch {}
+
 const express = require("express");
 const path = require("path");
 const fs = require("fs");

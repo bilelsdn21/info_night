@@ -72,6 +72,8 @@ const fsStore = {
 // ---------------- PostgreSQL backend ----------------
 function makePgStore(url) {
   const { Pool } = require("pg");
+  // Neon/managed hosts give "sslmode=require": keep strict certificate checks and avoid pg's deprecation warning
+  url = url.replace(/sslmode=require\b/, "sslmode=verify-full");
   // Render "Internal" URLs have no dots in the host and need no SSL; external ones do.
   const external = /@[^/]*\.[^/]*\//.test(url);
   const pool = new Pool({ connectionString: url, ssl: external ? { rejectUnauthorized: false } : false, max: 5 });
