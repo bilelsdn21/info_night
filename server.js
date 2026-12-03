@@ -160,14 +160,19 @@ wss.on("connection", (ws) => {
     let j = gens.get(ws);
     if (typeof m.n === "string") {
       const n = m.n.replace(/[\p{C}]/gu, "").trim().slice(0, 16) || "Visiteur", c = COULEURS.includes(m.c) ? m.c : COULEURS[0];
-      if (!j) { j = { id: ++numero, n, c, x: 1300, y: 1560, f: 1, b: 0 }; gens.set(ws, j); ws.send(JSON.stringify({ tous: [...gens.values()].filter((g) => g !== j) })); }
+      if (!j) { j = { id: ++numero, n, c, x: 1300, y: 1560, f: 1, b: 0 }; gens.set(ws, j); ws.send(JSON.stringify({ tous: [...gens.values()].filter((g) => g !== j && !g.parti) })); }
       Object.assign(j, { n, c }); atous({ plus: j }, ws);
     }
     if (!j) return;
+    if (m.q) { if (!j.parti) { j.parti = true; atous({ moins: j.id }, ws); } return; } // au revoir
+    j.vu = Date.now();
+    if (j.parti) { j.parti = false; atous({ plus: j }, ws); }
     if (Array.isArray(m.p) && m.p.slice(0, 2).every(Number.isFinite)) { j.x = Math.max(0, Math.min(2600, Math.round(m.p[0]))); j.y = Math.max(0, Math.min(1900, Math.round(m.p[1]))); j.f = m.p[2] < 0 ? -1 : 1; j.b = m.p[3] ? 1 : 0; bouges.add(j); }
     if (Number.isInteger(m.d) && m.d >= 0 && m.d < 5) atous({ dit: [j.id, m.d] }, ws);
   });
   ws.on("close", () => { clearInterval(recharge); const j = gens.get(ws); gens.delete(ws); bouges.delete(j); if (j) atous({ moins: j.id }); });
 });
 setInterval(() => { if (bouges.size) { atous({ pos: [...bouges].map((j) => [j.id, j.x, j.y, j.f, j.b]) }); bouges.clear(); } }, 125);
+// sans nouvelles depuis 9 secondes (réseau coupé, onglet en veille) : on ne l'affiche plus, il réapparaîtra au prochain signe
+setInterval(() => { for (const j of gens.values()) if (!j.parti && Date.now() - j.vu > 9000) { j.parti = true; atous({ moins: j.id }); } }, 1500);
 setInterval(() => { for (const c of wss.clients) { if (!c.vivant) c.terminate(); else { c.vivant = false; c.ping(); } } }, 30000);

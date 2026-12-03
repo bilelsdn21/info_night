@@ -5,7 +5,9 @@ let ws = null, essai = 0, profil = null, position = () => null, dernier = "", ch
 
 export function rejoindre(p, ouJeSuis, quandChange) { profil = p; position = ouJeSuis; change = quandChange; connecter(); }
 export function renommer(p) { profil = p; envoyer({ n: p.nom, c: p.coul }); }
-const envoyer = (m) => ws?.readyState === 1 && ws.send(JSON.stringify(m));
+let envoye = 0;
+const envoyer = (m) => { if (ws?.readyState === 1) { ws.send(JSON.stringify(m)); envoye = Date.now(); } };
+addEventListener("pagehide", () => envoyer({ q: 1 })); // disparaître tout de suite en partant
 export const parler = (i) => envoyer({ d: i });
 
 function connecter() {
@@ -25,6 +27,7 @@ function connecter() {
 function ajouter(a) { const v = autres.get(a.id); autres.set(a.id, { x: a.x, y: a.y, face: 1, pas: 0, ...v, vx: a.x, vy: a.y, id: a.id, nom: a.n, coul: a.c }); }
 
 setInterval(() => { // huit fois par seconde, seulement si l'on a bougé
+  if (Date.now() - envoye > 2500) envoyer({ v: 1 }); // « je suis toujours là »
   const p = position(); if (!p) return;
   const m = [Math.round(p.x), Math.round(p.y), p.face, p.bouge ? 1 : 0], cle = m.join();
   if (cle !== dernier && ws?.readyState === 1) { dernier = cle; envoyer({ p: m }); }
