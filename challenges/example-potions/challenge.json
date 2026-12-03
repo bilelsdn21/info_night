@@ -1,0 +1,10 @@
+{
+  "title": "Potion Mixer (example)",
+  "author": "The Captain",
+  "house": "slytherin",
+  "type": "Game",
+  "icon": "⚗️",
+  "description": "Example challenge showing the folder format. Mix three ingredients to brew a potion. Delete this folder once real challenges arrive.",
+  "url": "",
+  "location": "potions"
+}

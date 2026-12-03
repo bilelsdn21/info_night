@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<!--
+  Example dropped challenge.
+  Dropped sites can use the castle's shared style and helpers with ABSOLUTE paths:
+    /css/magic.css   and   /js/magic.js
+  Their own files use RELATIVE paths: style.css, img/cat.png (no leading slash!)
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Potion Mixer</title>
+  <link rel="stylesheet" href="/css/magic.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header id="nav"></header>
+  <main id="main" class="section">
+    <div class="container center">
+      <h1 class="gold-text" style="font-size:clamp(2rem,5vw,3rem)">⚗️ Potion Mixer</h1>
+      <p class="muted">Pick three ingredients and brew.</p>
+      <div class="flex" style="justify-content:center;margin:2rem 0" id="ingredients"></div>
+      <div class="cauldron" id="cauldron" aria-live="polite">🫕</div>
+      <p id="mix" class="muted">Cauldron is empty.</p>
+      <button class="btn btn-gold" id="brew">Brew!</button>
+      <button class="btn btn-ghost" id="empty">Empty</button>
+    </div>
+  </main>
+  <footer id="footer"></footer>
+  <script src="/js/magic.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

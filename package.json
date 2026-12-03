@@ -1,0 +1,18 @@
+{
+  "name": "hogwarts-starter",
+  "version": "1.0.0",
+  "description": "Magical starter platform for the night challenge - HTML/CSS/JS + tiny Express API, ready for Render",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "ship": "git add -A && git commit -m \"Publish dropped challenges\" && git pull --no-edit && git push"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "pg": "^8.23.1"
+  }
+}

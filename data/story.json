@@ -1,0 +1,85 @@
+{
+  "title": "The Night the Castle Went Dark",
+  "prologue": "At the last stroke of midnight, every candle in the castle went out at once. In the silence, the Book of Night, the old book whose pages keep the castle's magic burning, was torn to pieces by a laughing shadow. Each page was sealed inside a relic and hidden in a different corner of the castle. If the pages are not brought back together before dawn, the castle will forget its magic forever. The Headmistress has chosen you. Follow the trail of silver ink, recover every relic, and light the castle again before the sun rises.",
+  "epilogue": "As the last relic clicks into place, the Book of Night snaps shut with a sound like thunder. One by one the candles of the Great Hall flicker back to life, the staircases groan and start to move again, and every portrait wakes up talking at once. Over the Black Lake, the first pale light of dawn touches the towers. The shadow is gone. The castle remembers. And somewhere in the Headmistress's office, a quill writes your names in gold in the Book of Night.",
+  "locations": [
+    {
+      "id": "great-hall", "name": "The Great Hall", "icon": "🕯️", "color": "#d4af37", "x": 500, "y": 330,
+      "relic": "Enchanted Candle", "relicIcon": "🕯️",
+      "intro": "The Great Hall is pitch black. The enchanted ceiling shows no stars, only a swirling grey fog. Under the high table, a single candle refuses to light, and beside it, written in silver ink, are the words: \"Where it all began, it must begin again.\"",
+      "outro": "The candle bursts into a tall golden flame, and its light reveals a trail of silver ink on the flagstones, winding deeper into the castle."
+    },
+    {
+      "id": "library", "name": "The Library", "icon": "📚", "color": "#8b6f47", "x": 610, "y": 230,
+      "relic": "Silver Quill", "relicIcon": "🪶",
+      "intro": "Ten thousand books are whispering at once in the Library. One shelf has rearranged itself into a strange pattern, and a chained book in the Restricted Section rattles as you pass. Somewhere between the pages, a quill is still writing on its own.",
+      "outro": "The quill stops writing and floats into your hand. On the last page it wrote, an ink map sketches the way forward."
+    },
+    {
+      "id": "potions", "name": "The Potions Dungeon", "icon": "⚗️", "color": "#2e8b57", "x": 420, "y": 470,
+      "relic": "Phial of Moonlight", "relicIcon": "🧪",
+      "intro": "Down in the dungeons, cauldrons are bubbling by themselves. Green steam curls across the ceiling, and every jar on the shelves has swapped its label. A tiny phial glows faintly at the back of the classroom, just out of reach.",
+      "outro": "The steam clears and the phial pours silver light across the floor. The ink trail glitters and climbs back up the dungeon stairs."
+    },
+    {
+      "id": "greenhouses", "name": "The Greenhouses", "icon": "🌿", "color": "#4caf50", "x": 300, "y": 360,
+      "relic": "Singing Seed", "relicIcon": "🌱",
+      "intro": "The glass of Greenhouse Three is fogged from the inside. Vines have tied the door shut, and something in a pot is humming a lullaby, half asleep. The plants seem to be guarding a single seed.",
+      "outro": "The vines untangle themselves and the seed hums one last note. Through the fogged glass, you can see where the trail goes next."
+    },
+    {
+      "id": "owlery", "name": "The Owlery", "icon": "🦉", "color": "#a1887f", "x": 205, "y": 205,
+      "relic": "Sealed Letter", "relicIcon": "✉️",
+      "intro": "Every owl in the tower is awake and hooting in alarm. Hundreds of letters lie scattered across the straw, all of them blank except one, sealed with red wax and addressed to \"Whoever Comes Next\".",
+      "outro": "The owls settle down at last. The sealed letter opens by itself, and inside, a single line of silver ink points the way."
+    },
+    {
+      "id": "staircases", "name": "The Moving Staircases", "icon": "🪜", "color": "#9e9e9e", "x": 500, "y": 170,
+      "relic": "Brass Banister Key", "relicIcon": "🗝️",
+      "intro": "The staircases have gone wild. They swing and swap places faster than ever, leading nowhere and everywhere at once. A brass key is wedged in the banister of one, and it only stops moving for those who know where they are going.",
+      "outro": "With the key in hand, the staircases fall still and line up, pointing like a compass towards your next destination."
+    },
+    {
+      "id": "astronomy", "name": "The Astronomy Tower", "icon": "🔭", "color": "#3a6fd8", "x": 690, "y": 110,
+      "relic": "Star Chart", "relicIcon": "🌌",
+      "intro": "At the top of the tallest tower the wind howls. The telescopes all point at the same patch of sky, where the stars have been rearranged into a riddle. An old star chart is pinned under a broken telescope.",
+      "outro": "The stars slide back into place. On the chart, a new constellation has appeared, shaped like an arrow pointing to the next relic."
+    },
+    {
+      "id": "pitch", "name": "The Quidditch Pitch", "icon": "🧹", "color": "#e5a93b", "x": 850, "y": 230,
+      "relic": "Golden Wing", "relicIcon": "🪽",
+      "intro": "The stands are empty, but the goal hoops are glowing. Brooms are flying laps on their own, and high above the pitch a tiny golden wing flickers in and out of sight, faster than any seeker.",
+      "outro": "The brooms land in neat rows and the golden wing settles in your palm. It flutters, tugging you towards the next part of the trail."
+    },
+    {
+      "id": "lake", "name": "The Black Lake", "icon": "🌊", "color": "#1f6f8b", "x": 230, "y": 560,
+      "relic": "Lake Pearl", "relicIcon": "🐚",
+      "intro": "The Black Lake is perfectly still, like dark glass. Under the surface, lights move in slow circles, and a voice sings that what was taken can only be found by those who look beneath the surface.",
+      "outro": "A pearl rises from the depths and floats to the shore. Ripples spread across the lake, then point towards the next part of the trail."
+    },
+    {
+      "id": "forest", "name": "The Forbidden Forest", "icon": "🌲", "color": "#1a472a", "x": 820, "y": 480,
+      "relic": "Silver Hair", "relicIcon": "🦄",
+      "intro": "The trees of the Forbidden Forest lean together to whisper as you arrive. Silver ink drips from the branches, and far between the trunks, something white and shining is watching you.",
+      "outro": "The shining creature bows its head and leaves a single silver hair on a root. The trees part, and a path opens back towards the castle."
+    },
+    {
+      "id": "room-of-requirement", "name": "The Room of Requirement", "icon": "🚪", "color": "#7e57c2", "x": 580, "y": 400,
+      "relic": "Shifting Door Handle", "relicIcon": "🔮",
+      "intro": "On the seventh floor, a blank wall shivers as you walk past it three times. A door appears, then disappears, then appears again, as if the room can't decide what you need.",
+      "outro": "The room decides at last, and the door handle comes off in your hand, warm and humming. Only one place is left."
+    },
+    {
+      "id": "clock-tower", "name": "The Clock Tower", "icon": "🕰️", "color": "#c0392b", "x": 380, "y": 120,
+      "relic": "Last Cog", "relicIcon": "⚙️",
+      "intro": "This is where the shadow is hiding. The great clock has stopped at one minute to dawn, and inside its gears something laughs. Every relic you carry glows brighter. This is the last page.",
+      "outro": "The final cog slots into place and the clock strikes dawn. Every relic rises into the air, and the Book of Night begins to put itself back together."
+    }
+  ],
+  "overflow": {
+    "id": "secret-passage", "name": "A Secret Passage", "icon": "🕳️", "color": "#795548",
+    "relic": "Map Fragment", "relicIcon": "🗺️",
+    "intro": "Behind a tapestry that nobody ever notices, a hidden passage leads somewhere unexpected. The silver ink trail runs straight into it.",
+    "outro": "At the end of the passage you find a scrap of an old map, and a draught of cold air pointing onwards."
+  }
+}

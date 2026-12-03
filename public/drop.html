@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Drop Zone</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🦉</text></svg>">
+  <link rel="stylesheet" href="/css/magic.css">
+  <style>
+    .wrap { max-width: 860px; margin: 0 auto; }
+    .two { display: grid; gap: 0 1.2rem; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+    .zone { border: 3px dashed var(--border); border-radius: var(--radius); padding: 2.5rem 1rem; text-align: center; cursor: pointer;
+      transition: .25s; background: color-mix(in srgb, var(--surface) 60%, transparent); }
+    .zone.over { border-color: var(--gold); box-shadow: var(--glow); transform: scale(1.01); }
+    .zone .big { font-size: 3.5rem; display: block; animation: float 3s ease-in-out infinite; }
+    .files { list-style: none; margin: 1rem 0 0; padding: 0; max-height: 260px; overflow: auto; font-size: 1rem; }
+    .files li { display: flex; justify-content: space-between; gap: 1rem; padding: .3rem .6rem; border-bottom: 1px solid var(--border); }
+    .files li.ok::before { content: "✓ "; color: #5fd38d; }
+    .files li.err { color: #ff8a80; }
+    .banner { padding: 1rem 1.2rem; border-radius: 10px; border: 1px solid var(--gold); margin-bottom: 1.5rem; background: color-mix(in srgb, var(--accent) 15%, transparent); }
+    .banner[hidden] { display: none; }
+    .mode { display: flex; gap: .5rem; flex-wrap: wrap; margin-bottom: 1rem; }
+    .mode label { flex: 1; min-width: 200px; cursor: pointer; }
+    .mode input { position: absolute; opacity: 0; }
+    .mode span { display: block; padding: .8rem 1rem; border: 1px solid var(--border); border-radius: 10px; }
+    .mode input:checked + span { border-color: var(--gold); box-shadow: var(--glow); }
+    .mode input:focus-visible + span { outline: 3px solid var(--gold); }
+    small.help { color: var(--text-dim); font-size: .9rem; }
+  </style>
+</head>
+<body>
+  <header id="nav"></header>
+
+  <main id="main" class="section">
+    <div class="container wrap">
+      <h1 class="gold-text center" style="font-size:clamp(2rem,5vw,3rem)">🦉 The Drop Zone</h1>
+      <p class="center muted">Drop your challenge here. The castle hosts it for you at <code>/c/your-name/</code> and lists it in the <a href="/challenges">Hall of Challenges</a>.</p>
+
+      <div class="banner" id="banner" hidden></div>
+
+      <form id="form" class="card" novalidate>
+        <h2>1. Describe your challenge</h2>
+        <div class="two">
+          <div class="field"><label for="title">Challenge title *</label><input class="input" id="title" required maxlength="80" placeholder="Potion Mixer"></div>
+          <div class="field"><label for="slug">Web address *</label><input class="input" id="slug" required maxlength="50" pattern="[a-z0-9-]+" placeholder="potion-mixer">
+            <small class="help">Will be online at <code id="slug-preview">/c/…/</code></small></div>
+          <div class="field"><label for="author">Your name(s) *</label><input class="input" id="author" required maxlength="60" placeholder="Alice & Bob"></div>
+          <div class="field"><label for="house">Your house</label>
+            <select class="select" id="house"><option value="">— none —</option><option value="gryffindor">🦁 Gryffindor</option><option value="slytherin">🐍 Slytherin</option><option value="ravenclaw">🦅 Ravenclaw</option><option value="hufflepuff">🦡 Hufflepuff</option></select></div>
+          <div class="field"><label for="type">Challenge type</label>
+            <input class="input" id="type" list="types" maxlength="30" placeholder="Game, Accessibility, UX…">
+            <datalist id="types"><option>Main challenge</option><option>Game</option><option>Accessibility</option><option>Eco-design</option><option>Worst UI</option><option>Chatbot</option><option>Data viz</option><option>Security</option><option>Easter egg</option></datalist></div>
+          <div class="field"><label for="icon">Icon (one emoji)</label><input class="input" id="icon" maxlength="8" placeholder="⚗️"></div>
+        </div>
+        <div class="field"><label for="description">Short description</label><textarea class="textarea" id="description" maxlength="400" style="min-height:80px" placeholder="What does it do? What should the jury try?"></textarea></div>
+
+        <h2 style="margin-top:1rem">2. Your place in the story</h2>
+        <p class="muted" style="margin-top:0">Every challenge becomes a chapter of <em>“The Night the Castle Went Dark”</em>. Pick where yours happens; the story text is written for you.</p>
+        <div class="two">
+          <div class="field"><label for="location">Location in the castle</label>
+            <select class="select" id="location"><option value="">✨ Choose for me (next free place)</option></select>
+            <small class="help" id="loc-help"></small></div>
+          <div class="field"><label for="intro">Your own chapter intro (optional)</label>
+            <textarea class="textarea" id="intro" maxlength="600" style="min-height:80px" placeholder="Leave empty to use the castle's story."></textarea></div>
+        </div>
+
+        <h2 style="margin-top:1rem">3. Your work</h2>
+        <div class="mode" role="radiogroup" aria-label="What are you dropping?">
+          <label><input type="radio" name="mode" value="files" checked><span>📁 <strong>Files</strong>: an HTML/CSS/JS site, images, a PDF…</span></label>
+          <label><input type="radio" name="mode" value="link"><span>🔗 <strong>A link</strong>: it's already online (its own Render service, GitHub…)</span></label>
+        </div>
+
+        <div id="files-part">
+          <div class="zone" id="zone" tabindex="0" role="button" aria-describedby="zone-help">
+            <span class="big" aria-hidden="true">📜</span>
+            <strong>Drag your folder or files here</strong>
+            <p id="zone-help" class="muted" style="margin:.3rem 0 1rem">Your main page must be called <code>index.html</code>. Max <span id="max">25</span> MB per file.</p>
+            <div class="flex" style="justify-content:center">
+              <button type="button" class="btn btn-ghost" id="pick-folder">Choose a folder</button>
+              <button type="button" class="btn btn-ghost" id="pick-files">Choose files</button>
+            </div>
+          </div>
+          <input type="file" id="in-folder" webkitdirectory multiple hidden>
+          <input type="file" id="in-files" multiple hidden>
+          <ul class="files" id="list" aria-live="polite"></ul>
+          <label class="flex" style="margin-top:1rem;font-size:1rem"><input type="checkbox" id="replace" checked> Replace my previous upload (delete the old files first)</label>
+        </div>
+
+        <div id="link-part" hidden>
+          <div class="field"><label for="url">Link to your challenge</label><input class="input" id="url" type="url" placeholder="https://my-challenge.onrender.com"></div>
+        </div>
+
+        <div class="field" id="pw-field" hidden style="margin-top:1rem"><label for="pw">Drop zone password (ask the captain)</label><input class="input" id="pw" type="password" autocomplete="current-password"></div>
+
+        <div class="progress" id="prog" style="margin:1.5rem 0 1rem" hidden><span style="--v:0%"></span></div>
+        <button class="btn btn-gold" type="submit" id="send">🦉 Send it to the castle</button>
+      </form>
+    </div>
+  </main>
+
+  <footer id="footer"></footer>
+
+  <script src="/js/magic.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    let files = []; // [{ file: File, path: "css/style.css" }]
+    let status = { open: true, needsPassword: false, maxFileMb: 25 };
+    let slugTouched = false;
+    const kb = (n) => n > 1048576 ? (n / 1048576).toFixed(1) + " MB" : (n / 1024).toFixed(1) + " KB";
+    const slugify = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 50);
+
+    // ---------- server status ----------
+    Magic.api("/api/drop/status").then((s) => {
+      status = s;
+      $("max").textContent = s.maxFileMb;
+      $("pw-field").hidden = !s.needsPassword;
+      const b = $("banner");
+      if (!s.open) { b.hidden = false; b.innerHTML = "🔒 <strong>The drop zone is closed on this server.</strong> Send your files to the captain, or use the captain's laptop link."; $("send").disabled = true; }
+      else if (s.onRender && s.storage !== "postgres") { b.hidden = false; b.innerHTML = "⚠ This online server has no database: drops here are <strong>temporary</strong> (wiped on the next deploy). Tell the captain."; }
+      else if (s.storage === "postgres") { b.hidden = false; b.innerHTML = "💾 Drops are saved in the castle's database, so they stay online even after redeploys."; }
+    }).catch(() => {});
+
+    // ---------- story locations (shows which ones are taken) ----------
+    const locReady = Magic.api("/api/story").then((s) => {
+      const taken = {};
+      s.chapters.forEach((c) => (taken[c.location.id] ||= []).push(c));
+      s.locations.forEach((l) => {
+        const who = taken[l.id];
+        $("location").insertAdjacentHTML("beforeend",
+          `<option value="${l.id}">${l.icon} ${l.name}${who ? ` (taken: ${who.map((c) => c.title).join(", ").replace(/</g, "&lt;")})` : ""}</option>`);
+      });
+      $("location").addEventListener("change", () => {
+        const l = s.locations.find((x) => x.id === $("location").value);
+        $("loc-help").textContent = l ? (taken[l.id] ? "Shared locations are fine: chapters will follow each other." : "Free. Your chapter will happen here.") : "";
+      });
+    }).catch(() => {});
+
+    // ---------- pre-fill from ?slug=... (edit an existing challenge) ----------
+    const pre = new URLSearchParams(location.search).get("slug");
+    if (pre) Promise.all([Magic.api("/api/challenges/" + encodeURIComponent(pre)), locReady]).then(([c]) => {
+      $("title").value = c.title; $("slug").value = c.slug; slugTouched = true; $("author").value = c.author;
+      $("house").value = c.house; $("type").value = c.type; $("icon").value = c.icon; $("description").value = c.description;
+      $("location").value = c.location || ""; $("intro").value = c.intro || "";
+      if (c.url && !c.fileCount) { document.querySelector('[value="link"]').click(); $("url").value = c.url; }
+      updateSlug();
+    }).catch(() => {});
+
+    // ---------- slug ----------
+    function updateSlug() { $("slug-preview").textContent = "/c/" + ($("slug").value || "…") + "/"; }
+    $("title").addEventListener("input", () => { if (!slugTouched) $("slug").value = slugify($("title").value); updateSlug(); });
+    $("slug").addEventListener("input", () => {
+      slugTouched = true;
+      $("slug").value = $("slug").value.toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/-{2,}/g, "-").replace(/^-/, "");
+      updateSlug();
+    });
+    $("house").addEventListener("change", () => $("house").value && Magic.setHouse($("house").value));
+
+    // ---------- mode ----------
+    document.querySelectorAll('[name="mode"]').forEach((r) => r.addEventListener("change", () => {
+      const link = document.querySelector('[name="mode"]:checked').value === "link";
+      $("files-part").hidden = link; $("link-part").hidden = !link;
+    }));
+
+    // ---------- collecting files ----------
+    function setFiles(list) {
+      list = list.filter((f) => !f.path.split("/").some((p) => p.startsWith(".") || p === "node_modules" || p === "__MACOSX"));
+      // If everything is inside one top folder ("my-site/index.html"), drop that folder name
+      const firsts = new Set(list.map((f) => f.path.split("/")[0]));
+      if (firsts.size === 1 && list.every((f) => f.path.includes("/"))) list.forEach((f) => (f.path = f.path.split("/").slice(1).join("/")));
+      files = list.sort((a, b) => a.path.localeCompare(b.path));
+      renderList();
+    }
+    function renderList() {
+      const total = files.reduce((a, f) => a + f.file.size, 0);
+      const hasIndex = files.some((f) => f.path === "index.html");
+      $("list").innerHTML = files.length ? `<li><strong>${files.length} file(s), ${kb(total)}</strong>${hasIndex ? "<span>✅ index.html found</span>" : "<span>⚠ no index.html: visitors will see a file list</span>"}</li>` +
+        files.map((f, i) => `<li id="f${i}"><span>${f.path.replace(/</g, "&lt;")}</span><span class="muted">${kb(f.file.size)}</span></li>`).join("") : "";
+    }
+    async function readEntry(entry, prefix = "") {
+      if (entry.isFile) return [{ file: await new Promise((res, rej) => entry.file(res, rej)), path: prefix + entry.name }];
+      const reader = entry.createReader(); let all = [], batch;
+      do { batch = await new Promise((res, rej) => reader.readEntries(res, rej)); all = all.concat(batch); } while (batch.length);
+      const nested = await Promise.all(all.map((e) => readEntry(e, prefix + entry.name + "/")));
+      return nested.flat();
+    }
+
+    const zone = $("zone");
+    ["dragenter", "dragover"].forEach((ev) => zone.addEventListener(ev, (e) => { e.preventDefault(); zone.classList.add("over"); }));
+    ["dragleave", "drop"].forEach((ev) => zone.addEventListener(ev, () => zone.classList.remove("over")));
+    zone.addEventListener("drop", async (e) => {
+      e.preventDefault();
+      const items = [...e.dataTransfer.items].map((it) => it.webkitGetAsEntry && it.webkitGetAsEntry()).filter(Boolean);
+      if (items.length) setFiles((await Promise.all(items.map((en) => readEntry(en)))).flat());
+      else setFiles([...e.dataTransfer.files].map((f) => ({ file: f, path: f.name })));
+    });
+    $("pick-folder").onclick = (e) => { e.stopPropagation(); $("in-folder").click(); };
+    $("pick-files").onclick = (e) => { e.stopPropagation(); $("in-files").click(); };
+    zone.addEventListener("click", () => $("in-files").click());
+    zone.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("in-files").click(); } });
+    $("in-folder").onchange = (e) => setFiles([...e.target.files].map((f) => ({ file: f, path: f.webkitRelativePath || f.name })));
+    $("in-files").onchange = (e) => setFiles([...e.target.files].map((f) => ({ file: f, path: f.name })));
+
+    // ---------- sending ----------
+    $("form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const slug = $("slug").value.replace(/-+$/, "");
+      const linkMode = document.querySelector('[name="mode"]:checked').value === "link";
+      const need = [["title", "a title"], ["slug", "a web address"], ["author", "your name"]].find(([id]) => !$(id).value.trim());
+      if (need) { $(need[0]).focus(); return Magic.toast("✋ Please give " + need[1]); }
+      if (!linkMode && !files.length) return Magic.toast("✋ Drop at least one file");
+      if (linkMode && !/^https?:\/\//.test($("url").value)) { $("url").focus(); return Magic.toast("✋ The link must start with https://"); }
+      const tooBig = files.find((f) => f.file.size > status.maxFileMb * 1048576);
+      if (tooBig) return Magic.toast(`✋ ${tooBig.path} is over ${status.maxFileMb} MB`);
+
+      const headers = { "x-drop-password": $("pw").value };
+      const send = $("send"); send.disabled = true; send.textContent = "🦉 The owl is flying…";
+      const prog = $("prog"); prog.hidden = false; const bar = prog.firstElementChild; bar.style.setProperty("--v", "2%");
+      try {
+        if (linkMode || $("replace").checked) await Magic.api("/api/drop/" + slug, { method: "DELETE", headers });
+        await Magic.api(`/api/drop/${slug}/meta`, { method: "POST", headers, body: {
+          title: $("title").value, author: $("author").value, house: $("house").value, type: $("type").value,
+          icon: $("icon").value, description: $("description").value, url: linkMode ? $("url").value : "",
+          location: $("location").value, intro: $("intro").value } });
+
+        if (!linkMode) {
+          let done = 0, failed = 0, next = 0;
+          const worker = async () => {
+            while (next < files.length) {
+              const i = next++, f = files[i];
+              const res = await fetch(`/api/drop/${slug}/file?path=${encodeURIComponent(f.path)}`, {
+                method: "PUT", headers: { ...headers, "Content-Type": "application/octet-stream" }, body: f.file });
+              const li = $("f" + i);
+              if (res.ok) li && li.classList.add("ok");
+              else { failed++; const err = await res.json().catch(() => ({})); if (li) { li.classList.add("err"); li.lastElementChild.textContent = err.error || res.statusText; } }
+              bar.style.setProperty("--v", (++done / files.length) * 100 + "%");
+            }
+          };
+          await Promise.all([worker(), worker(), worker(), worker()]);
+          if (failed) throw new Error(`${failed} file(s) refused, see the red lines`);
+        }
+        bar.style.setProperty("--v", "100%");
+        const where = `/c/${slug}/`;
+        Magic.letter("Your challenge has arrived!", `
+          <p style="text-align:center">It is now hosted at:</p>
+          <p style="text-align:center;font-size:1.4rem"><a href="${where}" style="color:#5a3a0a"><strong>${location.host}${where}</strong></a></p>
+          <p style="text-align:center"><a href="/chapter/${slug}" style="color:#5a3a0a">📜 Read your chapter in the story →</a></p>
+          <p style="text-align:center"><a href="/quest" style="color:#5a3a0a">🗺️ See it on the quest map →</a></p>`, "✓");
+        Magic.toast("🦉 Delivered!");
+      } catch (err) {
+        Magic.toast("❌ " + err.message);
+      } finally {
+        send.disabled = false; send.textContent = "🦉 Send it to the castle";
+      }
+    });
+  </script>
+</body>
+</html>

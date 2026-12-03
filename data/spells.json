@@ -1,0 +1,18 @@
+[
+  { "name": "Lumos", "effect": "lights the tip of the wand", "type": "charm", "difficulty": 1 },
+  { "name": "Nox", "effect": "puts out wand light", "type": "charm", "difficulty": 1 },
+  { "name": "Wingardium Leviosa", "effect": "makes objects float", "type": "charm", "difficulty": 2 },
+  { "name": "Alohomora", "effect": "unlocks doors", "type": "charm", "difficulty": 2 },
+  { "name": "Accio", "effect": "summons an object to the caster", "type": "charm", "difficulty": 3 },
+  { "name": "Expelliarmus", "effect": "disarms the opponent", "type": "jinx", "difficulty": 3 },
+  { "name": "Protego", "effect": "casts a shield", "type": "charm", "difficulty": 3 },
+  { "name": "Reparo", "effect": "repairs broken objects", "type": "charm", "difficulty": 2 },
+  { "name": "Riddikulus", "effect": "turns a fear into something funny", "type": "charm", "difficulty": 3 },
+  { "name": "Expecto Patronum", "effect": "summons a silver guardian", "type": "charm", "difficulty": 5 },
+  { "name": "Stupefy", "effect": "stuns the target", "type": "hex", "difficulty": 3 },
+  { "name": "Obliviate", "effect": "erases memories", "type": "charm", "difficulty": 4 },
+  { "name": "Petrificus Totalus", "effect": "freezes the target in place", "type": "curse", "difficulty": 3 },
+  { "name": "Silencio", "effect": "silences the target", "type": "charm", "difficulty": 2 },
+  { "name": "Aguamenti", "effect": "produces a jet of water", "type": "charm", "difficulty": 3 },
+  { "name": "Incendio", "effect": "produces fire", "type": "charm", "difficulty": 3 }
+]

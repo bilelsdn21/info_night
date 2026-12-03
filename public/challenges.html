@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hall of Challenges</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏆</text></svg>">
+  <link rel="stylesheet" href="/css/magic.css">
+  <style>
+    .ch { display: flex; flex-direction: column; border-top: 4px solid var(--h, var(--gold)); }
+    .ch[data-house="gryffindor"] { --h: #b3261e; } .ch[data-house="slytherin"] { --h: #2e8b57; }
+    .ch[data-house="ravenclaw"] { --h: #3a6fd8; }  .ch[data-house="hufflepuff"] { --h: #e8b923; }
+    .ch .top { display: flex; justify-content: space-between; align-items: start; gap: .5rem; }
+    .ch .icon { font-size: 2.6rem; margin: 0; }
+    .ch p.desc { flex: 1; }
+    .ch .meta { font-size: .95rem; color: var(--text-dim); }
+    .ch .actions { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: 1rem; }
+    .ch .actions .btn { padding: .5rem 1rem; font-size: .9rem; }
+    .filters { display: flex; gap: .6rem; flex-wrap: wrap; justify-content: center; margin: 2rem 0; }
+    .empty { text-align: center; padding: 3rem 1rem; }
+  </style>
+</head>
+<body>
+  <header id="nav"></header>
+
+  <main id="main" class="section">
+    <div class="container">
+      <h1 class="gold-text center" style="font-size:clamp(2rem,5vw,3rem)">🏆 Hall of Challenges</h1>
+      <p class="center muted">Every challenge completed by our team tonight, all hosted in the castle.</p>
+      <p class="center"><a class="btn btn-gold" href="/drop">🦉 Drop a new challenge</a></p>
+
+      <div class="filters">
+        <label class="sr-only" for="q">Search</label>
+        <input class="input" id="q" placeholder="Search…" style="width:min(300px,100%)">
+        <label class="sr-only" for="fh">House</label>
+        <select class="select" id="fh"><option value="">All houses</option><option value="gryffindor">🦁 Gryffindor</option><option value="slytherin">🐍 Slytherin</option><option value="ravenclaw">🦅 Ravenclaw</option><option value="hufflepuff">🦡 Hufflepuff</option></select>
+        <label class="sr-only" for="ft">Type</label>
+        <select class="select" id="ft"><option value="">All types</option></select>
+      </div>
+
+      <div class="grid" id="grid" aria-live="polite"><div class="loader" role="status" aria-label="Loading"></div></div>
+    </div>
+  </main>
+
+  <footer id="footer"></footer>
+
+  <script src="/js/magic.js"></script>
+  <script>
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const ago = (t) => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? "just now" : m < 60 ? m + " min ago" : Math.round(m / 60) + " h ago"; };
+    let all = [];
+
+    function card(c) {
+      const open = c.href;
+      const external = c.external;
+      const got = Magic.quest.has(c.slug);
+      return `
+        <article class="card ch reveal" data-house="${esc(c.house)}" data-tilt>
+          <div class="top"><span class="icon" aria-hidden="true">${esc(c.icon)}</span><span class="badge">${esc(c.type)}</span></div>
+          <p class="meta" style="margin:.6rem 0 0;letter-spacing:.08em">CHAPTER ${esc(c.roman)} · ${esc(c.location.icon)} ${esc(c.location.name)} ${got ? "· " + esc(c.relicIcon) + " ✓" : ""}</p>
+          <h3 style="margin-top:.3rem">${esc(c.title)}</h3>
+          <p class="desc">${esc(c.description) || '<span class="muted">No description.</span>'}</p>
+          <p class="meta">by <strong>${esc(c.author)}</strong>${c.house ? " · " + esc(c.house) : ""}<br>
+            ${c.fileCount ? `${c.fileCount} file(s)` : "🔗 external link"} · updated ${ago(c.updated)}
+            ${c.fileCount && !c.hasIndex ? "<br>⚠ no index.html" : ""}</p>
+          <div class="actions">
+            <a class="btn" href="/chapter/${encodeURIComponent(c.slug)}">📜 Chapter</a>
+            <a class="btn btn-ghost" href="${esc(open)}" ${external ? 'target="_blank" rel="noopener"' : ""}>Open ${external ? "↗" : "→"}</a>
+            ${c.url && c.fileCount ? `<a class="btn btn-ghost" href="${esc(c.url)}" target="_blank" rel="noopener">Live link ↗</a>` : ""}
+            <a class="btn btn-ghost" href="/drop?slug=${encodeURIComponent(c.slug)}">Update</a>
+          </div>
+        </article>`;
+    }
+
+    function render() {
+      const q = $q.value.toLowerCase(), h = $h.value, t = $t.value;
+      const list = all.filter((c) => (!h || c.house === h) && (!t || c.type === t) &&
+        (!q || [c.title, c.author, c.description, c.type].join(" ").toLowerCase().includes(q)));
+      grid.innerHTML = list.length ? list.map(card).join("") :
+        `<div class="empty" style="grid-column:1/-1"><p style="font-size:3rem;margin:0">🕸️</p><p>${all.length ? "No challenge matches." : "The hall is empty… be the first to drop a challenge!"}</p></div>`;
+      Magic.tilt(); Magic.reveals();
+    }
+
+    const grid = document.getElementById("grid"), $q = document.getElementById("q"), $h = document.getElementById("fh"), $t = document.getElementById("ft");
+    [$q, $h, $t].forEach((el) => el.addEventListener("input", render));
+
+    Magic.api("/api/story").then((story) => {
+      const list = story.chapters; // already in story order
+      Magic.quest.setTotal(list.length);
+      all = list;
+      [...new Set(list.map((c) => c.type))].sort().forEach((t) => $t.insertAdjacentHTML("beforeend", `<option>${esc(t)}</option>`));
+      render();
+    }).catch(() => (grid.innerHTML = `<p class="center">Could not reach the castle.</p>`));
+  </script>
+</body>
+</html>
