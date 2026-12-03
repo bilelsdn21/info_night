@@ -237,6 +237,105 @@ async function buildStory() {
 }
 app.get("/api/story", wrap(async (req, res) => res.json(await buildStory())));
 
+// =============================================================
+//  PROFESSOR'S OFFICE — tools for whoever evaluates the projects
+// =============================================================
+const TEXT_EXT = /\.(html?|css|js|mjs|json|md|txt|svg|xml|py|ts|jsx|tsx|csv|yml|yaml|php|java|c|cpp|h|sh|sql)$/i;
+
+// Raw source of a dropped text file (no story ribbon injected), for the code viewer
+app.get("/api/source/:slug", wrap(async (req, res) => {
+  const slug = safeSlug(req.params.slug), rel = safeRel(req.query.path);
+  if (!slug || !rel || !TEXT_EXT.test(rel)) return res.status(400).json({ error: "Only text files can be viewed" });
+  const f = await store.readFile(slug, rel);
+  if (!f) return res.status(404).json({ error: "No such file" });
+  if (f.data.length > 400 * 1024) return res.status(413).json({ error: "File too big to display (over 400 KB)" });
+  res.type("text/plain; charset=utf-8").send(f.data.toString("utf8"));
+}));
+
+// Automatic quality report of a dropped project (accessibility, responsive, eco, broken links)
+app.get("/api/inspect/:slug", wrap(async (req, res) => {
+  const slug = safeSlug(req.params.slug);
+  const c = slug && (await store.get(slug));
+  if (!c) return res.status(404).json({ error: "No such challenge" });
+  const s = summarize(c);
+  const checks = [];
+  const add = (id, label, status, detail) => checks.push({ id, label, status, detail });
+  if (!s.fileCount) {
+    add("hosted", "Hosted elsewhere", "info", s.url ? `This project lives at ${s.url}` : "No files were dropped.");
+    return res.json({ ...s, files: c.files, checks });
+  }
+  const kb = (n) => (n / 1024).toFixed(n < 10240 ? 1 : 0) + " KB";
+  const total = s.size;
+  add("size", "Page weight (eco-design)", total < 1048576 ? "ok" : total < 3145728 ? "warn" : "bad",
+    `${kb(total)} in ${s.fileCount} file(s)${total < 1048576 ? ": light, good for the planet" : total < 3145728 ? ": a bit heavy, compress images" : ": heavy, compress images and remove unused files"}`);
+  const index = s.hasIndex ? (await store.readFile(slug, "index.html")).data.toString("utf8") : "";
+  if (!index) {
+    add("index", "Main page (index.html)", "bad", "No index.html: visitors only see a list of files.");
+    return res.json({ ...s, files: c.files, checks });
+  }
+  add("index", "Main page (index.html)", "ok", "Found.");
+  const title = (index.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1]?.trim();
+  add("title", "Page title", title ? "ok" : "bad", title ? `“${title.slice(0, 80)}”` : "Missing <title>: browser tabs and screen readers show nothing.");
+  const lang = (index.match(/<html[^>]*\slang=["']?([\w-]+)/i) || [])[1];
+  add("lang", "Language declared", lang ? "ok" : "warn", lang ? `lang="${lang}"` : 'Add lang="en" (or "fr") to <html> so screen readers pronounce it correctly.');
+  const viewport = /<meta[^>]+name=["']viewport["']/i.test(index);
+  add("viewport", "Ready for phones", viewport ? "ok" : "bad", viewport ? "Has a viewport meta tag." : 'Missing <meta name="viewport" content="width=device-width, initial-scale=1">: the page will look tiny on phones.');
+  const imgs = index.match(/<img\b[^>]*>/gi) || [];
+  const noAlt = imgs.filter((t) => !/\salt\s*=/i.test(t)).length;
+  add("alt", "Images have alt text", !imgs.length ? "info" : noAlt ? "warn" : "ok", !imgs.length ? "No images on the main page." : noAlt ? `${noAlt} of ${imgs.length} image(s) without alt text.` : `All ${imgs.length} image(s) have alt text.`);
+  const h1 = (index.match(/<h1\b/gi) || []).length;
+  add("h1", "One main heading", h1 === 1 ? "ok" : "warn", h1 === 1 ? "Exactly one <h1>." : h1 ? `${h1} <h1> headings: one is best.` : "No <h1>: add a main heading.");
+  const desc = /<meta[^>]+name=["']description["']/i.test(index);
+  add("desc", "Description for search engines", desc ? "ok" : "info", desc ? "Has a meta description." : "Optional: add a meta description.");
+  // broken references: relative links must point to dropped files
+  const files = new Set(c.files.map((f) => f.path));
+  const refs = [...index.matchAll(/\s(?:src|href)\s*=\s*["']([^"'#?]+)/gi)].map((m) => m[1].trim()).filter(Boolean);
+  const broken = [], absolute = [];
+  for (const r of new Set(refs)) {
+    if (/^(https?:|\/\/|mailto:|tel:|data:|javascript:)/i.test(r)) continue;
+    if (r.startsWith("/")) { if (!/^\/(css|js|c|chapter|quest|challenges|drop|hall|favicon\.ico)?(\/|$)/.test(r)) absolute.push(r); continue; }
+    let p = decodeURIComponent(r).replace(/^\.\//, "");
+    if (p.endsWith("/")) p += "index.html";
+    if (!files.has(p) && !files.has(p + ".html") && !files.has(p + "/index.html")) broken.push(r);
+  }
+  add("links", "Links and files found", broken.length ? "bad" : absolute.length ? "warn" : "ok",
+    broken.length ? `Missing: ${broken.slice(0, 6).join(", ")}${broken.length > 6 ? "…" : ""}` : absolute.length ? `Paths starting with "/" may break: ${absolute.slice(0, 4).join(", ")} (use relative paths)` : `All ${refs.length} reference(s) point to existing files.`);
+  const cdn = (index.match(/<script[^>]+src=["']https?:/gi) || []).length;
+  add("scripts", "External scripts", cdn > 4 ? "warn" : "info", cdn ? `${cdn} script(s) loaded from other sites.` : "No external scripts.");
+  const big = [...c.files].sort((a, b) => b.size - a.size)[0];
+  if (big && big.size > 512 * 1024) add("big", "Largest file", "warn", `${big.path} is ${kb(big.size)}: compress it.`);
+  res.json({ ...s, files: c.files, checks });
+}));
+
+// Feedback ("owls to the team"): star rating + comment, visible to everyone
+app.get("/api/feedback/:slug", wrap(async (req, res) => {
+  const slug = safeSlug(req.params.slug);
+  if (!slug) return res.status(400).json({ error: "Bad name" });
+  res.json((await store.kvGet("feedback:" + slug, [])).slice().reverse());
+}));
+app.post("/api/feedback/:slug", wrap(async (req, res) => {
+  const slug = safeSlug(req.params.slug);
+  if (!slug || !(await store.get(slug))) return res.status(404).json({ error: "No such challenge" });
+  const name = String(req.body.name || "").trim().slice(0, 40);
+  const comment = String(req.body.comment || "").trim().slice(0, 800);
+  const stars = Math.round(Number(req.body.stars));
+  if (!name) return res.status(400).json({ error: "Please give your name" });
+  if (!(stars >= 1 && stars <= 5)) return res.status(400).json({ error: "Stars must be between 1 and 5" });
+  const list = await store.kvGet("feedback:" + slug, []);
+  const fb = { id: Date.now(), name, stars, comment, at: new Date().toISOString() };
+  list.push(fb);
+  await store.kvSet("feedback:" + slug, list.slice(-100));
+  res.status(201).json(fb);
+}));
+app.get("/api/feedback-summary", wrap(async (req, res) => {
+  const out = {};
+  for (const s of await store.slugs()) {
+    const l = await store.kvGet("feedback:" + s, []);
+    if (l.length) out[s] = { count: l.length, avg: +(l.reduce((a, f) => a + f.stars, 0) / l.length).toFixed(1) };
+  }
+  res.json(out);
+}));
+
 // Chapter pages: /chapter/<slug> → one template, filled in by JavaScript
 app.get("/chapter/:slug", (req, res) => res.sendFile(path.join(__dirname, "public", "chapter.html")));
 

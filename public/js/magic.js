@@ -30,7 +30,7 @@
 
   const root = document.documentElement;
   // ---------- visitor options (⚙️ panel): text size, motion, contrast, sparkles ----------
-  const OPTS = { text: "md", motion: "auto", contrast: "normal", sparkles: "on" };
+  const OPTS = { text: "md", motion: "auto", contrast: "normal", sparkles: "on", sound: "off", narrator: "on" };
   for (const k in OPTS) OPTS[k] = store.get("opt-" + k, OPTS[k]);
   function applyOptions() {
     root.dataset.text = OPTS.text;
@@ -44,6 +44,7 @@
   const PAGES = [
     { href: "/", label: "The Grounds", icon: "🏰" },
     { href: "/hall", label: "Great Hall", icon: "⏳" },
+    { href: "/professor", label: "Professor's Office", icon: "📋" },
     { href: "/quest", label: "Parchment Map", icon: "🗺️" },
     { href: "/challenges", label: "Challenges", icon: "🏆" },
     { href: "/sorting", label: "Sorting", icon: "🎩" },
@@ -64,7 +65,7 @@
       const l = readList("quest-relics");
       if (l.includes(slug)) return false;
       l.push(slug); store.set("quest-relics", JSON.stringify(l));
-      updateSatchel(true); updateDawn();
+      updateSatchel(true); updateDawn(); sfx("relic");
       return true;
     },
     seen: (slug) => readList("quest-seen").includes(slug),
@@ -106,6 +107,8 @@
   function buildNav() {
     const nav = document.getElementById("nav");
     if (!nav) return;
+    let framed = false; try { framed = window.self !== window.top; } catch { framed = true; }
+    if (framed) { nav.hidden = true; const f = document.getElementById("footer"); if (f) f.hidden = true; return; } // clean previews
     const crest = { gryffindor: "🦁", slytherin: "🐍", ravenclaw: "🦅", hufflepuff: "🦡" }[root.dataset.house] || "🏰";
     document.body.classList.add("has-hud");
     nav.className = "hud";
@@ -116,8 +119,11 @@
         <button class="hud-btn" id="opt-btn" aria-label="Options: text size, animations, contrast" data-tip="Options" aria-expanded="false">⚙️</button>
         <a class="hud-btn satchel" href="/quest" aria-label="Your relics" data-tip="Relics">🎒<span class="count" hidden>0</span></a>
         <button class="hud-btn" id="spell-btn" aria-label="Cast a spell (Ctrl+K)" data-tip="Spells · Ctrl K">🪄</button>
+        <button class="hud-btn" id="sound-btn"></button>
         <button class="hud-btn" id="theme-btn"></button>
       </nav>`;
+    document.getElementById("sound-btn").onclick = () => setSound(OPTS.sound === "on" ? "off" : "on");
+    setSound(OPTS.sound === "on" ? "on" : "off", true);
     document.getElementById("theme-btn").onclick = () => {
       const next = root.dataset.theme === "lumos" ? "nox" : "lumos";
       setTheme(next);
@@ -346,6 +352,8 @@
       <div class="opt"><span>Animations</span>${seg("motion", [["auto", "On"], ["reduce", "Off"]])}</div>
       <div class="opt"><span>Contrast</span>${seg("contrast", [["normal", "Normal"], ["high", "High"]])}</div>
       <div class="opt"><span>Wand sparkles</span>${seg("sparkles", [["on", "On"], ["off", "Off"]])}</div>
+      <div class="opt"><span>Sound & ambience</span>${seg("sound", [["on", "On"], ["off", "Off"]])}</div>
+      <div class="opt"><span>Narrator voice</span>${seg("narrator", [["on", "On"], ["off", "Off"]])}</div>
       <div class="opt" style="border:0"><span>House</span>${seg("house", [["", "—"], ["gryffindor", "🦁"], ["slytherin", "🐍"], ["ravenclaw", "🦅"], ["hufflepuff", "🦡"]])}</div>
       <p class="muted" style="font-size:.85rem;margin:.6rem 0 0">Saved in this browser. Animation & sparkle changes apply fully after reload.</p>`;
     optEl.addEventListener("click", (e) => {
@@ -355,7 +363,8 @@
       const { k, v } = b.dataset;
       if (k === "theme") setTheme(v);
       else if (k === "house") { setHouse(v); if (!v) store.set("house", ""); }
-      else { OPTS[k] = v; store.set("opt-" + k, v); applyOptions(); }
+      else if (k === "sound") setSound(v);
+      else { OPTS[k] = v; store.set("opt-" + k, v); applyOptions(); if (k === "narrator" && v === "off") stopSay(); }
       b.parentElement.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b));
     });
     optEl.addEventListener("keydown", (e) => e.key === "Escape" && toggleOptions());
@@ -415,6 +424,7 @@
 
   // ---------- celebrate: golden confetti rain ----------
   function celebrate(n = 40) {
+    sfx("catch");
     if (reduceMotion) return toast("🎉 Brilliant!");
     const bits = ["✦", "✧", "★", "⚡", "✨", "🪶"];
     for (let i = 0; i < n; i++) {
@@ -429,6 +439,124 @@
         { transform: `translate(${(Math.random() - 0.5) * 200}px, ${innerHeight + 40}px) rotate(${Math.random() * 720}deg)`, opacity: 0.8 },
       ], { duration: 2200 + Math.random() * 1600, delay: Math.random() * 400, easing: "cubic-bezier(.3,.6,.6,1)" }).onfinish = () => c.remove();
     }
+  }
+
+  // =============================================================
+  //  SOUND — every effect is synthesised live (no audio files).
+  //  Off by default; the 🔊 button or Options turns it on.
+  //    Magic.sfx("chime" | "relic" | "enter" | "hoot" | "catch" | "click")
+  // =============================================================
+  const audio = { ctx: null, master: null, amb: null };
+  function ac() {
+    if (!audio.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      audio.ctx = new AC();
+      audio.master = audio.ctx.createGain(); audio.master.gain.value = 0.55;
+      audio.master.connect(audio.ctx.destination);
+    }
+    if (audio.ctx.state === "suspended") audio.ctx.resume();
+    return audio.ctx;
+  }
+  function tone(f, t0, dur, { type = "sine", gain = 0.15, attack = 0.01, to = null } = {}) {
+    const c = audio.ctx, o = c.createOscillator(), g = c.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t0);
+    if (to) o.frequency.exponentialRampToValueAtTime(to, t0 + dur);
+    g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(gain, t0 + attack); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(audio.master); o.start(t0); o.stop(t0 + dur + 0.05);
+  }
+  function noise(t0, dur, { from = 400, to = 3000, gain = 0.12, q = 1.5 } = {}) {
+    const c = audio.ctx, len = Math.ceil(c.sampleRate * dur), buf = c.createBuffer(1, len, c.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    const src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+    src.buffer = buf; f.type = "bandpass"; f.Q.value = q;
+    f.frequency.setValueAtTime(from, t0); f.frequency.exponentialRampToValueAtTime(to, t0 + dur);
+    g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(gain, t0 + dur * 0.3); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    src.connect(f); f.connect(g); g.connect(audio.master); src.start(t0); src.stop(t0 + dur);
+  }
+  const SFX = {
+    click: (t) => tone(1400, t, 0.06, { gain: 0.05, type: "triangle" }),
+    chime: (t) => [0, 4, 7, 12].forEach((s, i) => tone(880 * 2 ** (s / 12), t + i * 0.07, 1.3, { gain: 0.08 })),
+    relic: (t) => { [0, 4, 7, 11, 14, 19].forEach((s, i) => tone(523 * 2 ** (s / 12), t + i * 0.09, 1.8, { gain: 0.09 })); tone(1046, t + 0.6, 2.2, { gain: 0.04, type: "triangle" }); },
+    catch: (t) => [0, 7, 12, 16, 19, 24].forEach((s, i) => tone(660 * 2 ** (s / 12), t + i * 0.045, 0.5, { gain: 0.07, type: "triangle" })),
+    enter: (t) => { noise(t, 0.6, { from: 300, to: 4000, gain: 0.1 }); tone(220, t, 0.6, { gain: 0.05, to: 660 }); },
+    hoot: (t) => { tone(410, t, 0.35, { gain: 0.07, to: 380, attack: 0.05 }); tone(400, t + 0.45, 0.6, { gain: 0.07, to: 360, attack: 0.05 }); },
+    spell: (t) => { noise(t, 0.35, { from: 2000, to: 6000, gain: 0.06, q: 4 }); [0, 5, 9].forEach((s, i) => tone(1200 * 2 ** (s / 12), t + i * 0.05, 0.6, { gain: 0.05 })); },
+  };
+  function sfx(name) {
+    if (OPTS.sound !== "on" || !SFX[name] || !ac()) return;
+    try { SFX[name](audio.ctx.currentTime + 0.01); } catch {}
+  }
+  // night ambience for the world: a soft drone, crickets, an owl now and then
+  function ambient(on) {
+    if (!on) { if (audio.amb) { audio.amb.stop(); audio.amb = null; } return; }
+    if (audio.amb || OPTS.sound !== "on" || !ac()) return;
+    const c = audio.ctx, out = c.createGain(); out.gain.value = 0; out.connect(audio.master);
+    out.gain.linearRampToValueAtTime(1, c.currentTime + 3);
+    const lp = c.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 600; lp.connect(out);
+    const oscs = [110, 164.8, 220.5].map((f, i) => { const o = c.createOscillator(), g = c.createGain(); o.type = i === 2 ? "sine" : "triangle"; o.frequency.value = f; g.gain.value = i === 2 ? 0.006 : 0.014; o.connect(g); g.connect(lp); o.start(); return o; });
+    const lfo = c.createOscillator(), lg = c.createGain(); lfo.frequency.value = 0.08; lg.gain.value = 0.4; lfo.connect(lg); lg.connect(out.gain); lfo.start();
+    const cricket = setInterval(() => {
+      if (Math.random() < 0.55) return;
+      const t = c.currentTime;
+      for (let k = 0; k < 3; k++) { const o = c.createOscillator(), g = c.createGain(); o.frequency.value = 4300 + Math.random() * 300; g.gain.setValueAtTime(0.0001, t + k * 0.06); g.gain.exponentialRampToValueAtTime(0.012, t + k * 0.06 + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + k * 0.06 + 0.04); o.connect(g); g.connect(out); o.start(t + k * 0.06); o.stop(t + k * 0.06 + 0.05); }
+    }, 700);
+    const owl = setInterval(() => Math.random() < 0.35 && sfx("hoot"), 14000);
+    audio.amb = { stop() { clearInterval(cricket); clearInterval(owl); out.gain.linearRampToValueAtTime(0, c.currentTime + 0.8); setTimeout(() => { oscs.forEach((o) => o.stop()); lfo.stop(); out.disconnect(); }, 900); } };
+  }
+  function setSound(v, init) {
+    OPTS.sound = v; store.set("opt-sound", v);
+    const b = document.getElementById("sound-btn");
+    if (b) { b.textContent = v === "on" ? "🔊" : "🔇"; b.setAttribute("aria-label", v === "on" ? "Sound on (click to mute)" : "Sound off (click to turn on)"); b.dataset.tip = v === "on" ? "Sound on" : "Sound off"; }
+    if (init) {
+      // browsers only allow audio after the visitor interacts: wait for the first click / key
+      if (v === "on") {
+        const arm = () => { removeEventListener("pointerdown", arm, true); removeEventListener("keydown", arm, true); ac(); if (isWorld()) ambient(true); };
+        addEventListener("pointerdown", arm, true); addEventListener("keydown", arm, true);
+      }
+      return;
+    }
+    if (v === "on") { ac(); sfx("chime"); if (isWorld()) ambient(true); } else ambient(false);
+  }
+
+  // =============================================================
+  //  NARRATOR — reads the story aloud with the browser's own voice.
+  //    Magic.say("text")   Magic.listen(button, () => "text")
+  // =============================================================
+  let voice = null;
+  const canSpeak = "speechSynthesis" in window;
+  function pickVoice() {
+    if (!canSpeak) return;
+    const vs = speechSynthesis.getVoices();
+    voice = vs.find((v) => /en-GB/i.test(v.lang) && /(george|ryan|daniel|arthur|male|libby|sonia)/i.test(v.name)) || vs.find((v) => /en-GB/i.test(v.lang)) || vs.find((v) => /^en/i.test(v.lang)) || null;
+  }
+  if (canSpeak) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; addEventListener("pagehide", () => speechSynthesis.cancel()); }
+  let speakingBtn = null;
+  function say(text, { onend } = {}) {
+    if (!canSpeak || OPTS.narrator === "off" || !text) return false;
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    if (!voice) pickVoice();
+    if (voice) u.voice = voice;
+    u.lang = (voice && voice.lang) || "en-GB"; u.rate = 0.94; u.pitch = 0.88;
+    u.onend = u.onerror = () => { onend && onend(); };
+    speechSynthesis.speak(u);
+    return true;
+  }
+  function stopSay() { if (canSpeak) speechSynthesis.cancel(); }
+  // Turns any button into a "🔊 Listen / ■ Stop" toggle
+  function listen(btn, getText) {
+    if (!btn) return;
+    if (!canSpeak) { btn.hidden = true; return; }
+    const idle = btn.innerHTML;
+    btn.addEventListener("click", () => {
+      if (speakingBtn === btn) { stopSay(); btn.innerHTML = idle; speakingBtn = null; return; }
+      if (speakingBtn) speakingBtn.innerHTML = speakingBtn.dataset.idle;
+      btn.dataset.idle = idle;
+      if (OPTS.narrator === "off") { OPTS.narrator = "on"; store.set("opt-narrator", "on"); }
+      const ok = say(typeof getText === "function" ? getText() : getText, { onend: () => { btn.innerHTML = idle; if (speakingBtn === btn) speakingBtn = null; } });
+      if (ok) { speakingBtn = btn; btn.innerHTML = "■ Stop"; }
+    });
   }
 
   // ---------- JSON fetch helper ----------
@@ -463,6 +591,7 @@
     } },
     { name: "Expecto Patronum", hint: "summon a guardian", run: patronus },
     { name: "Alohomora", hint: "unlock something…", run: () => (location.href = "/secret") },
+    { name: "Revelio", hint: "reveal hidden things nearby", run: () => { if (!isWorld()) toast("✨ Revelio! …nothing is hidden on this page."); } },
     { name: "Obliviate", hint: "forget everything (house, theme, relics)", run: () => { store.clear(); setHouse(""); setTheme("nox"); updateSatchel(); updateDawn(); toast("🌀 Your memory has been wiped."); } },
     { name: "Tempus", hint: "how long until dawn?", run: () => {
       const n = quest.relics().length, t = quest.total();
@@ -568,5 +697,6 @@
   document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", boot) : boot();
 
   window.Magic = { toast, letter, setHouse, setTheme, candles, sparkleAt, footprints, api, patronus, openPalette, store, quest, ink, tilt, flyTo, reveals,
-    confirm: confirmBox, celebrate, countUps, countdowns, options: toggleOptions };
+    confirm: confirmBox, celebrate, countUps, countdowns, options: toggleOptions,
+    sfx, ambient, say, stopSay, listen, get soundOn() { return OPTS.sound === "on"; } };
 })();

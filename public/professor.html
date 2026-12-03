@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Professor's Office</title>
+  <meta name="description" content="Inspect every project of the night: live preview, source code, automatic quality report and feedback.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📋</text></svg>">
+  <link rel="stylesheet" href="/css/magic.css">
+  <style>
+    .office { width: min(1400px, 100% - 32px); margin: 0 auto; padding: 1.5rem 0 4rem; }
+    .office-head { text-align: center; margin-bottom: 1.5rem; }
+    .kicker { font: 600 .8rem var(--font-head); letter-spacing: .35em; text-transform: uppercase; color: var(--text-dim); }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 1.5rem 0; }
+    .stats .stat { padding: 1rem .6rem; }
+    .stats .stat-value { font-size: 1.9rem; }
+    .how { max-width: 900px; margin: 0 auto 1.5rem; }
+    .how ol { margin: .3rem 0 0; padding-left: 1.3rem; }
+
+    .desk { display: grid; grid-template-columns: 340px 1fr; gap: 18px; align-items: start; }
+    @media (max-width: 900px) { .desk { grid-template-columns: 1fr; } }
+
+    /* project list */
+    .list-panel { position: sticky; top: 76px; max-height: calc(100vh - 96px); display: flex; flex-direction: column; padding: 14px; }
+    @media (max-width: 900px) { .list-panel { position: static; max-height: none; } }
+    .list-tools { display: grid; gap: 8px; margin-bottom: 10px; }
+    .list-tools .input, .list-tools .select { font-size: 1rem; padding: .5rem .8rem; }
+    .plist { list-style: none; margin: 0; padding: 0; overflow-y: auto; display: grid; gap: 6px; }
+    .pitem { display: grid; grid-template-columns: 38px 1fr auto; gap: 10px; align-items: center; padding: 9px 10px; border-radius: 12px; cursor: pointer;
+      border: 1px solid transparent; background: rgba(255,255,255,.03); text-align: left; width: 100%; font: inherit; color: inherit; }
+    .pitem:hover { border-color: var(--border); }
+    .pitem[aria-selected="true"] { border-color: var(--gold); background: color-mix(in srgb, var(--accent) 18%, transparent); box-shadow: var(--glow); }
+    .pitem .ic { font-size: 1.6rem; text-align: center; }
+    .pitem b { display: block; font: 600 .95rem var(--font-head); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pitem small { color: var(--text-dim); font-size: .9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+    .score { font: 700 .75rem var(--font-head); padding: 3px 8px; border-radius: 99px; white-space: nowrap; }
+    .score.good { background: rgba(46,139,87,.3); color: #9ff0bf; } .score.mid { background: rgba(229,169,59,.25); color: #ffd98a; } .score.low { background: rgba(192,57,43,.3); color: #ffb3a8; }
+    :root[data-theme="lumos"] .score.good { color: #145c33; } :root[data-theme="lumos"] .score.mid { color: #6b4a05; } :root[data-theme="lumos"] .score.low { color: #7a1d12; }
+    .stars-mini { color: var(--gold); font-size: .8rem; letter-spacing: .05em; }
+
+    /* inspector */
+    .inspector { padding: 18px 20px 22px; min-height: 60vh; }
+    .insp-head { display: flex; gap: 14px; align-items: flex-start; flex-wrap: wrap; }
+    .insp-head .big { font-size: 2.6rem; line-height: 1; }
+    .insp-head h2 { margin: .1rem 0 .2rem; }
+    .insp-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-left: auto; }
+    .insp-actions .btn { padding: .5rem .9rem; font-size: .85rem; }
+    .tabs { margin-top: 1rem; }
+    .tab kbd { font-size: .65rem; opacity: .6; margin-left: 4px; }
+
+    /* preview */
+    .devices { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; align-items: center; }
+    .devices button[aria-pressed="true"] { background: var(--accent); color: #fff !important; border-color: var(--accent); }
+    .frame-box { position: relative; border-radius: 12px; border: 1px solid var(--border); background: #0a0b16; overflow: hidden; }
+    .frame-box iframe { position: absolute; top: 0; left: 0; border: 0; background: #fff; transform-origin: 0 0; }
+    .frame-note { font-size: .9rem; color: var(--text-dim); margin-top: 6px; }
+
+    /* code */
+    .code-wrap { display: grid; grid-template-columns: 240px 1fr; gap: 12px; }
+    @media (max-width: 700px) { .code-wrap { grid-template-columns: 1fr; } }
+    .tree { list-style: none; margin: 0; padding: 6px; border: 1px solid var(--border); border-radius: 12px; max-height: 520px; overflow: auto; font-size: .95rem; }
+    .tree button { all: unset; cursor: pointer; display: flex; justify-content: space-between; gap: 8px; width: 100%; box-sizing: border-box; padding: 5px 8px; border-radius: 6px; }
+    .tree button:hover, .tree button[aria-current="true"] { background: color-mix(in srgb, var(--accent) 25%, transparent); }
+    .tree button:focus-visible { outline: 2px solid var(--gold); }
+    .tree small { color: var(--text-dim); }
+    .code { position: relative; border: 1px solid var(--border); border-radius: 12px; background: #0b0d1a; max-height: 520px; overflow: auto; }
+    .code-bar { position: sticky; top: 0; display: flex; justify-content: space-between; gap: 8px; padding: 6px 10px; background: #14172e; border-bottom: 1px solid var(--border); font: 600 .8rem var(--font-head); color: #cfc6ae; z-index: 1; }
+    .code-body { display: grid; grid-template-columns: auto 1fr; font: 13px/1.55 ui-monospace, "Cascadia Code", Consolas, monospace; }
+    .gutter { padding: 10px 8px; text-align: right; color: #555d86; user-select: none; border-right: 1px solid #1f2340; white-space: pre; }
+    .code pre { margin: 0; padding: 10px 14px; color: #e9e2c8; white-space: pre; overflow: visible; tab-size: 2; }
+    .token.comment, .token.prolog, .token.doctype, .token.cdata { color: #6f789f; font-style: italic; }
+    .token.tag, .token.selector, .token.keyword { color: #f0b95a; }
+    .token.attr-name, .token.property, .token.function { color: #8ab4ff; }
+    .token.attr-value, .token.string, .token.url { color: #9fe3a5; }
+    .token.number, .token.boolean, .token.constant { color: #ff9f8a; }
+    .token.punctuation, .token.operator { color: #b8b3cf; }
+    .img-view { padding: 16px; text-align: center; }
+    .img-view img { max-width: 100%; max-height: 460px; border-radius: 8px; background: repeating-conic-gradient(#222 0 25%, #333 0 50%) 0 0/20px 20px; }
+
+    /* report */
+    .report-top { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+    .ring { --p: 0; width: 92px; height: 92px; border-radius: 50%; display: grid; place-items: center; font: 700 1.3rem var(--font-head);
+      background: radial-gradient(closest-side, var(--surface-solid) 78%, transparent 80% 100%), conic-gradient(var(--gold) calc(var(--p) * 1%), rgba(255,255,255,.08) 0); }
+    .checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+    .checks li { display: grid; grid-template-columns: 30px 1fr; gap: 10px; padding: 10px 12px; border-radius: 10px; background: rgba(255,255,255,.035); border-left: 4px solid var(--c); }
+    .checks li b { font: 600 .95rem var(--font-head); display: block; }
+    .checks li span.d { color: var(--text-dim); font-size: .98rem; }
+    .checks .ok { --c: #2e8b57; } .checks .warn { --c: #e5a93b; } .checks .bad { --c: #c0392b; } .checks .info { --c: #3a6fd8; }
+
+    /* feedback */
+    .fb-grid { display: grid; grid-template-columns: minmax(260px, 380px) 1fr; gap: 18px; }
+    @media (max-width: 800px) { .fb-grid { grid-template-columns: 1fr; } }
+    .fb-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+    .fb-list li { padding: 10px 14px; border-radius: 12px; background: rgba(255,255,255,.04); border: 1px solid var(--border); }
+    .fb-list .who { display: flex; justify-content: space-between; gap: 8px; font: 600 .9rem var(--font-head); }
+    .empty-hint { color: var(--text-dim); font-style: italic; }
+    .kb-hint { font-size: .85rem; color: var(--text-dim); text-align: center; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <header id="nav"></header>
+
+  <main id="main" class="office">
+    <div class="office-head">
+      <p class="kicker">For professors &amp; the jury</p>
+      <h1 class="gold-text" style="font-size:clamp(2rem,5.5vw,3.4rem)">The Professor's Office</h1>
+      <p class="muted" style="font-size:1.2rem;max-width:760px;margin:0 auto">Every project of the night in one place: open it, read its code, check its quality, and leave a note for the team.</p>
+    </div>
+
+    <details class="accordion how" id="how">
+      <summary>📜 How to evaluate a project (30 seconds)</summary>
+      <div><ol>
+        <li><b>Pick a project</b> in the list (or use the <kbd>↑</kbd> <kbd>↓</kbd> keys).</li>
+        <li><b>Preview</b> shows it live on desktop, tablet and phone. <b>Code</b> shows every file the team wrote.</li>
+        <li><b>Report</b> is an automatic check: page title, language, phone-ready, alt text, broken links, page weight.</li>
+        <li><b>Feedback</b>: give stars and a comment. The team sees it on their chapter page.</li>
+      </ol></div>
+    </details>
+
+    <div class="stats" id="stats"></div>
+
+    <div class="desk">
+      <aside class="card list-panel" aria-label="Projects">
+        <div class="list-tools">
+          <label class="sr-only" for="q">Search projects</label>
+          <input class="input" id="q" placeholder="🔍 Search a project, team, type…">
+          <label class="sr-only" for="sort">Sort</label>
+          <select class="select" id="sort">
+            <option value="story">Sort: story order</option>
+            <option value="report">Sort: best quality report</option>
+            <option value="rating">Sort: best rating</option>
+            <option value="files">Sort: most files</option>
+            <option value="new">Sort: most recent</option>
+          </select>
+        </div>
+        <ul class="plist" id="plist" role="listbox" aria-label="Projects"><li class="loader" role="status" aria-label="Loading"></li></ul>
+        <p class="kb-hint"><kbd>↑</kbd> <kbd>↓</kbd> change project · <kbd>1</kbd>–<kbd>5</kbd> change tab</p>
+      </aside>
+
+      <section class="card inspector" id="inspector" aria-live="polite">
+        <div class="empty-state"><span class="big">📋</span><h3>Choose a project on the left</h3><p class="muted">Its preview, code and report will appear here.</p></div>
+      </section>
+    </div>
+  </main>
+
+  <footer id="footer"></footer>
+
+  <script src="/js/magic.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" data-manual></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const kb = (n) => n > 1048576 ? (n / 1048576).toFixed(1) + " MB" : (n / 1024).toFixed(n < 10240 ? 1 : 0) + " KB";
+    const EMO = { gryffindor: "🦁", slytherin: "🐍", ravenclaw: "🦅", hufflepuff: "🦡" };
+    const ICON = { html: "🌐", htm: "🌐", css: "🎨", js: "⚙️", json: "🧾", md: "📝", png: "🖼️", jpg: "🖼️", jpeg: "🖼️", gif: "🖼️", webp: "🖼️", svg: "✒️", pdf: "📕", mp3: "🎵", mp4: "🎬", txt: "📄" };
+    const ext = (p) => (p.split(".").pop() || "").toLowerCase();
+    const starsTxt = (v) => "★".repeat(Math.round(v)) + "☆".repeat(5 - Math.round(v));
+
+    let projects = [], reports = {}, ratings = {}, current = null, tab = "preview", device = "desktop";
+
+    // ---------- load everything ----------
+    Promise.all([Magic.api("/api/story"), Magic.api("/api/feedback-summary").catch(() => ({}))]).then(async ([story, fb]) => {
+      projects = story.chapters; ratings = fb;
+      Magic.quest.setTotal(projects.length);
+      await Promise.all(projects.map(async (p) => { try { reports[p.slug] = await Magic.api("/api/inspect/" + p.slug); } catch {} }));
+      renderStats(); renderList();
+      const fromHash = decodeURIComponent(location.hash.slice(1));
+      select(projects.find((p) => p.slug === fromHash) ? fromHash : projects[0]?.slug);
+      if (!projects.length) $("inspector").innerHTML = `<div class="empty-state"><span class="big">🕸️</span><h3>No project has been dropped yet</h3><p class="muted">Teams send their work through the <a href="/drop">Drop Zone</a>.</p></div>`;
+    }).catch(() => ($("plist").innerHTML = "<li>Could not reach the castle.</li>"));
+
+    function scoreOf(slug) {
+      const r = reports[slug]; if (!r) return null;
+      const graded = r.checks.filter((c) => c.status !== "info");
+      if (!graded.length) return null;
+      const pts = graded.reduce((a, c) => a + (c.status === "ok" ? 1 : c.status === "warn" ? 0.5 : 0), 0);
+      return Math.round((pts / graded.length) * 100);
+    }
+    const scoreClass = (s) => (s >= 80 ? "good" : s >= 55 ? "mid" : "low");
+
+    function renderStats() {
+      const teams = new Set(projects.map((p) => p.author.toLowerCase())).size;
+      const files = projects.reduce((a, p) => a + p.fileCount, 0), size = projects.reduce((a, p) => a + p.size, 0);
+      const scores = projects.map((p) => scoreOf(p.slug)).filter((s) => s != null);
+      const rs = Object.values(ratings), avgR = rs.length ? (rs.reduce((a, r) => a + r.avg * r.count, 0) / rs.reduce((a, r) => a + r.count, 0)).toFixed(1) : "–";
+      $("stats").innerHTML = [
+        ["📜", projects.length, "Projects"], ["👥", teams, "Teams"], ["📁", files, "Files"], ["⚖️", kb(size), "Total weight"],
+        ["✅", scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) + "%" : "–", "Avg. quality"], ["⭐", avgR, "Avg. rating"],
+      ].map(([i, v, l]) => `<div class="stat"><span class="stat-value">${typeof v === "number" ? `<span data-count="${v}">0</span>` : v}</span><span class="stat-label">${i} ${l}</span></div>`).join("");
+      Magic.countUps($("stats"));
+    }
+
+    function sorted() {
+      const q = $("q").value.toLowerCase().trim();
+      let list = projects.filter((p) => !q || [p.title, p.author, p.type, p.location.name, p.description].join(" ").toLowerCase().includes(q));
+      const by = $("sort").value;
+      if (by === "report") list = list.slice().sort((a, b) => (scoreOf(b.slug) ?? -1) - (scoreOf(a.slug) ?? -1));
+      if (by === "rating") list = list.slice().sort((a, b) => (ratings[b.slug]?.avg ?? 0) - (ratings[a.slug]?.avg ?? 0));
+      if (by === "files") list = list.slice().sort((a, b) => b.fileCount - a.fileCount);
+      if (by === "new") list = list.slice().sort((a, b) => b.updated - a.updated);
+      return list;
+    }
+    function renderList() {
+      const list = sorted();
+      $("plist").innerHTML = list.map((p) => {
+        const s = scoreOf(p.slug), r = ratings[p.slug];
+        return `<li><button class="pitem" role="option" data-slug="${esc(p.slug)}" aria-selected="${p.slug === current}">
+          <span class="ic" aria-hidden="true">${esc(p.icon)}</span>
+          <span style="min-width:0"><b>${esc(p.roman)} · ${esc(p.title)}</b><small>${p.house ? EMO[p.house] + " " : ""}${esc(p.author)} · ${esc(p.type)}</small>
+            ${r ? `<span class="stars-mini" aria-label="Rated ${r.avg} of 5">${starsTxt(r.avg)} (${r.count})</span>` : ""}</span>
+          ${s != null ? `<span class="score ${scoreClass(s)}" title="Automatic quality report">${s}%</span>` : `<span class="score mid" title="Hosted elsewhere">↗</span>`}
+        </button></li>`;
+      }).join("") || `<li class="empty-hint">No project matches.</li>`;
+      $("plist").querySelectorAll(".pitem").forEach((b) => (b.onclick = () => select(b.dataset.slug)));
+    }
+    $("q").addEventListener("input", renderList);
+    $("sort").addEventListener("change", renderList);
+
+    // ---------- inspector ----------
+    function select(slug) {
+      if (!slug) return;
+      current = slug; history.replaceState(null, "", "#" + slug);
+      $("plist").querySelectorAll(".pitem").forEach((b) => b.setAttribute("aria-selected", b.dataset.slug === slug));
+      $("plist").querySelector(`[data-slug="${CSS.escape(slug)}"]`)?.scrollIntoView({ block: "nearest" });
+      const p = projects.find((x) => x.slug === slug), r = reports[slug];
+      const live = p.external ? p.url : `/c/${p.slug}/`;
+      $("inspector").innerHTML = `
+        <div class="insp-head">
+          <span class="big" aria-hidden="true">${esc(p.icon)}</span>
+          <div style="min-width:0;flex:1">
+            <span class="badge">${esc(p.type)}</span> <span class="badge">Chapter ${esc(p.roman)} · ${esc(p.location.name)}</span>
+            <h2>${esc(p.title)}</h2>
+            <p class="muted" style="margin:0">${p.house ? `<span class="crest small ${esc(p.house)}" style="width:26px;height:31px;font-size:.8rem;display:inline-grid;vertical-align:middle">${EMO[p.house]}</span> ` : ""}by <b>${esc(p.author)}</b> · ${p.fileCount ? `${p.fileCount} file(s), ${kb(p.size)}` : "hosted elsewhere"}</p>
+            ${p.description ? `<p style="margin:.6rem 0 0">${esc(p.description)}</p>` : ""}
+          </div>
+          <div class="insp-actions">
+            <a class="btn btn-gold" href="${esc(live)}" target="_blank" rel="noopener">Open ↗</a>
+            <a class="btn btn-ghost" href="/chapter/${esc(p.slug)}">📜 Chapter</a>
+            <button class="btn btn-ghost" id="copy-link">🔗 Copy link</button>
+          </div>
+        </div>
+        <div class="tabs" role="tablist">
+          ${[["preview", "👁️ Preview"], ["code", "💻 Code"], ["report", "✅ Report"], ["story", "📜 Story"], ["feedback", "⭐ Feedback"]].map(([id, l], i) =>
+            `<button class="tab" role="tab" data-tab="${id}" aria-selected="${tab === id}">${l}<kbd>${i + 1}</kbd></button>`).join("")}
+        </div>
+        <div id="tab-body"></div>`;
+      $("copy-link").onclick = () => navigator.clipboard.writeText(location.origin + live).then(() => Magic.toast("🔗 Link copied"));
+      $("inspector").querySelectorAll("[data-tab]").forEach((b) => (b.onclick = () => showTab(b.dataset.tab)));
+      showTab(tab);
+    }
+    function showTab(id) {
+      tab = id;
+      $("inspector").querySelectorAll("[data-tab]").forEach((b) => b.setAttribute("aria-selected", b.dataset.tab === id));
+      const p = projects.find((x) => x.slug === current), r = reports[current];
+      ({ preview, code, report, story, feedback })[id](p, r, $("tab-body"));
+    }
+
+    // --- 1. preview on 3 devices ---
+    const DEVICES = { desktop: [1280, 800, "🖥️ Desktop"], tablet: [820, 1100, "📱 Tablet"], phone: [390, 760, "📱 Phone"] };
+    function preview(p, r, el) {
+      const src = p.external ? p.url : `/c/${p.slug}/`;
+      el.innerHTML = `<div class="devices" role="group" aria-label="Device">${Object.entries(DEVICES).map(([k, [, , l]]) => `<button class="btn btn-sm btn-ghost" data-dev="${k}" aria-pressed="${device === k}">${l}</button>`).join("")}
+        <a class="btn btn-sm btn-ghost" href="${esc(src)}" target="_blank" rel="noopener" style="margin-left:auto">Open in a new tab ↗</a></div>
+        <div class="frame-box" id="frame-box"><iframe id="frame" title="Live preview of ${esc(p.title)}" src="${esc(src)}" loading="lazy"></iframe></div>
+        ${p.external ? `<p class="frame-note">This project is hosted elsewhere. If the preview stays blank, its site forbids being shown inside another page: use “Open in a new tab”.</p>` : ""}`;
+      el.querySelectorAll("[data-dev]").forEach((b) => (b.onclick = () => { device = b.dataset.dev; preview(p, r, el); }));
+      fit();
+    }
+    function fit() {
+      const box = $("frame-box"), fr = $("frame"); if (!box || !fr) return;
+      const [w, h] = DEVICES[device], avail = box.parentElement.clientWidth, scale = Math.min(1, avail / w);
+      fr.style.width = w + "px"; fr.style.height = h + "px"; fr.style.transform = `scale(${scale})`;
+      box.style.height = h * scale + "px"; box.style.width = w * scale + "px"; box.style.margin = "0 auto";
+    }
+    addEventListener("resize", fit);
+
+    // --- 2. code viewer ---
+    function code(p, r, el) {
+      if (!r || !r.files || !r.files.length) { el.innerHTML = `<p class="empty-hint" style="margin-top:1rem">No files here: this project is hosted at <a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.url)}</a>.</p>`; return; }
+      const files = r.files.slice().sort((a, b) => (a.path === "index.html" ? -1 : b.path === "index.html" ? 1 : a.path.localeCompare(b.path)));
+      el.innerHTML = `<div class="code-wrap" style="margin-top:.4rem">
+        <ul class="tree" aria-label="Files">${files.map((f) => `<li><button data-path="${esc(f.path)}"><span>${ICON[ext(f.path)] || "📄"} ${esc(f.path)}</span><small>${kb(f.size)}</small></button></li>`).join("")}</ul>
+        <div class="code" id="code"></div></div>`;
+      el.querySelectorAll("[data-path]").forEach((b) => (b.onclick = () => openFile(p, b.dataset.path, el)));
+      openFile(p, files[0].path, el);
+    }
+    async function openFile(p, path, el) {
+      el.querySelectorAll("[data-path]").forEach((b) => b.setAttribute("aria-current", b.dataset.path === path));
+      const box = $("code"), e = ext(path), url = `/c/${p.slug}/${path.split("/").map(encodeURIComponent).join("/")}`;
+      const bar = `<div class="code-bar"><span>${esc(path)}</span><a href="${esc(url)}" target="_blank" rel="noopener">raw ↗</a></div>`;
+      if (/^(png|jpe?g|gif|webp|svg|ico|avif)$/.test(e) && e !== "svg") { box.innerHTML = bar + `<div class="img-view"><img src="${esc(url)}" alt="${esc(path)}"></div>`; return; }
+      if (!/^(html?|css|js|mjs|json|md|txt|svg|xml|py|ts|jsx|tsx|csv|ya?ml|php|java|c|cpp|h|sh|sql)$/.test(e)) { box.innerHTML = bar + `<p class="img-view muted">Binary file (${e || "unknown"}). <a href="${esc(url)}" target="_blank" rel="noopener">Download it</a>.</p>`; return; }
+      box.innerHTML = bar + `<div class="loader" style="margin:2rem auto"></div>`;
+      try {
+        const res = await fetch(`/api/source/${p.slug}?path=${encodeURIComponent(path)}`);
+        if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || res.statusText);
+        const txt = await res.text();
+        const lang = { html: "markup", htm: "markup", svg: "markup", xml: "markup", css: "css", js: "javascript", mjs: "javascript", json: "javascript", ts: "javascript", jsx: "javascript", tsx: "javascript" }[e];
+        const html = window.Prism && lang && Prism.languages[lang] ? Prism.highlight(txt, Prism.languages[lang], lang) : esc(txt);
+        const n = txt.split("\n").length;
+        box.innerHTML = bar + `<div class="code-body"><div class="gutter" aria-hidden="true">${Array.from({ length: n }, (_, i) => i + 1).join("\n")}</div><pre><code>${html}</code></pre></div>`;
+      } catch (err) { box.innerHTML = bar + `<p class="img-view">❌ ${esc(err.message)}</p>`; }
+    }
+
+    // --- 3. automatic quality report ---
+    function report(p, r, el) {
+      if (!r) { el.innerHTML = `<p class="empty-hint">No report available.</p>`; return; }
+      const s = scoreOf(p.slug), ICONS = { ok: "✅", warn: "⚠️", bad: "❌", info: "ℹ️" };
+      el.innerHTML = `<div class="report-top" style="margin-top:.6rem">
+          ${s != null ? `<div class="ring" style="--p:${s}" role="img" aria-label="Quality score ${s} percent">${s}%</div>` : ""}
+          <div><h3 style="margin:0">Automatic quality report</h3><p class="muted" style="margin:.2rem 0 0">Checked on the main page and the dropped files. ✅ good · ⚠️ could be better · ❌ problem · ℹ️ for information</p></div>
+        </div>
+        <ul class="checks">${r.checks.map((c) => `<li class="${c.status}"><span aria-hidden="true">${ICONS[c.status]}</span><div><b>${esc(c.label)}</b><span class="d">${esc(c.detail)}</span></div></li>`).join("")}</ul>`;
+    }
+
+    // --- 4. the project's place in the story ---
+    function story(p, r, el) {
+      el.innerHTML = `<div class="parchment" style="margin-top:.8rem">
+          <p class="kicker" style="color:#7a5c12">Chapter ${esc(p.roman)} · ${esc(p.location.icon)} ${esc(p.location.name)}</p>
+          <p class="drop-cap" style="margin:.4rem 0 0">${esc(p.intro)}</p>
+          <p style="margin:1rem 0 0"><em>Relic to recover:</em> <b>${esc(p.relicIcon)} ${esc(p.relic)}</b></p>
+          <p style="margin:.8rem 0 0"><button class="btn btn-sm btn-gold" id="listen-story">🔊 Listen</button></p>
+        </div>`;
+      Magic.listen($("listen-story"), () => `Chapter ${p.n}. ${p.location.name}. ${p.intro}`);
+    }
+
+    // --- 5. feedback ---
+    async function feedback(p, r, el) {
+      el.innerHTML = `<div class="fb-grid" style="margin-top:.8rem">
+        <form class="card" id="fb-form" style="box-shadow:none">
+          <h3 style="margin-top:0">Leave a note for ${esc(p.author)}</h3>
+          <div class="field"><span style="font-family:var(--font-head);font-size:.9rem">Your rating</span>
+            <div class="rating" role="radiogroup" aria-label="Rating">${[5, 4, 3, 2, 1].map((n) => `<input type="radio" name="stars" id="s${n}" value="${n}" ${n === 4 ? "checked" : ""}><label for="s${n}" title="${n} star${n > 1 ? "s" : ""}">★</label>`).join("")}</div></div>
+          <div class="field"><label for="fb-name">Your name</label><input class="input" id="fb-name" maxlength="40" required value="${esc(Magic.store.get("prof-name", ""))}"></div>
+          <div class="field"><label for="fb-comment">Comment</label><textarea class="textarea" id="fb-comment" maxlength="800" placeholder="What works well? What could be improved?"></textarea></div>
+          <button class="btn btn-gold" type="submit">🦉 Send the note</button>
+        </form>
+        <div><h3 style="margin-top:0">Notes received</h3><ul class="fb-list" id="fb-list"><li class="loader"></li></ul></div></div>`;
+      const load = async () => {
+        const list = await Magic.api("/api/feedback/" + p.slug).catch(() => []);
+        $("fb-list").innerHTML = list.length ? list.map((f) => `<li><div class="who"><span>${esc(f.name)}</span><span class="stars-mini" aria-label="${f.stars} of 5">${starsTxt(f.stars)}</span></div>${f.comment ? `<p style="margin:.3rem 0 0">${esc(f.comment)}</p>` : ""}<small class="muted">${new Date(f.at).toLocaleString()}</small></li>`).join("") : `<li class="empty-hint">No note yet. Be the first!</li>`;
+      };
+      load();
+      $("fb-form").onsubmit = async (e) => {
+        e.preventDefault();
+        const name = $("fb-name").value.trim(); if (!name) { $("fb-name").focus(); return Magic.toast("✋ Please give your name"); }
+        try {
+          await Magic.api("/api/feedback/" + p.slug, { method: "POST", body: { name, stars: +document.querySelector('input[name="stars"]:checked').value, comment: $("fb-comment").value } });
+          Magic.store.set("prof-name", name);
+          Magic.toast("🦉 Note sent to the team!"); Magic.sfx("chime");
+          $("fb-comment").value = "";
+          ratings = await Magic.api("/api/feedback-summary").catch(() => ratings);
+          renderList(); renderStats(); load();
+        } catch (err) { Magic.toast("❌ " + err.message); }
+      };
+    }
+
+    // ---------- keyboard: ↑ ↓ projects, 1-5 tabs ----------
+    addEventListener("keydown", (e) => {
+      if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) || document.querySelector(".palette, .modal-backdrop")) return;
+      const list = sorted(), i = list.findIndex((p) => p.slug === current);
+      if ((e.key === "ArrowDown" || e.key === "j") && i < list.length - 1) { e.preventDefault(); select(list[i + 1].slug); }
+      if ((e.key === "ArrowUp" || e.key === "k") && i > 0) { e.preventDefault(); select(list[i - 1].slug); }
+      const t = ["preview", "code", "report", "story", "feedback"][+e.key - 1];
+      if (t && current) showTab(t);
+    });
+  </script>
+</body>
+</html>

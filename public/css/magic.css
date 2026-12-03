@@ -42,7 +42,7 @@
 /* Houses — set <html data-house="gryffindor"> (magic.js does it for you) */
 [data-house="gryffindor"] { --accent: #c0392b; --accent-2: #e5a93b; }
 [data-house="slytherin"]  { --accent: #2e8b57; --accent-2: #b9c3c9; }
-[data-house="ravenclaw"]  { --accent: #3a6fd8; --accent-2: #c9a36a; }
+[data-house="ravenclaw"]  { --accent: #2f62d0; --accent-2: #a9c1f0; } /* Ravenclaw: blue + silver */
 [data-house="hufflepuff"] { --accent: #e8b923; --accent-2: #3b3b3b; }
 
 /* LUMOS = light mode (parchment) */
@@ -183,7 +183,7 @@ img, svg { max-width: 100%; }
 }
 .crest.gryffindor { --c1: #7f0909; --c2: #ffc500; }
 .crest.slytherin  { --c1: #1a472a; --c2: #aaaaaa; }
-.crest.ravenclaw  { --c1: #0e1a40; --c2: #946b2d; }
+.crest.ravenclaw  { --c1: #0e1f5a; --c2: #3a74e0; }
 .crest.hufflepuff { --c1: #ecb939; --c2: #372e29; }
 
 /* ---------- 7. FORMS ---------- */
@@ -564,3 +564,6 @@ body.has-hud:not(.world-page) { padding-top: 64px; }
   .hud-home-label { display: none; }
   .hud-home { padding: 0.35rem; }
 }
+
+/* readable links in light mode whatever the house colours */
+[data-theme="lumos"] a { color: color-mix(in srgb, var(--accent) 75%, #000); }

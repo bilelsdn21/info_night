@@ -10,6 +10,8 @@
   const me = document.currentScript;
   const slug = me && me.dataset.slug;
   if (!slug || window.__storyFrame) return;
+  // inside a preview (chapter "peek" or the Professor's Office): no relic, no ribbon
+  try { if (window.self !== window.top) return; } catch { return; }
   window.__storyFrame = true;
 
   const ls = {

@@ -122,6 +122,17 @@ The database is on **Neon** (free, outside Render, so no Render database limit).
 - The House Cup hourglasses fill with the real house points; the clock tower shows the real time.
 - The other pages no longer have a navbar: a floating **← Grounds** button brings you back to the world.
 - To move a place: edit `LOC` (story locations) or `PLACES` (site pages) at the top of `public/js/world.js`.
+- **Interactive extras:** a 👻 friendly ghost wanders the grounds and gives spoken hints (walk up, press `E`); a ✨ golden orb flutters over the meadow, and catching it gives **+5 points** to your house; casting a spell (`F`, or the spell **Revelio**) deep in the Forbidden Forest reveals a 🚪 hidden door.
+- **Sound & voice:** 🔊 in the HUD turns on night ambience and sound effects (all generated live, no audio files). The **narrator** reads the prologue, the chapters (🔊 Listen buttons) and the ghost's hints aloud with the browser's own voice. Both can be switched off in ⚙️ Options.
+
+### 📋 The Professor's Office (`/professor`)
+Built for the professor / jury who evaluates the projects. It's also a building by the castle gates, and the title screen has a "I'm a professor" button.
+- **Project list** with search, sorting (story order, best quality report, best rating, most files…) and keyboard navigation (`↑` `↓`, tabs `1`–`5`).
+- **Preview**: the project live on desktop, tablet and phone sizes.
+- **Code**: every dropped file with syntax highlighting and line numbers; images are shown.
+- **Report**: an automatic quality check of each project: page title, language, phone-ready (viewport), alt text on images, one `<h1>`, **broken links to missing files**, page weight (eco-design), external scripts. Each project gets a score (%).
+- **Feedback**: stars + comment; the team sees the rating on its chapter page.
+- Tip for teams: open the Office yourself **before** the jury and fix every ❌ in your report!
 - The old home content (House Cup, Owl Post, letter) now lives at `/hall`.
 
 ### 📜 The story: how challenges are linked together

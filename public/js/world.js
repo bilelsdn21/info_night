@@ -36,6 +36,7 @@
 
   // Pages of the site that live in the world
   const PLACES = [
+    { id: "professor", name: "The Professor's Office", icon: "📋", x: 1660, y: 1490, href: "/professor", text: "For professors: inspect every project, its code and its quality report." },
     { id: "hall", name: "The House Cup", icon: "⏳", x: 1200, y: 870, href: "/hall", text: "House points, owl letters and the Owl Post board." },
     { id: "challenges", name: "The Trophy Fountain", icon: "🏆", x: 1200, y: 1150, href: "/challenges", text: "Every challenge of the night, in one hall of fame." },
     { id: "sorting", name: "The Sorting Hat", icon: "🎩", x: 930, y: 1345, href: "/sorting", text: "Let the old hat choose your house." },
@@ -61,7 +62,10 @@
     [[1470, 1345], [1650, 1300], [1820, 1245], [1965, 1220]],
     [[1900, 640], [2050, 740], [2170, 840]],
     [[630, 730], [470, 790], [300, 865]],
+    [[1200, 1470], [1420, 1490], [1660, 1500]],
   ];
+  const SECRET = { x: 2290, y: 1470 };   // a hidden door, revealed by casting a spell nearby
+  const GHOST_PATH = [[1080, 1210], [1320, 1190], [1380, 990], [1030, 990], [1200, 1400], [880, 1200], [1500, 1220]];
 
   // ---------------------------------------------------------------
   //  helpers
@@ -443,6 +447,13 @@
     g.font = "20px serif"; g.textAlign = "center"; g.fillText("⚙️", 300, 812);
     LANTERNS.push({ x: 300, y: 820, r: 65, c: "255,190,110" });
 
+    // The Professor's Office: a little stone study with a lit window and a lectern
+    box(1612, 1402, 96, 34, 70, { crenel: true, f1: "#5b6185", f2: "#43476a", door: 20 });
+    arch(1626, 1384, 12, 18, "#11131f"); WINDOWS.push({ x: 1626, y: 1384, w: 12, h: 18, t: 0 });
+    arch(1682, 1384, 12, 18, "#11131f"); WINDOWS.push({ x: 1682, y: 1384, w: 12, h: 18, t: 0 });
+    g.fillStyle = "#6b4f32"; g.fillRect(1700, 1440, 6, 26); g.fillStyle = "#f3e6c4"; g.fillRect(1692, 1432, 22, 12);
+    LANTERNS.push({ x: 1660, y: 1430, r: 90, c: "255,210,140" });
+
     // Gates + fence along the bottom of the world
     g.strokeStyle = "#1b1d2a"; g.lineWidth = 3;
     for (let x = 20; x < W - 10; x += 14) { if (x > 1135 && x < 1265) continue; g.beginPath(); g.moveTo(x, H - 10); g.lineTo(x, H - 38); g.stroke(); }
@@ -529,6 +540,16 @@
   const owls = [0, 2.1, 4.2].map((p) => ({ p, r: rand(70, 110) }));
   const smoke = [];
 
+  // the friendly ghost: wanders the grounds, gives spoken hints when you talk to it
+  const ghost = { kind: "npc", id: "ghost", name: "The Friendly Ghost", icon: "👻", x: 1080, y: 1210, wp: 1, line: 0, bubble: "", bubbleUntil: 0 };
+  // the golden orb: flies around the meadow, catch it for house points
+  const orb = { x: 1500, y: 1150, vx: 50, vy: 0, t: 0, flee: 0, active: true, respawn: 0 };
+  // the hidden door in the forest, revealed by casting a spell nearby (F or "Revelio")
+  let secretFound = M.store.get("secret-door") === "1";
+  const secretItem = { kind: "place", id: "secret", name: "A Hidden Door", icon: "🚪", x: SECRET.x, y: SECRET.y, href: "/secret", text: "A door that was not there a moment ago…" };
+  function rebuildItems() { items = [...PLACES, ...chapters, ghost, ...(secretFound ? [secretItem] : [])]; }
+  rebuildItems();
+
   const progress = () => (chapters.length ? chapters.filter((c) => M.quest.has(c.slug)).length / chapters.length : 0);
 
   function placeChapters() {
@@ -540,7 +561,7 @@
       const n = (used[p] = (used[p] || 0) + 1);
       return { kind: "chapter", ch, slug: ch.slug, x: p[0] + (n - 1) * 64, y: p[1] + (n - 1) * 10, name: ch.location.name, icon: ch.location.icon, href: "/chapter/" + ch.slug };
     });
-    items = [...PLACES, ...chapters];
+    rebuildItems();
     // ink trail: gates → chapter I → II → …
     const pts = [[SPAWN.x, SPAWN.y - 20], ...chapters.map((c) => [c.x, c.y])];
     if (pts.length > 1) {
@@ -557,8 +578,11 @@
     if (typing()) return;
     const k = e.key.toLowerCase();
     if (["arrowup", "arrowdown", "arrowleft", "arrowright", "w", "a", "s", "d", "z", "q", "shift"].includes(k)) { keys[k] = true; if (k.startsWith("arrow")) e.preventDefault(); }
-    if ((k === "e" || k === "enter" || k === " ") && near && e.target === document.body && !e.repeat) { e.preventDefault(); enter(near); }
+    // E always works (unless typing); Enter/Space only when no button has focus (they press that button instead)
+    const onBody = e.target === document.body || e.target === cvs;
+    if (near && !e.repeat && (k === "e" || ((k === "enter" || k === " ") && onBody))) { e.preventDefault(); enter(near); }
     if (k === "m") togglePanel("log");
+    if (k === "f" && !e.repeat) cast();
   });
   addEventListener("keyup", (e) => (keys[e.key.toLowerCase()] = false));
   addEventListener("blur", () => Object.keys(keys).forEach((k) => (keys[k] = false)));
@@ -626,6 +650,27 @@
     for (const it of items) { const d = Math.hypot(it.x - player.x, it.y - player.y); if (d < bd) { bd = d; best = it; } }
     if (best !== near) { near = best; showPrompt(near); }
 
+    // the ghost drifts between waypoints (and waits while it talks to you)
+    const talking = now < ghost.bubbleUntil || near === ghost;
+    if (!talking) {
+      const [gx, gy] = GHOST_PATH[ghost.wp], gdx = gx - ghost.x, gdy = gy - ghost.y, gd = Math.hypot(gdx, gdy);
+      if (gd < 8) ghost.wp = (ghost.wp + 1) % GHOST_PATH.length;
+      else { ghost.x += (gdx / gd) * 34 * dt; ghost.y += (gdy / gd) * 34 * dt; }
+    }
+    // the golden orb flutters around and flees when you come close
+    if (orb.active) {
+      orb.t -= dt; orb.flee -= dt;
+      if (orb.t <= 0) { const a = rand(0, 7), sp = rand(30, 90); orb.vx = Math.cos(a) * sp; orb.vy = Math.sin(a) * sp; orb.t = rand(0.8, 2); }
+      const odx = orb.x - player.x, ody = orb.y - player.y, od = Math.hypot(odx, ody) || 1;
+      if (od < 170 && orb.flee <= 0) { orb.vx = (odx / od) * 210; orb.vy = (ody / od) * 210; orb.flee = 1.1; orb.t = 1.1; }
+      orb.x += orb.vx * dt; orb.y += orb.vy * dt;
+      if (orb.x < 660 || orb.x > 1760) { orb.vx *= -1; orb.x = Math.max(660, Math.min(1760, orb.x)); }
+      if (orb.y < 900 || orb.y > 1520) { orb.vy *= -1; orb.y = Math.max(900, Math.min(1520, orb.y)); }
+      if (inLake(orb.x, orb.y, 30)) { orb.vx = Math.abs(orb.vx) + 40; orb.x += 6; }
+      if (od < 32) catchOrb(now);
+    } else if (now > orb.respawn) {
+      orb.active = true; orb.x = rand(900, 1650); orb.y = rand(950, 1450);
+    }
     // living things
     for (const f of flies) { f.a += rand(-0.5, 0.5) * dt * 3; f.x += Math.cos(f.a) * 14 * dt; f.y += Math.sin(f.a) * 10 * dt; }
     owls.forEach((o) => (o.p += dt * 0.6));
@@ -718,6 +763,13 @@
     ctx.strokeStyle = "rgba(230,220,200,.8)"; ctx.lineWidth = 1.6;
     owls.forEach((o) => { const x = 520 + Math.cos(o.p) * o.r, y = 170 + Math.sin(o.p) * o.r * 0.35, f = Math.sin(t * 9 + o.p) * 3; ctx.beginPath(); ctx.moveTo(x - 6, y - f); ctx.lineTo(x, y); ctx.lineTo(x + 6, y - f); ctx.stroke(); });
 
+    // the hidden door, once revealed
+    if (secretFound) {
+      const dx = SECRET.x - 14, dy = SECRET.y - 86;
+      ctx.fillStyle = "#2a1d4a"; ctx.beginPath(); ctx.moveTo(dx, dy + 60); ctx.lineTo(dx, dy + 14); ctx.arc(dx + 14, dy + 14, 14, Math.PI, 0); ctx.lineTo(dx + 28, dy + 60); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = `rgba(190,160,255,${0.7 + 0.3 * Math.sin(t * 3)})`; ctx.lineWidth = 2.5; ctx.stroke();
+    }
+
     // player + wand sparks
     drawPlayer(t);
     for (const sp of sparks) { const a = (now - sp.t) / sp.life; if (a > 1) continue; ctx.fillStyle = `rgba(255,236,170,${1 - a})`; ctx.beginPath(); ctx.arc(sp.x + sp.vx * a, sp.y + sp.vy * a, 1.6, 0, 7); ctx.fill(); }
@@ -742,7 +794,10 @@
     chapters.forEach((c) => { const st = stateOf(c); hole(c.x, c.y - 30, st === "done" ? 190 : st === "next" ? 130 : 70, st === "todo" ? 0.5 : 0.9); });
     PLACES.forEach((pl) => hole(pl.x, pl.y - 30, 60, 0.5));
     flies.forEach((f) => hole(f.x, f.y, 22, 0.6));
-    bursts.forEach((b) => hole(b.x, b.y, 260 * Math.min(1, (now - b.t) / 600), 1));
+    hole(ghost.x, ghost.y - 34, 80, 0.55);
+    if (orb.active) hole(orb.x, orb.y - 30, 70, 0.8);
+    if (secretFound) hole(SECRET.x, SECRET.y - 50, 120, 0.8);
+    bursts.forEach((b) => hole(b.x, b.y, (b.small ? 150 : 260) * Math.min(1, (now - b.t) / (b.small ? 200 : 600)) * (b.small ? Math.max(0, 1 - (now - b.t) / 1200) : 1), 1));
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.drawImage(light, 0, 0, cvs.width, cvs.height);
 
@@ -760,7 +815,7 @@
       beam.addColorStop(0, "rgba(255,220,140,0)"); beam.addColorStop(1, `rgba(255,220,140,${0.28 + 0.08 * Math.sin(t * 2)})`);
       ctx.fillStyle = beam; ctx.fillRect(nx.x - 18, nx.y - 400, 36, 372);
     }
-    bursts.forEach((b) => { const a = (now - b.t) / 2600; glow(b.x, b.y - 40, 140 + a * 160, "255,210,120", 0.6 * (1 - a)); });
+    bursts.forEach((b) => { const a = Math.min(1, (now - b.t) / (b.small ? 1200 : 2600)); glow(b.x, b.y - 40, (b.small ? 60 : 140) + a * (b.small ? 90 : 160), b.small ? "200,190,255" : "255,210,120", 0.6 * (1 - a)); });
     ctx.globalCompositeOperation = "source-over";
     // dawn warmth
     if (p > 0) {
@@ -771,8 +826,10 @@
       ctx.setTransform(s, 0, 0, s, -cam.x * s, -cam.y * s);
     }
 
-    // ---- markers + labels (always readable) ----
-    items.forEach((it) => drawMarker(it, t));
+    // ---- ghost, golden orb, markers + labels (always readable, above the darkness) ----
+    drawOrb(t);
+    items.forEach((it) => it.kind !== "npc" && drawMarker(it, t));
+    drawGhost(t, now);
     // walk-target ring
     if (target) { const a = Math.min(1, (now - target.t) / 300); ctx.strokeStyle = `rgba(240,210,120,${0.8 * a})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(target.x, target.y, 14 + Math.sin(t * 6) * 2, 6, 0, 0, 7); ctx.stroke(); }
 
@@ -794,6 +851,93 @@
     }
   }
 
+  // ---------------------------------------------------------------
+  //  GHOST, ORB, SPELLS
+  // ---------------------------------------------------------------
+  function ghostLines() {
+    const tot = chapters.length, n = chapters.filter((c) => M.quest.has(c.slug)).length;
+    const nx = chapters.find((c) => !M.quest.has(c.slug));
+    const L = [];
+    if (!tot) L.push("No team has sent a challenge yet. The Owl Post Office is right there, by the gates.");
+    else if (nx) L.push(`The ink trail leads to ${nx.name}. Chapter ${nx.ch.roman}: ${nx.ch.title}. Follow the beam of light!`);
+    else L.push("Every relic is back. Look at the sky… dawn has come, thanks to you.");
+    if (tot) L.push(`You have recovered ${n} of ${tot} relics. ${n / tot < 0.5 ? "The night is still deep." : n < tot ? "I can feel the dawn coming." : "The castle is saved!"}`);
+    L.push("Are you a professor? The Office by the gates shows every project, its code, and a quality report.");
+    L.push("Have you seen the golden orb fluttering over the meadow? Catch it to win points for your house!");
+    L.push("They say a spell cast in the deepest corner of the Forbidden Forest reveals a hidden door. Press F to cast.");
+    return L;
+  }
+  function talk() {
+    const L = ghostLines(), line = L[ghost.line++ % L.length];
+    ghost.bubble = line; ghost.bubbleUntil = performance.now() + Math.max(5500, line.length * 75);
+    M.sfx("click"); M.say(line);
+  }
+  async function catchOrb(now) {
+    orb.active = false; orb.respawn = now + 40000;
+    bursts.push({ x: orb.x, y: orb.y + 40, t: now });
+    for (let k = 0; k < 30; k++) sparks.push({ x: orb.x, y: orb.y, vx: rand(-110, 110), vy: rand(-110, 60), t: now, life: rand(600, 1100) });
+    const caught = +M.store.get("orbs-caught", 0) + 1; M.store.set("orbs-caught", caught);
+    M.celebrate(30);
+    const house = root.dataset.house;
+    if (!house) return M.toast("✨ You caught the golden orb! Choose a house to win points with it.");
+    try {
+      housePoints = await M.api(`/api/houses/${house}/points`, { method: "POST", body: { amount: 5 } });
+      M.toast(`✨ Golden orb caught! +5 points to ${house[0].toUpperCase() + house.slice(1)}`);
+    } catch { M.toast("✨ Golden orb caught!"); }
+  }
+  function cast() {
+    const now = performance.now();
+    M.sfx("spell");
+    bursts.push({ x: player.x, y: player.y, t: now, small: true });
+    for (let k = 0; k < 26; k++) { const a = (k / 26) * Math.PI * 2; sparks.push({ x: player.x + player.face * 15, y: player.y - 30, vx: Math.cos(a) * 120, vy: Math.sin(a) * 90, t: now, life: 700 }); }
+    if (!secretFound && Math.hypot(player.x - SECRET.x, player.y - SECRET.y) < 260) {
+      secretFound = true; M.store.set("secret-door", "1"); rebuildItems();
+      setTimeout(() => {
+        bursts.push({ x: SECRET.x, y: SECRET.y, t: performance.now() });
+        M.toast("🚪 A hidden door appears between the trees!"); M.sfx("relic");
+      }, 450);
+    }
+  }
+  document.addEventListener("magic:spell", (e) => { if (e.detail === "Revelio") cast(); });
+
+  function wrapText(text, maxW) {
+    const words = text.split(" "), lines = []; let line = "";
+    for (const w of words) { const t = line ? line + " " + w : w; if (ctx.measureText(t).width > maxW && line) { lines.push(line); line = w; } else line = t; }
+    if (line) lines.push(line);
+    return lines;
+  }
+  function drawGhost(t, now) {
+    const bob = reduce ? 0 : Math.sin(t * 2.2) * 5, x = ghost.x, y = ghost.y - 34 + bob;
+    const gl = ctx.createRadialGradient(x, y, 2, x, y, 46); gl.addColorStop(0, "rgba(200,225,255,.35)"); gl.addColorStop(1, "rgba(200,225,255,0)");
+    ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(x, y, 46, 0, 7); ctx.fill();
+    ctx.save(); ctx.globalAlpha = 0.85;
+    const body = ctx.createLinearGradient(0, y - 22, 0, y + 22); body.addColorStop(0, "#f4f8ff"); body.addColorStop(1, "rgba(190,210,255,.2)");
+    ctx.fillStyle = body; ctx.beginPath(); ctx.arc(x, y - 8, 14, Math.PI, 0); ctx.lineTo(x + 14, y + 14);
+    for (let k = 0; k < 4; k++) ctx.quadraticCurveTo(x + 14 - k * 7 - 3.5, y + 14 + (k % 2 ? -6 : 6) + Math.sin(t * 5 + k) * 2, x + 14 - (k + 1) * 7, y + 14);
+    ctx.closePath(); ctx.fill(); ctx.restore();
+    ctx.fillStyle = "#1a2040"; ctx.beginPath(); ctx.ellipse(x - 5, y - 9, 2.2, 3.4, 0, 0, 7); ctx.ellipse(x + 5, y - 9, 2.2, 3.4, 0, 0, 7); ctx.fill();
+    ctx.strokeStyle = "#1a2040"; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(x, y - 2, 4, 0.2, Math.PI - 0.2); ctx.stroke();
+    if (near !== ghost && now > ghost.bubbleUntil) label("Friendly Ghost", x, ghost.y + 2, 11, "rgba(220,235,255,.8)");
+    if (now < ghost.bubbleUntil && ghost.bubble) {
+      ctx.font = "15px 'Cormorant Garamond', Georgia, serif";
+      const lines = wrapText(ghost.bubble, 230), lh = 18, w = 254, h = lines.length * lh + 18, bx = x - w / 2, by = y - 40 - h;
+      ctx.fillStyle = "rgba(251,243,220,.96)"; ctx.strokeStyle = "#8a6a17"; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.roundRect ? ctx.roundRect(bx, by, w, h, 10) : ctx.rect(bx, by, w, h); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x - 8, by + h); ctx.lineTo(x, by + h + 10); ctx.lineTo(x + 8, by + h); ctx.fill();
+      ctx.fillStyle = "#2b1d0e"; ctx.textAlign = "center";
+      lines.forEach((l, i) => ctx.fillText(l, x, by + 22 + i * lh));
+    }
+  }
+  function drawOrb(t) {
+    if (!orb.active) return;
+    const x = orb.x, y = orb.y - 30 + (reduce ? 0 : Math.sin(t * 6) * 4), flap = reduce ? 0 : Math.sin(t * 28) * 5;
+    ctx.fillStyle = "rgba(255,255,255,.85)";
+    ctx.beginPath(); ctx.ellipse(x - 11, y - 2, 9, 3.5 + flap / 3, -0.4, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(x + 11, y - 2, 9, 3.5 - flap / 3, 0.4, 0, 7); ctx.fill();
+    const og = ctx.createRadialGradient(x - 2, y - 2, 1, x, y, 7); og.addColorStop(0, "#fff8c4"); og.addColorStop(1, "#c9961a");
+    ctx.shadowColor = "#ffd34d"; ctx.shadowBlur = 18; ctx.fillStyle = og; ctx.beginPath(); ctx.arc(x, y, 7, 0, 7); ctx.fill(); ctx.shadowBlur = 0;
+  }
+
   function stateOf(c) {
     if (M.quest.has(c.slug)) return "done";
     const firstTodo = chapters.find((k) => !M.quest.has(k.slug));
@@ -803,7 +947,7 @@
   function drawPlayer(t) {
     const { x, y, face } = player;
     const bob = player.moving ? Math.abs(Math.sin(player.walk)) * 3 : Math.sin(t * 2) * 1;
-    const house = { gryffindor: ["#9b1c1c", "#e5a93b"], slytherin: ["#1f6b45", "#b9c3c9"], ravenclaw: ["#2c4f9e", "#c9a36a"], hufflepuff: ["#b8860b", "#3b3b3b"] }[root.dataset.house] || ["#3b2a6b", "#d4af37"];
+    const house = { gryffindor: ["#9b1c1c", "#e5a93b"], slytherin: ["#1f6b45", "#b9c3c9"], ravenclaw: ["#2550b8", "#c8d6f2"], hufflepuff: ["#b8860b", "#3b3b3b"] }[root.dataset.house] || ["#3b2a6b", "#d4af37"];
     ctx.fillStyle = "rgba(0,0,0,.4)"; ctx.beginPath(); ctx.ellipse(x, y + 14, 14, 5, 0, 0, 7); ctx.fill();
     ctx.save(); ctx.translate(x, y - bob); ctx.scale(face, 1);
     // legs
@@ -900,14 +1044,18 @@
       kicker = `Chapter ${it.ch.roman} · ${it.name}`;
       title = it.ch.title;
       sub = `by ${it.ch.author} · ${got ? `${it.ch.relicIcon} ${it.ch.relic} recovered` : "a relic is hidden here"}`;
-    } else { kicker = "Place"; title = it.name; sub = it.text; }
+    } else if (it.kind === "npc") { kicker = "A friendly ghost"; title = "Talk to the ghost"; sub = "It knows where the ink trail leads…"; }
+    else { kicker = "Place"; title = it.name; sub = it.text; }
+    const verb = it.kind === "npc" ? "Talk" : "Enter";
     pr.innerHTML = `<div class="p-text"><div class="p-kicker">${esc(kicker)}</div><div class="p-title">${esc(title)}</div><div class="p-sub">${esc(sub)}</div></div>
-      <button class="btn btn-gold" id="enter-btn">${touch ? "Enter" : "Enter <kbd>E</kbd>"}</button>`;
+      <button class="btn btn-gold" id="enter-btn">${touch ? verb : verb + " <kbd>E</kbd>"}</button>`;
     $("enter-btn").onclick = () => enter(it);
     pr.classList.add("show");
   }
 
   function enter(it) {
+    if (it.kind === "npc") return talk();
+    M.sfx("enter");
     M.store.set("world-pos", JSON.stringify({ x: Math.round(player.x), y: Math.round(player.y) }));
     const wipe = $("wipe");
     const [sx, sy] = toScreen(player.x, player.y - 20);
@@ -977,9 +1125,12 @@
       b.onclick = () => { house = b.dataset.house; box.querySelectorAll("[data-house]").forEach((x) => x.setAttribute("aria-pressed", x === b)); if (house) M.setHouse(house); };
     });
     $("intro-name").value = M.store.get("player-name", "");
+    M.listen($("intro-listen"), () => story.prologue);
     $("intro-go").onclick = () => {
       const name = $("intro-name").value.trim().slice(0, 24);
       if (name) M.store.set("player-name", name);
+      M.stopSay();
+      if (M.soundOn) { M.sfx("chime"); M.ambient(true); M.say(`Welcome${name ? ", " + name : ""}. The castle is dark. Follow the beam of light to the first chapter.`); }
       M.store.set("world-intro-done", "1");
       box.classList.add("leaving");
       setTimeout(() => { box.hidden = true; showHint(); }, reduce ? 0 : 600);
@@ -991,8 +1142,8 @@
   function showHint() {
     const h = $("hint");
     h.innerHTML = touch
-      ? `<b>How to play</b><span>👆 Tap the ground to walk</span><span>✨ Tap a glowing orb to visit it</span><span>🗺️ The log lists every place</span>`
-      : `<b>How to play</b><span><kbd>W A S D</kbd> / arrows to move · <kbd>Shift</kbd> to run</span><span>🖱️ Click to walk · <kbd>E</kbd> to enter</span><span><kbd>M</kbd> quest log · <kbd>Ctrl K</kbd> spells</span>`;
+      ? `<b>How to play</b><span>👆 Tap the ground to walk</span><span>✨ Tap a glowing orb to visit it</span><span>👻 Tap the ghost for hints · 🗺️ log lists every place</span>`
+      : `<b>How to play</b><span><kbd>W A S D</kbd> / arrows to move · <kbd>Shift</kbd> to run</span><span>🖱️ Click to walk · <kbd>E</kbd> enter / talk · <kbd>F</kbd> cast</span><span><kbd>M</kbd> quest log · <kbd>Ctrl K</kbd> spells · 🔊 sound</span>`;
     h.hidden = false;
     setTimeout(() => h.classList.add("fade"), 11000);
     setTimeout(() => (h.hidden = true), 12500);
@@ -1005,7 +1156,7 @@
     const fresh = chapters.filter((c) => M.quest.has(c.slug) && !lit.includes(c.slug));
     fresh.forEach((c, i) => setTimeout(() => {
       bursts.push({ x: c.x, y: c.y, t: performance.now() });
-      M.toast(`✨ ${c.name} shines again! (${c.ch.relicIcon} ${c.ch.relic})`);
+      M.toast(`✨ ${c.name} shines again! (${c.ch.relicIcon} ${c.ch.relic})`); M.sfx("chime");
       for (let k = 0; k < 30; k++) sparks.push({ x: c.x, y: c.y - 40, vx: rand(-90, 90), vy: rand(-120, 20), t: performance.now(), life: rand(700, 1200) });
     }, 700 + i * 900));
     M.store.set("world-lit", JSON.stringify(chapters.filter((c) => M.quest.has(c.slug)).map((c) => c.slug)));
@@ -1049,6 +1200,9 @@
       const r = st === "next" ? 6 + Math.sin(t * 4) * 1.5 : 5;
       mctx.beginPath(); mctx.arc(c.x * k, c.y * k, r, 0, 7); mctx.fill();
     });
+    mctx.fillStyle = "rgba(225,240,255,.9)"; mctx.beginPath(); mctx.arc(ghost.x * k, ghost.y * k, 3, 0, 7); mctx.fill();
+    if (orb.active) { mctx.fillStyle = "#ffd34d"; mctx.beginPath(); mctx.arc(orb.x * k, orb.y * k, 3, 0, 7); mctx.fill(); }
+    if (secretFound) { mctx.fillStyle = "#c9b6ff"; mctx.beginPath(); mctx.arc(SECRET.x * k, SECRET.y * k, 4, 0, 7); mctx.fill(); }
     mctx.strokeStyle = "rgba(255,255,255,.7)"; mctx.lineWidth = 2; mctx.strokeRect(cam.x * k, cam.y * k, vw * k, vh * k);
     mctx.fillStyle = "#ffe9a8"; mctx.shadowColor = "#ffd36b"; mctx.shadowBlur = 10;
     mctx.beginPath(); mctx.arc(player.x * k, player.y * k, 5, 0, 7); mctx.fill(); mctx.shadowBlur = 0;
@@ -1100,5 +1254,6 @@
     travelTo: (id) => travelTo(items.find((i) => (i.slug || i.id) === id)),
     travelToNext: () => { const nx = chapters.find((c) => !M.quest.has(c.slug)); if (nx) travelTo(nx); return !!nx; },
     teleport: (x, y) => { player.x = x; player.y = y; },
+    _orb: () => ({ active: orb.active, x: orb.x, y: orb.y }),
   };
 })();
