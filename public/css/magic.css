@@ -285,13 +285,10 @@ img, svg { max-width: 100%; }
    17. STORY & QUALITY EFFECTS
    ============================================================= */
 
-/* --- Page transitions between pages ("apparition"), Chrome/Edge/Safari --- */
-@view-transition { navigation: auto; }
-.navbar { view-transition-name: navbar; }
-::view-transition-old(root) { animation: 0.35s ease-in both apparate-out; }
-::view-transition-new(root) { animation: 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both apparate-in; }
-@keyframes apparate-out { to { opacity: 0; filter: blur(8px); transform: scale(0.98); } }
-@keyframes apparate-in { from { opacity: 0; filter: blur(10px); transform: scale(1.02); } }
+/* --- Page entrance ("apparition"): the content materialises out of a blur. Works in every browser.
+       Only <main> animates, so the navbar stays perfectly still between pages. --- */
+main { animation: apparate-in 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes apparate-in { from { opacity: 0; filter: blur(8px); transform: translateY(10px); } }
 
 /* --- Gold titles: a slow light sweep --- */
 .gold-text {
@@ -345,7 +342,6 @@ body::after {
 @keyframes pulse { from { opacity: 0.9; transform: scale(0.95); } to { opacity: 0; transform: scale(1.25); } }
 
 @media (prefers-reduced-motion: reduce) {
-  @view-transition { navigation: none; }
   .ink-word { opacity: 1; filter: none; }
 }
 

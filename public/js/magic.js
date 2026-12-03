@@ -29,11 +29,6 @@
   };
 
   const root = document.documentElement;
-
-  // Page-transition animations get cancelled when someone clicks very fast: that's fine, don't report it as an error
-  const quiet = (e) => { const vt = e.viewTransition; if (vt) { vt.ready.catch(() => {}); vt.finished.catch(() => {}); vt.updateCallbackDone?.catch(() => {}); } };
-  addEventListener("pagereveal", quiet);
-  addEventListener("pageswap", quiet);
   // ---------- visitor options (⚙️ panel): text size, motion, contrast, sparkles ----------
   const OPTS = { text: "md", motion: "auto", contrast: "normal", sparkles: "on" };
   for (const k in OPTS) OPTS[k] = store.get("opt-" + k, OPTS[k]);
