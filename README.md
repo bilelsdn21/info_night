@@ -33,4 +33,6 @@ Les lieux et les souvenirs sont dans `data/monde.json`. Pour l'équipe : [EQUIPE
 | 6 | Grande allée | Le même chat passe deux fois | Le déjà-vu, signe d'un souvenir rejoué |
 | 7 | Plan, en bas à droite | Le plan montre un lieu qui n'existe pas | Se méfier aussi de l'interface |
 
+**Le Nuage.** Au sud-ouest, un nuage avale le visiteur et le jette dans le multivers (`/multivers`). Le jeu y photographie un vrai projet de l'équipe, en fait une copie et y glisse des anomalies : un mot à l'envers, un chiffre changé, une image retournée. Il faut comparer les deux univers. Trois manches, de une à trois anomalies, différentes à chaque partie.
+
 Quand les sept sont signalées, le Bureau des anomalies révèle la huitième : le visiteur lui-même.

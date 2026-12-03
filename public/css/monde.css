@@ -26,7 +26,7 @@ kbd { font: 600 0.8em Lexend, sans-serif; border: 1px solid currentColor; border
 #annee { font: 400 clamp(2.8rem, 8vw, 5.5rem)/1 "Climate Crisis", sans-serif; text-shadow: 0 2px 14px #04101a; transition: color 0.5s; }
 [data-epoque="passe"] #annee { color: #ffbe78; }
 [data-epoque="futur"] #annee { color: #8ff5d2; }
-.score { position: fixed; left: 1.25rem; top: clamp(4.4rem, 11vw, 7.2rem); margin: 0; display: flex; gap: 1.5rem; text-shadow: 0 1px 8px #04101a; }
+.score { position: fixed; left: 1.25rem; top: clamp(4.4rem, 11vw, 7.2rem); margin: 0; display: flex; gap: 1.5rem; padding: 0.4rem 0.9rem 0.5rem; border-radius: 10px; background: #0a1a24cc; }
 .score dt { font-size: 0.95rem; }
 .score dd { margin: 0; font-weight: 600; font-size: 1.3rem; line-height: 1.2; }
 #plan { position: fixed; left: 1.25rem; bottom: 1.25rem; width: 195px; border-radius: 10px; border: 3px solid #fff; cursor: pointer; }

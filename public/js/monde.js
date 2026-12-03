@@ -1,5 +1,5 @@
 // Le jeu : déplacement, lumière, lieux, souvenirs, anomalies.
-import { L, H, MUSEE, STATUE, BUREAU, LAC, HORLOGE, peindre, lisser, etat } from "/js/decor.js";
+import { L, H, MUSEE, STATUE, BUREAU, LAC, HORLOGE, NUAGE, peindre, etat } from "/js/decor.js";
 
 const $ = (id) => document.getElementById(id);
 const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -11,7 +11,7 @@ const monde = await fetch("/api/monde").then((r) => r.json());
 const trouves = new Set(memo.lire("souvenirs", []).filter((id) => monde.souvenirs.some((s) => s.id === id)));
 const notees = new Set(memo.lire("anomalies", []));
 await document.fonts.load('600 20px "Lexend"').catch(() => {});
-const { toile, lumieres, fenetres } = peindre(monde.lieux);
+const { toile, lumieres, fenetres, chemins } = peindre(monde.lieux);
 
 // Défi « Bug dans la matrice ». Le détail est dans le README, à lire après la visite.
 const FAUX = { x: 2300, y: 1690 };
@@ -45,7 +45,22 @@ const choses = [
   { id: "statue", genre: "statue", nom: "La statue de l'inventrice", verbe: "Lire la plaque", x: STATUE.x, y: STATUE.y + 24 },
   { id: "bureau", genre: "bureau", nom: "Le Bureau des anomalies", verbe: "Entrer", ...BUREAU },
   gardienne,
+  { id: "nuage", genre: "nuage", nom: "Le Nuage", verbe: "Tomber dedans", sous: "Il avale des bouts du monde", x: NUAGE.x, y: NUAGE.y },
 ];
+const apaise = memo.lire("multivers", false);
+
+// ---------- tout ce qui vit ----------
+const eparpille = (n, f) => Array.from({ length: n }, (_, i) => f(i));
+const DITS = ["Vous avez vu le nuage ? Il a mangé mon vélo.", "Je jurerais avoir déjà croisé ce chat.", "Le théâtre ? On m'y a demandé si j'étais humain.", "En 2046, on ne dit plus « bonne nuit ». On dit « bon début ».", "Le dernier train repart toujours. C'est l'avant-dernier qui m'inquiète.", "Ce musée était éteint, hier.", "Mon ombre est en retard, ce soir.", "Il paraît que tout ça est un souvenir. Le vôtre."];
+const passants = eparpille(8, (i) => { const c = chemins[[0, 2, 3, 4, 5, 0, 3, 2][i]]; return { c, u: ((i * 0.37) % 1) * (c.length - 1), sens: i % 2 ? 1 : -1, v: 2.6 + (i % 3), coul: ["#3f7fd0", "#c9443c", "#2f9d78", "#e0b03a", "#8a62c4", "#d9778f", "#4aa7b8", "#b8663a"][i], dit: DITS[i], x: 0, y: 0, face: 1 }; });
+const lucioles = eparpille(70, () => ({ x: Math.random() * L, y: Math.random() * H, p: Math.random() * 9 }));
+const drones = eparpille(5, (i) => ({ p: i * 1.7, rx: 500 + i * 120, ry: 260 + i * 70, v: 0.05 + i * 0.012 }));
+const cometes = [];
+const duvet = document.createElement("canvas"); duvet.width = duvet.height = 128; // une touffe de nuage
+{ const c = duvet.getContext("2d"), d = c.createRadialGradient(64, 64, 4, 64, 64, 64); d.addColorStop(0, "rgba(255,255,255,1)"); d.addColorStop(0.45, "rgba(255,255,255,.7)"); d.addColorStop(1, "rgba(255,255,255,0)"); c.fillStyle = d; c.fillRect(0, 0, 128, 128); }
+const teinter = (coul) => { const c = document.createElement("canvas"); c.width = c.height = 128; const x = c.getContext("2d"); x.drawImage(duvet, 0, 0); x.globalCompositeOperation = "source-in"; x.fillStyle = coul; x.fillRect(0, 0, 128, 128); return c; };
+const DUVETS = (apaise ? ["#c9d8ea", "#e8eff7", "#f7fbff"] : ["#3b3566", "#6a5aa8", "#a99be0"]).map(teinter), BRUME = teinter("#a9c8d2");
+let chute = 0;
 let but = null, pres = null;
 const etincelles = [];
 const dansLac = (x, y) => ((x - LAC.x) / (LAC.rx + 4)) ** 2 + ((y - LAC.y) / (LAC.ry + 4)) ** 2 < 1;
@@ -70,12 +85,14 @@ cv.addEventListener("click", (e) => {
   if (c && c === pres) return agir(c);
   aller(c ? c.x : x, c ? c.y + 26 : y);
 });
-// le chemin évite le lac et le musée en passant par un point de détour
-const traverse = (a, b) => { for (let k = 0; k <= 60; k++) if (!libre(a.x + ((b.x - a.x) * k) / 60, a.y + ((b.y - a.y) * k) / 60)) return true; return false; };
+// le chemin évite le lac, le musée et (sauf si on y va) le nuage en passant par un point de détour
+let versNuage = false;
+const traverse = (a, b) => { for (let k = 0; k <= 60; k++) { const x = a.x + ((b.x - a.x) * k) / 60, y = a.y + ((b.y - a.y) * k) / 60; if (!libre(x, y) || (!versNuage && Math.hypot(x - NUAGE.x, y - NUAGE.y) < 140)) return true; } return false; };
 function aller(x, y) {
   const fin = { x, y };
+  versNuage = Math.hypot(x - NUAGE.x, y - NUAGE.y) < 140;
   if (!traverse(j, fin) || !libre(x, y)) return (but = [fin]);
-  const relais = [[630, 900], [630, 1190], [1090, 1190], [1090, 890], [970, 700], [970, 360], [1630, 360], [1630, 700]].map(([x, y]) => ({ x, y }));
+  const relais = [[630, 900], [630, 1190], [1090, 1190], [1090, 890], [970, 700], [970, 360], [1630, 360], [1630, 700], [690, 1470], [930, 1580], [440, 1600]].map(([x, y]) => ({ x, y }));
   let mieux = null, dm = Infinity;
   const d = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
   for (const r of relais) {
@@ -99,7 +116,7 @@ let suite = null;
 carte.addEventListener("close", () => { if ("speechSynthesis" in window) speechSynthesis.cancel(); const f = suite; suite = null; f && f(); });
 document.querySelectorAll("[data-fermer]").forEach((b) => (b.onclick = () => b.closest("dialog").close()));
 const dire = (t) => { $("annonce").textContent = t; $("annonce").classList.add("vu"); clearTimeout(dire.t); dire.t = setTimeout(() => $("annonce").classList.remove("vu"), 4500); };
-const garder = () => memo.ecrire("place", { x: Math.round(j.x), y: Math.round(j.y) });
+const garder = () => chute || memo.ecrire("place", { x: Math.round(j.x), y: Math.round(j.y) });
 addEventListener("pagehide", garder);
 
 const paroles = () => {
@@ -111,7 +128,14 @@ const paroles = () => {
   ];
 };
 let tour = 0;
+function tomberDansNuage(t) {
+  if (chute) return;
+  chute = t; but = null; touches.clear(); memo.ecrire("place", { x: NUAGE.x + 340, y: NUAGE.y - 170 });
+  setTimeout(() => $("voile").classList.add("ferme"), calme ? 0 : 900);
+  setTimeout(() => (location.href = "/multivers"), calme ? 200 : 1350);
+}
 function agir(c) {
+  if (c.genre === "nuage") return tomberDansNuage(performance.now());
   if (c.genre === "lieu") {
     if (c.projet) { garder(); $("voile").classList.add("ferme"); return setTimeout(() => (location.href = c.projet.href), calme ? 0 : 450); }
     return montrer(c.nom, c.texte, { sur: "En chantier", liens: [["Déposer un projet ici", "/depot?lieu=" + c.id]] });
@@ -133,7 +157,9 @@ function signaler() {
 $("signaler").onclick = signaler;
 function ramasser(s) {
   trouves.add(s.id); memo.ecrire("souvenirs", [...trouves]); compter(); but = null; touches.clear(); eclat(s.x, s.y, "255,225,150");
-  if (trouves.size === monde.souvenirs.length) suite = () => montrer("Le jour se lève", "Le musée est complet. Entre 2026 et 2046, il reste vingt ans. Ce que vous avez vu n'existe pas encore : quelqu'un doit commencer.", { sur: "2026", liens: [["Visiter la collection", "/collection"]] });
+  // le souvenir s'envole vers sa fenêtre du musée
+  const n = trouves.size, fini = n === monde.souvenirs.length;
+  suite = () => { if (!calme) cometes.push({ x: s.x, y: s.y - 20, f: fenetres.find((f) => f.seuil === n), t: performance.now() }); if (fini) montrer("Le jour se lève", "Le musée est complet. Entre 2026 et 2046, il reste vingt ans. Ce que vous avez vu n'existe pas encore : quelqu'un doit commencer.", { sur: "2026", liens: [["Visiter la collection", "/collection"]] }); };
   montrer(s.titre, s.texte, { sur: s.an > 2026 ? `${s.an}, souvenir du futur (imaginé)` : String(s.an), ecouter: true });
 }
 function compter() { $("n-souvenirs").textContent = `${trouves.size} / ${monde.souvenirs.length}`; $("n-anomalies").textContent = `${notees.size} / ${ANOMALIES.length}`; }
@@ -152,7 +178,19 @@ $("ouvrir-carnet").onclick = carnet;
 if (!memo.lire("accueil", false)) { $("accueil").showModal(); memo.ecrire("accueil", true); }
 
 // ---------- mise à jour ----------
+function vivre(dt) {
+  for (const p of passants) {
+    const pres = Math.hypot(p.x - j.x, p.y - j.y) < 75; p.arret = pres;
+    if (!pres) p.u += p.sens * p.v * dt;
+    if (p.u <= 0 || p.u >= p.c.length - 1) { p.u = Math.max(0, Math.min(p.c.length - 1.001, p.u)); p.sens *= -1; }
+    const i = Math.min(p.c.length - 2, Math.floor(p.u)), f = p.u - i, [a, b] = [p.c[i], p.c[i + 1]], x = a[0] + (b[0] - a[0]) * f, y = a[1] + (b[1] - a[1]) * f + 13;
+    if (pres) p.face = j.x < p.x ? -1 : 1; else if (Math.abs(x - p.x) > 0.05) p.face = x < p.x ? -1 : 1;
+    p.x = x; p.y = y; p.pas = (p.pas || 0) + (pres ? 0 : dt * 9);
+  }
+}
 function avancer(dt, t) {
+  if (chute) return;
+  if (j.bouge && Math.hypot(NUAGE.x - j.x, NUAGE.y - j.y) < 115) return tomberDansNuage(t);
   let dx = 0, dy = 0;
   for (const k of touches) { dx += DIR[k][0]; dy += DIR[k][1]; }
   if (!dx && !dy && but) { dx = but[0].x - j.x; dy = but[0].y - j.y; if (Math.hypot(dx, dy) < 7) { but.shift(); if (!but.length) but = null; dx = dy = 0; } }
@@ -169,7 +207,7 @@ function avancer(dt, t) {
   for (const l of monde.lieux) if (l.projet) vise += (etat(l) === "passe" ? -20 : 20) * Math.min(1, Math.max(0, 1 - (Math.hypot(l.x - j.x, l.y - j.y) - 130) / 300));
   j.annee += (vise - j.annee) * Math.min(1, dt * 4);
   let p = null, dm = 105;
-  for (const c of choses) { const e = Math.hypot(c.x - j.x, c.y - j.y); if (e < dm) { dm = e; p = c; } }
+  for (const c of choses) { const e = Math.hypot(c.x - j.x, c.y - j.y) * (c.genre === "nuage" ? 0.33 : 1); if (e < dm) { dm = e; p = c; } }
   if (p !== pres) { pres = p; $("invite").hidden = !p; if (p) { $("i-nom").textContent = p.nom; $("i-sous").textContent = p.sous || ""; $("i-verbe").textContent = p.verbe; } }
   const s = monde.souvenirs.find((s) => !trouves.has(s.id) && Math.hypot(s.x - j.x, s.y - j.y) < 42);
   if (s) ramasser(s);
@@ -184,13 +222,14 @@ cam.x = j.x - vw / 2; cam.y = j.y - vh / 2; borner();
 const r = (c, x, y, w, h, q = 0) => { g.fillStyle = c; g.beginPath(); g.roundRect(x, y, w, h, q); g.fill(); };
 const o = (c, x, y, a, b = a) => { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, a, b, 0, 0, 7); g.fill(); };
 const ligne = (c, w, ...p) => { g.strokeStyle = c; g.lineWidth = w; g.lineCap = "round"; g.beginPath(); p.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke(); };
-function robot(t) {
-  const m = j.annee < 2014 ? 0 : j.annee > 2038 ? 2 : 1, s = j.bouge ? Math.sin(j.pas) : 0;
-  g.save(); g.translate(j.x, j.y); o("rgba(0,10,12,.45)", 0, 2, 17, 6); g.scale(j.face, 1); g.translate(0, j.bouge ? -Math.abs(s) * 3 : 0);
-  if (m === 0) { o("#1c2326", -9, -5, 6); o("#1c2326", 9, -5, 6); r("#cfc7ae", -15, -35, 30, 28, 3); r("#b5ad94", -15, -15, 30, 8, 2); r("#d9d1b8", -14, -59, 28, 23, 3); r("#16322b", -8, -55, 19, 14, 2); r("#7ff0b0", -3, -51, 3, 5); r("#7ff0b0", 4, -51, 3, 5); ligne("#1c2326", 2, [-8, -59], [-12, -71]); o("#ff6a4d", -12, -72, 3); }
-  else if (m === 1) { ligne("#1c2326", 6, [-5, -14], [-5 + s * 7, -1]); ligne("#1c2326", 6, [5, -14], [5 - s * 7, -1]); r("#f07a2b", -12, -40, 24, 28, 8); r("#f7f5ec", -15, -64, 30, 23, 11); r("#14252b", -7, -59, 21, 11, 5); r("#8ff5e0", -2, -56, 4, 5, 2); r("#8ff5e0", 6, -56, 4, 5, 2); ligne("#f7f5ec", 5, [-11, -35], [-16, -22 + s * 4]); ligne("#f7f5ec", 5, [11, -35], [20, -32]); }
-  else { const f = calme ? 0 : Math.sin(t / 350) * 4; o("#f4fffb", 0, -38 + f, 15, 20); o("#0f3a35", 4, -42 + f, 9, 7); o("#8ff5e0", 1, -42 + f, 2.5, 3.5); o("#8ff5e0", 8, -42 + f, 2.5, 3.5); g.strokeStyle = "#7ff0cb"; g.lineWidth = 3; g.beginPath(); g.ellipse(0, -30 + f, 24, 7, -0.15, 0, 7); g.stroke(); }
-  o("#fff3c9", 22, -36, 5); g.restore(); // la lanterne
+const epoqueEn = (x, y) => { let a = 2026; for (const l of monde.lieux) if (l.projet && Math.hypot(l.x - x, l.y - y) < 290) a = etat(l) === "passe" ? 2006 : 2046; return a; };
+function robot(t, p = { ...j, coul: "#f07a2b", lanterne: true }) {
+  const m = p.annee < 2014 ? 0 : p.annee > 2038 ? 2 : 1, s = p.bouge ? Math.sin(p.pas) : 0;
+  g.save(); g.translate(p.x, p.y); if (p.tourne) { g.rotate(p.tourne); g.scale(p.taille, p.taille); } o("rgba(0,10,12,.45)", 0, 2, 17, 6); g.scale(p.face, 1); g.translate(0, p.bouge ? -Math.abs(s) * 3 : 0);
+  if (m === 0) { o("#1c2326", -9, -5, 6); o("#1c2326", 9, -5, 6); r(p.lanterne ? "#cfc7ae" : p.coul, -15, -35, 30, 28, 3); r("#b5ad94", -15, -15, 30, 8, 2); r("#d9d1b8", -14, -59, 28, 23, 3); r("#16322b", -8, -55, 19, 14, 2); r("#7ff0b0", -3, -51, 3, 5); r("#7ff0b0", 4, -51, 3, 5); ligne("#1c2326", 2, [-8, -59], [-12, -71]); o("#ff6a4d", -12, -72, 3); }
+  else if (m === 1) { ligne("#1c2326", 6, [-5, -14], [-5 + s * 7, -1]); ligne("#1c2326", 6, [5, -14], [5 - s * 7, -1]); r(p.coul, -12, -40, 24, 28, 8); r("#f7f5ec", -15, -64, 30, 23, 11); r("#14252b", -7, -59, 21, 11, 5); r("#8ff5e0", -2, -56, 4, 5, 2); r("#8ff5e0", 6, -56, 4, 5, 2); ligne("#f7f5ec", 5, [-11, -35], [-16, -22 + s * 4]); ligne("#f7f5ec", 5, [11, -35], [20, -32]); }
+  else { const f = calme ? 0 : Math.sin(t / 350) * 4; o("#f4fffb", 0, -38 + f, 15, 20); o("#0f3a35", 4, -42 + f, 9, 7); o("#8ff5e0", 1, -42 + f, 2.5, 3.5); o("#8ff5e0", 8, -42 + f, 2.5, 3.5); g.strokeStyle = p.lanterne ? "#7ff0cb" : p.coul; g.lineWidth = 3; g.beginPath(); g.ellipse(0, -30 + f, 24, 7, -0.15, 0, 7); g.stroke(); }
+  if (p.lanterne) o("#fff3c9", 22, -36, 5); g.restore(); // la lanterne
 }
 function humain() { // le reflet
   g.save(); g.translate(j.x, j.y + 4); g.scale(j.face, -1); g.globalAlpha = 0.75; ligne("#243b5c", 6, [-4, -16], [-5, -2]); ligne("#243b5c", 6, [4, -16], [6, -2]); r("#c9443c", -10, -42, 20, 28, 6); o("#d9a27e", 0, -51, 9); o("#4b2c20", -1, -56, 10, 7); o("#fff3c9", 18, -36, 4); g.restore();
@@ -203,6 +242,52 @@ function chat(t) { // deux passages identiques toutes les dix secondes
   }
 }
 const texte = (t, x, y, px, c = "#fff") => { g.font = `600 ${px}px Lexend, sans-serif`; g.textAlign = "center"; g.lineWidth = 5; g.lineJoin = "round"; g.strokeStyle = "rgba(6,18,24,.85)"; g.strokeText(t, x, y); g.fillStyle = c; g.fillText(t, x, y); };
+
+function bulle(t, x, y) {
+  g.font = "600 15px Lexend, sans-serif"; g.textAlign = "center"; const l = [""];
+  for (const m of t.split(" ")) g.measureText(l.at(-1) + " " + m).width > 210 && l.at(-1) ? l.push(m) : (l[l.length - 1] += (l.at(-1) ? " " : "") + m);
+  const w = Math.max(...l.map((s) => g.measureText(s).width)) + 26, h = l.length * 20 + 14;
+  r("#f6f4ea", x - w / 2, y - h, w, h, 10); g.beginPath(); g.moveTo(x - 7, y - 1); g.lineTo(x, y + 9); g.lineTo(x + 7, y - 1); g.fill();
+  g.fillStyle = "#0c1c26"; l.forEach((s, i) => g.fillText(s, x, y - h + 23 + i * 20));
+}
+function dessinerTrain(t) { // il arrive, attend, repart. Comme tout le monde à la Gare
+  const l = monde.lieux.find((l) => l.id === "gare"); if (!l.projet) return null;
+  const u = calme ? 9 : (t / 1000) % 24, fr = (v) => 1 - (1 - v) ** 3, x = u < 6 ? -330 + 600 * fr(u / 6) : u < 13 ? 270 : u < 19 ? 270 - 600 * ((u - 13) / 6) ** 3 : null;
+  if (x === null) return null;
+  const p = etat(l) === "passe", y = l.y - 24 + (p ? 32 : 22 + (calme ? 0 : Math.sin(t / 300) * 2));
+  for (let w = 0; w < 2; w++) { const X = x - w * 206; r(p ? "#93a5b8" : "#eafff8", X, y, 200, 38, p ? [4, w ? 4 : 26, 4, 4] : 19); if (p) r("#2c4f8f", X, y + 25, 200, 6); for (let i = 0; i < 6; i++) r(p ? "#ffd08a" : "#7ff0cb", X + 14 + i * 27, y + 8, 18, 11, 3); }
+  return x;
+}
+function ambiance(t, lueur) { // dessiné en lumière
+  for (const l of monde.lieux) {
+    if (!l.projet || calme) continue;
+    const c = etat(l) === "passe" ? "255,200,130" : "150,255,220";
+    const faisceau = (x, y, a, long, large) => { const X = x + Math.cos(a) * long, Y = y + Math.sin(a) * long, d = g.createLinearGradient(x, y, X, Y); d.addColorStop(0, `rgba(${c},.4)`); d.addColorStop(1, `rgba(${c},0)`); g.fillStyle = d; g.beginPath(); g.moveTo(x, y); g.lineTo(X - Math.sin(a) * large, Y + Math.cos(a) * large); g.lineTo(X + Math.sin(a) * large, Y - Math.cos(a) * large); g.fill(); };
+    if (l.id === "theatre") for (const k of [-1, 1]) faisceau(l.x + k * 135, l.y - 130, -1.57 + k * (0.15 + 0.5 * Math.sin(t / 1700 + k)), 380, 55);
+    if (l.id === "observatoire") faisceau(l.x + 62, l.y - 200, t / 2600, 460, 60);
+    if (l.id === "cinema") faisceau(l.x + 185, l.y - 25, -2.45 + Math.sin(t / 90) * 0.008, 250, 85);
+  }
+  if (calme) return;
+  for (const f of lucioles) { const x = f.x + Math.sin(t / 1900 + f.p) * 40, y = f.y + Math.cos(t / 1500 + f.p * 2) * 26, a = 0.35 + 0.35 * Math.sin(t / 420 + f.p * 5); o(`rgba(215,255,130,${a * 0.35})`, x, y, 7); o(`rgba(240,255,190,${a + 0.2})`, x, y, 2); }
+  for (const d of drones) { const a = t / 1000 * d.v * 6 + d.p, x = L / 2 + Math.cos(a) * d.rx * 1.6, y = H / 2 + Math.sin(a * 1.3) * d.ry * 1.7; lueur(x, y, 60, "190,230,255", 0.35); o("#fff", x, y, 3); o(Math.sin(t / 160 + d.p) > 0 ? "#ff5a4a" : "#58e08a", x + 8, y, 2.5); }
+}
+function nuage(t) {
+  const v = calme ? 0 : t / 1000, proche = Math.max(0, 1 - Math.hypot(j.x - NUAGE.x, j.y - NUAGE.y) / 680);
+  if (!calme) for (let i = 0; i < 9; i++) { g.globalAlpha = 0.07; const x = ((i * 397 + t * 0.012 * (1 + (i % 3) * 0.4)) % (L + 900)) - 450; g.drawImage(BRUME, x - 330, 150 + i * 190, 660, 190); } // la brume qui traverse le monde
+  for (let i = 0; i < 72; i++) {
+    const anneau = (i % 18) / 18, a = i * 2.399 + v * (0.75 - anneau * 0.55), R = 55 + anneau * 285, q = 250 - anneau * 70 + Math.sin(v * 1.4 + i) * 20;
+    g.globalAlpha = (apaise ? 0.3 : 0.62) + 0.1 * Math.sin(v + i); g.drawImage(DUVETS[i % 3], NUAGE.x + Math.cos(a) * R - q / 2, NUAGE.y - 14 + Math.sin(a) * R * 0.6 - q / 2, q, q);
+  }
+  g.globalAlpha = 1;
+  if (!apaise) { const d = g.createRadialGradient(NUAGE.x, NUAGE.y, 0, NUAGE.x, NUAGE.y, 115); d.addColorStop(0, "#07061a"); d.addColorStop(0.6, "rgba(12,9,38,.85)"); d.addColorStop(1, "rgba(12,9,38,0)"); g.fillStyle = d; g.fillRect(NUAGE.x - 115, NUAGE.y - 115, 230, 230); }
+  // des années perdues tournent dedans
+  for (let i = 0; i < 6; i++) { const a = v * 0.9 + i * 1.047, R = 135 + 50 * Math.sin(v * 0.6 + i); g.save(); g.translate(NUAGE.x + Math.cos(a) * R * 1.35, NUAGE.y - 10 + Math.sin(a) * R * 0.8); g.rotate(Math.sin(v + i) * 0.5); g.globalAlpha = 0.9; g.font = '28px "Climate Crisis", sans-serif'; g.textAlign = "center"; g.fillStyle = i % 2 ? "#ffd9a8" : "#b8ffe6"; g.fillText(2006 + i * 8, 0, 0); g.restore(); }
+  if (!apaise && !calme && (t % 5300 < 110 || (t % 5300 > 190 && t % 5300 < 250))) { // éclair, bref et local
+    let x = NUAGE.x + Math.sin(Math.floor(t / 5300) * 3) * 170, y = NUAGE.y - 150; const pts = [[x, y]]; for (let i = 0; i < 6; i++) pts.push([(x += Math.sin(i * 7 + Math.floor(t / 5300)) * 26), (y += 30)]);
+    ligne("rgba(255,245,200,.95)", 4, ...pts);
+  }
+  if (proche > 0.25 && !calme && !chute) for (let i = 0; i < 5; i++) { const u = (v * 0.9 + i / 5) % 1, a = Math.atan2(j.y - NUAGE.y, j.x - NUAGE.x) + (i - 2) * 0.16, R = 110 + (1 - u) * 330; o(`rgba(200,190,255,${u * proche})`, NUAGE.x + Math.cos(a + u) * R, NUAGE.y + Math.sin(a + u) * R * 0.8, 3.5); }
+}
 
 function dessiner(t) {
   const s = dpr * zoom, part = trouves.size / monde.souvenirs.length, pouls = calme ? 1 : 0.94 + 0.06 * Math.sin(t / 260);
@@ -223,6 +308,8 @@ function dessiner(t) {
   g.restore();
   if (!calme) for (let k = 0; k < 12; k++) { const u = (t / 5200 + k / 12) % 1; g.globalAlpha = Math.sin(u * 3.14); o(["#e0894a", "#d9b24f", "#b9553d"][k % 3], 1640 + Math.sin(u * 9 + k) * 34, 1095 - u * 125, 5, 3); } g.globalAlpha = 1;
   chat(t);
+  const train = dessinerTrain(t);
+  passants.forEach((p) => robot(t, { ...p, bouge: !p.arret, annee: epoqueEn(p.x, p.y) }));
   // gardienne
   { const { x, y } = gardienne; o("rgba(0,10,12,.4)", x, y + 2, 15, 5); r("#24405e", x - 12, y - 42, 24, 42, [10, 10, 4, 4]); o("#b9805c", x, y - 50, 9); r("#18293d", x - 11, y - 61, 22, 8, 3); o("#fff3c9", x - 17, y - 26, 5); }
 
@@ -232,23 +319,28 @@ function dessiner(t) {
   const q = zoom / 2;
   const trou = (x, y, ray, a) => { const X = (x - cam.x) * q, Y = (y - cam.y) * q, R = ray * q; if (!(R > 0) || X < -R || Y < -R || X > nuit.width + R || Y > nuit.height + R) return; const d = n.createRadialGradient(X, Y, 0, X, Y, R); d.addColorStop(0, `rgba(0,0,0,${a})`); d.addColorStop(0.5, `rgba(0,0,0,${a * 0.6})`); d.addColorStop(1, "rgba(0,0,0,0)"); n.fillStyle = d; n.fillRect(X - R, Y - R, 2 * R, 2 * R); };
   trou(j.x, j.y - 30, 270 * pouls, 1); trou(gardienne.x, gardienne.y - 25, 90, 0.8);
+  passants.forEach((p) => trou(p.x, p.y - 25, 75, 0.75)); if (train !== null) trou(train + 95, 1280, 190, 0.9);
   const vives = lumieres.filter((l) => !(l.x === 1880 && l.y === 790));
   vives.forEach((l) => trou(l.x, l.y, l.r * 1.45 * pouls, l.a));
   monde.souvenirs.forEach((m) => trouves.has(m.id) || trou(m.x, m.y, 110, 0.9));
   g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(nuit, 0, 0, cv.width, cv.height); repere();
   g.globalCompositeOperation = "lighter";
   const lueur = (x, y, R, c, a) => { if (x < cam.x - R || x > cam.x + vw + R || y < cam.y - R || y > cam.y + vh + R) return; const d = g.createRadialGradient(x, y, 0, x, y, R); d.addColorStop(0, `rgba(${c},${a})`); d.addColorStop(1, `rgba(${c},0)`); g.fillStyle = d; g.fillRect(x - R, y - R, 2 * R, 2 * R); };
-  vives.forEach((l) => lueur(l.x, l.y, l.r, l.c, 0.26 * l.a)); g.globalCompositeOperation = "source-over"; robot(t);
-  g.globalCompositeOperation = "lighter"; lueur(j.x + 22 * j.face, j.y - 36, 34, "255,225,160", 0.5); g.globalCompositeOperation = "source-over";
+  vives.forEach((l) => lueur(l.x, l.y, l.r, l.c, 0.26 * l.a)); g.globalCompositeOperation = "source-over";
+  if (chute) { const u = Math.min(1, Math.max(0, t - chute) / 1150), R = Math.hypot(j.x - NUAGE.x, j.y - NUAGE.y) * (1 - u), A = Math.atan2(j.y - NUAGE.y, j.x - NUAGE.x) + u * 7; robot(t, { ...j, coul: "#f07a2b", lanterne: true, x: NUAGE.x + Math.cos(A) * R, y: NUAGE.y + Math.sin(A) * R, tourne: u * 9 + 0.01, taille: 1 - u * 0.9 }); } else robot(t);
+  g.globalCompositeOperation = "lighter"; ambiance(t, lueur); lueur(j.x + 22 * j.face, j.y - 36, 34, "255,225,160", 0.5); g.globalCompositeOperation = "source-over";
   { const d = g.createRadialGradient(1880, 778, 0, 1880, 778, 62); d.addColorStop(0, "rgba(0,4,8,.9)"); d.addColorStop(0.5, "rgba(0,4,8,.6)"); d.addColorStop(1, "rgba(0,4,8,0)"); g.fillStyle = d; g.fillRect(1765, 665, 230, 230); }
   if (part) { const d = g.createLinearGradient(0, cam.y + vh, 0, cam.y); d.addColorStop(0, `rgba(255,150,95,${0.16 * part})`); d.addColorStop(1, "rgba(255,200,150,0)"); g.fillStyle = d; g.fillRect(cam.x, cam.y, vw, vh); }
+  nuage(t);
   // souvenirs
   for (const m of monde.souvenirs) if (!trouves.has(m.id)) {
     const y = m.y - 16 + (calme ? 0 : Math.sin(t / 500 + m.x) * 6), c = m.an > 2026 ? "140,255,215" : "255,210,120";
     lueur(m.x, y, 46, c, 0.55); o(`rgb(${c})`, m.x, y, 9); o("#fff", m.x - 2, y - 2, 4);
   }
   for (let i = etincelles.length; i--;) { const e = etincelles[i], u = Math.max(0, t - e.t) / 1000; if (u > 1) { etincelles.splice(i, 1); continue; } o(`rgba(${e.c},${1 - u})`, e.x + Math.cos(e.a) * e.v * u, e.y + Math.sin(e.a) * e.v * u, 3.5 * (1 - u) + 0.5); }
-  for (const c of choses) if (c !== pres && (c.genre === "lieu" || c.genre === "musee" || c.genre === "bureau")) texte(c.nom, c.x, c.y + 44, 17);
+  for (let i = cometes.length; i--;) { const c = cometes[i], u = Math.max(0, t - c.t) / 1500; if (u >= 1) { eclat(c.f.x + 11, c.f.y + 20, "255,225,150"); cometes.splice(i, 1); continue; } for (let q = 0; q < 9; q++) { const v = Math.max(0, u - q * 0.022), e = v * v * (3 - 2 * v); o(`rgba(255,225,150,${1 - q / 9})`, c.x + (c.f.x + 11 - c.x) * e, c.y + (c.f.y + 20 - c.y) * e - Math.sin(e * 3.14) * 170, 8 - q * 0.8); } }
+  for (const p of passants) if (p.arret) bulle(p.dit, p.x, p.y - 82);
+  for (const c of choses) if (c !== pres && (c.genre === "lieu" || c.genre === "nuage" || c.genre === "musee" || c.genre === "bureau")) texte(c.nom, c.x, c.y + 44, 17);
   if (but) { const b = but.at(-1); g.strokeStyle = "#fff"; g.lineWidth = 2; g.beginPath(); g.ellipse(b.x, b.y, 15, 7, 0, 0, 7); g.stroke(); }
 }
 
@@ -265,12 +357,12 @@ plan.onclick = (e) => { const b = plan.getBoundingClientRect(); aller(((e.client
 let avant = performance.now(), im = 0, an = 0;
 function image(t) {
   const dt = Math.min(0.05, Math.max(0, t - avant) / 1000); avant = t;
-  if (!ouvert()) avancer(dt, t);
+  if (!ouvert()) { vivre(dt); avancer(dt, t); }
   dessiner(t); if (im++ % 10 === 0) dessinerPlan();
   const v = Math.round(j.annee); if (v !== an) { an = v; const a = $("annee"); a.textContent = v; a.style.fontVariationSettings = `"YEAR" ${v}`; document.body.dataset.epoque = v < 2016 ? "passe" : v > 2036 ? "futur" : ""; }
   requestAnimationFrame(image);
 }
 requestAnimationFrame(image);
-addEventListener("pageshow", () => $("voile").classList.remove("ferme"));
+addEventListener("pageshow", (e) => { $("voile").classList.remove("ferme"); if (e.persisted && chute) { chute = 0; j.x = NUAGE.x + 340; j.y = NUAGE.y - 170; } });
 document.body.classList.add("pret");
 window.Monde = { j, aller, choses, souvenirs: monde.souvenirs, ANOMALIES, pres: () => pres?.id, but: () => but }; // pour les tests

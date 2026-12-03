@@ -3,6 +3,7 @@
 export const L = 2600, H = 1900;
 export const MUSEE = { x: 1300, y: 640 }, STATUE = { x: 1300, y: 960 }, BUREAU = { x: 960, y: 1400 };
 export const LAC = { x: 905, y: 1040, rx: 160, ry: 100 };
+export const NUAGE = { x: 690, y: 1690 };
 export const HORLOGE = { x: 1300, y: 318, r: 30 };
 
 const EPOQUES = {
@@ -45,7 +46,7 @@ export function peindre(lieux) {
     [[1300, H], [1300, 1500], [1300, 1250], [1300, 1060]], [[1300, 860], [1300, 660]],
     [[1200, 960], [1000, 860], [760, 700], [540, 590]], [[1400, 960], [1620, 840], [1850, 690], [2060, 590]],
     [[1300, 1330], [1100, 1330], [800, 1310], [460, 1270]], [[1300, 1330], [1500, 1330], [1800, 1310], [2080, 1270]],
-    [[1120, 1330], [960, 1430]], [[2080, 1290], [2230, 1500], [2300, 1660]],
+    [[1120, 1330], [960, 1430], [860, 1530], [780, 1620]], [[2080, 1290], [2230, 1500], [2300, 1660]],
   ].map((c) => lisser(c));
   for (const [w, c] of [[58, "#172b29"], [46, "#5a665f"], [26, "#6d7a71"]]) chemins.forEach((p) => trait(c, w, ...p));
   chemins.flat().forEach(([x, y]) => { for (let k = 0; k < 2; k++) rond(alea() < 0.5 ? "#47524c" : "#87948a", x + alea(-18, 18), y + alea(-18, 18), alea(1, 3)); });
@@ -90,17 +91,12 @@ export function peindre(lieux) {
   // ---------- les cinq lieux ----------
   const BATIMENTS = {
     gare(x, y, P, e) {
-      rect("#3a4443", x - 260, y + 46, 520, 34); for (let k = -255; k < 255; k += 20) rect("#6b5a45", x + k, y + 42, 8, 42);
-      trait("#b8c2c0", 3, [x - 262, y + 52], [x + 262, y + 52]); trait("#b8c2c0", 3, [x - 262, y + 74], [x + 262, y + 74]);
+      rect("#3a4443", -10, y + 46, x + 270, 34); for (let k = -x; k < 255; k += 20) rect("#6b5a45", x + k, y + 42, 8, 42);
+      trait("#b8c2c0", 3, [-5, y + 52], [x + 262, y + 52]); trait("#b8c2c0", 3, [-5, y + 74], [x + 262, y + 74]);
       bloc(x, y, 300, 92, 26, P); rond(P.mur, x, y - 92, 96, 78, Math.PI, 0); rond("#12242b", x, y - 92, 78, 62, Math.PI, 0);
       for (let k = -2; k <= 2; k++) trait(P.trait, 3, [x, y - 92], [x + k * 32, y - 92 - Math.sqrt(1 - (k * 32 / 78) ** 2) * 62]);
       for (const k of [-118, -82, 62, 98]) fenetre(x + k, y - 66, 20, 34, P.lum);
       porte(x, y, P, 44, 50);
-      if (e === "vide") return;
-      const c = e === "passe" ? "#8f9fb0" : "#eafff8"; // le train
-      g.fillStyle = c; g.beginPath(); g.roundRect(x - 250, y + (e === "passe" ? 34 : 24), 190, 36, e === "passe" ? [24, 4, 4, 4] : 18); g.fill();
-      for (let k = 0; k < 6; k++) fenetre(x - 212 + k * 24, y + (e === "passe" ? 41 : 32), 15, 11, P.lum);
-      if (e === "passe") rect("#2c4f8f", x - 248, y + 58, 186, 5);
     },
     theatre(x, y, P, e) {
       bloc(x, y, 270, 110, 34, P); poly(P.mur, [x - 148, y - 110], [x, y - 186], [x + 148, y - 110]); poly(P.ombre, [x - 112, y - 116], [x, y - 172], [x + 112, y - 116]);
@@ -163,7 +159,7 @@ export function peindre(lieux) {
 
   // ---------- arbres ----------
   const libre = (x, y) => chemins.every((c) => c.every(([a, b]) => Math.hypot(a - x, b - y) > 62)) && lieux.every((l) => Math.hypot(l.x - x, (l.y - 60 - y) * 1.25) > 330) &&
-    ((x - LAC.x) / (LAC.rx + 45)) ** 2 + ((y - LAC.y) / (LAC.ry + 45)) ** 2 > 1 && !(Math.abs(x - 1300) < 340 && y > 220 && y < 730) && Math.hypot(x - 1300, y - 960) > 190 && Math.hypot(x - BUREAU.x, y - BUREAU.y) > 110;
+    ((x - LAC.x) / (LAC.rx + 45)) ** 2 + ((y - LAC.y) / (LAC.ry + 45)) ** 2 > 1 && !(Math.abs(x - 1300) < 340 && y > 220 && y < 730) && Math.hypot(x - 1300, y - 960) > 190 && Math.hypot(x - BUREAU.x, y - BUREAU.y) > 110 && Math.hypot(x - NUAGE.x, y - NUAGE.y) > 300 && !(x < 480 && Math.abs(y - 1282) < 45);
   function arbre(x, y, s) {
     ombre(x + 6, y, 22 * s, 7 * s); rect("#3b3027", x - 3 * s, y - 22 * s, 6 * s, 24 * s);
     if (alea() < 0.45) for (let k = 0; k < 3; k++) poly(["#153a36", "#1c4a41", "#25594b"][k], [x - (26 - k * 6) * s, y - (14 + k * 16) * s], [x, y - (52 + k * 16) * s], [x + (26 - k * 6) * s, y - (14 + k * 16) * s]);
@@ -172,5 +168,5 @@ export function peindre(lieux) {
   for (let i = 0, n = 0; i < 5000 && n < 430; i++) { const x = alea(10, L - 10), y = alea(30, H - 10), bord = Math.min(x, L - x, y, H - y); if ((bord < 170 || alea() < 0.13) && libre(x, y)) { const s = alea(0.85, 1.4); n++; poser(y, () => arbre(x, y, s)); } }
 
   objets.sort((a, b) => a[0] - b[0]).forEach(([, f]) => f());
-  return { toile, lumieres, fenetres };
+  return { toile, lumieres, fenetres, chemins };
 }

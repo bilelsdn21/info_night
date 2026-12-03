@@ -85,7 +85,7 @@ app.delete("/api/drop/:slug", guard, wrap(async (req, res) => {
 
 // un lien de retour vers le monde, ajouté aux pages des projets
 function avecRetour(html) {
-  const lien = `<a href="/" style="all:initial;position:fixed;left:12px;bottom:12px;z-index:99999;padding:10px 14px;border-radius:8px;background:#0c1720;color:#fff;font:600 15px/1.2 system-ui,sans-serif;cursor:pointer;outline:2px solid #fff">← Retour au monde</a>`;
+  const lien = `<a href="/" data-retour style="all:initial;position:fixed;left:12px;bottom:12px;z-index:99999;padding:10px 14px;border-radius:8px;background:#0c1720;color:#fff;font:600 15px/1.2 system-ui,sans-serif;cursor:pointer;outline:2px solid #fff">← Retour au monde</a>`;
   const i = html.toLowerCase().lastIndexOf("</body>");
   return i < 0 ? html + lien : html.slice(0, i) + lien + html.slice(i);
 }
