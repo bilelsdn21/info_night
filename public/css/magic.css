@@ -537,3 +537,30 @@ body::after {
 :root[data-motion="reduce"] *, :root[data-motion="reduce"] *::before, :root[data-motion="reduce"] *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 :root[data-motion="reduce"] .reveal { opacity: 1; transform: none; }
 :root[data-motion="reduce"] .ink-word { opacity: 1; filter: none; }
+
+/* =============================================================
+   20. GAME HUD (replaces the navbar on every page)
+   ============================================================= */
+:root { --glass: rgba(14, 17, 38, 0.62); }
+:root[data-theme="lumos"] { --glass: rgba(255, 250, 235, 0.78); }
+.hud { position: fixed; top: 0; left: 0; right: 0; z-index: 120; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 14px 16px; pointer-events: none; }
+.hud > * { pointer-events: auto; }
+.hud-right { display: flex; gap: 8px; }
+.hud-home { display: inline-flex; align-items: center; gap: 0.55rem; padding: 0.4rem 1.1rem 0.4rem 0.45rem; border-radius: 999px; text-decoration: none; color: var(--text) !important;
+  font: 600 0.95rem var(--font-head); letter-spacing: 0.04em; background: var(--glass); border: 1px solid var(--border); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); box-shadow: var(--shadow); transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s; }
+.hud-home:hover { transform: translateX(-3px); border-color: var(--gold); box-shadow: var(--shadow), var(--glow); }
+.crest-dot { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-size: 1.05rem;
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--accent) 70%, #fff), var(--accent)); box-shadow: 0 0 0 2px var(--gold); }
+.hud-btn { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-size: 1.15rem; cursor: pointer; position: relative; text-decoration: none; color: var(--text);
+  background: var(--glass); border: 1px solid var(--border); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); box-shadow: var(--shadow); transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s; }
+.hud-btn:hover { transform: translateY(-2px); border-color: var(--gold); box-shadow: var(--shadow), var(--glow); }
+.hud [data-tip]::after { bottom: auto; top: calc(100% + 8px); transform: translate(-50%, -4px); }
+.hud [data-tip]:hover::after, .hud [data-tip]:focus-visible::after { transform: translate(-50%, 0); }
+body.has-hud:not(.world-page) { padding-top: 64px; }
+.footer[hidden] { display: none; }
+@media (max-width: 520px) {
+  .hud { padding: 10px; }
+  .hud-btn { width: 42px; height: 42px; font-size: 1.05rem; }
+  .hud-home-label { display: none; }
+  .hud-home { padding: 0.35rem; }
+}

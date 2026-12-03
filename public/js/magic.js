@@ -40,19 +40,20 @@
   applyOptions();
   const reduceMotion = OPTS.motion === "reduce" || matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  // ---------- pages shown in the navbar: EDIT THIS LIST ----------
-  //  nav: true → shown in the top bar. The others are in the footer + spell palette.
+  // ---------- every page of the castle (used by the spell palette "Accio …") ----------
   const PAGES = [
-    { href: "/", label: "Great Hall", icon: "🏰", nav: true },
-    { href: "/quest", label: "The Quest", icon: "🗺️", nav: true },
-    { href: "/challenges", label: "Challenges", icon: "🏆", nav: true },
-    { href: "/sorting", label: "Sorting", icon: "🎩", nav: true },
-    { href: "/drop", label: "Drop Zone", icon: "🦉", nav: true },
+    { href: "/", label: "The Grounds", icon: "🏰" },
+    { href: "/hall", label: "Great Hall", icon: "⏳" },
+    { href: "/quest", label: "Parchment Map", icon: "🗺️" },
+    { href: "/challenges", label: "Challenges", icon: "🏆" },
+    { href: "/sorting", label: "Sorting", icon: "🎩" },
+    { href: "/drop", label: "Drop Zone", icon: "🦉" },
     { href: "/spells", label: "Spellbook", icon: "📖" },
     { href: "/game", label: "Seeker Game", icon: "✨" },
     { href: "/portrait", label: "Portrait", icon: "🖼️" },
     { href: "/components", label: "UI Kit", icon: "🧰" },
   ];
+  const isWorld = () => document.body && document.body.hasAttribute("data-world");
 
   // ---------- quest progress (relics collected by THIS visitor) ----------
   const readList = (k) => { try { return JSON.parse(store.get(k, "[]")) || []; } catch { return []; } };
@@ -100,50 +101,40 @@
   setTheme(store.get("theme", "nox"));
   setHouse(store.get("house", ""));
 
-  // ---------- navbar + footer ----------
+  // ---------- the floating game HUD (replaces the old navbar + footer) ----------
+  //  left: "← Grounds" (back to the world)   right: options · relics · spells · light/dark
   function buildNav() {
     const nav = document.getElementById("nav");
     if (!nav) return;
-    const here = location.pathname.replace(/\.html$/, "").replace(/\/index$/, "/") || "/";
-    nav.className = "navbar";
+    const crest = { gryffindor: "🦁", slytherin: "🐍", ravenclaw: "🦅", hufflepuff: "🦡" }[root.dataset.house] || "🏰";
+    document.body.classList.add("has-hud");
+    nav.className = "hud";
     nav.innerHTML = `
       <a class="skip-link" href="#main">Skip to content</a>
-      <div class="container">
-        <a class="brand" href="/">⚡ <span>Hogwarts</span></a>
-        <nav aria-label="Main"><ul class="nav-links">
-          ${PAGES.filter((p) => p.nav).map((p) => `<li><a href="${p.href}" ${p.href === here ? 'aria-current="page"' : ""}>${p.label}</a></li>`).join("")}
-        </ul></nav>
-        <div class="nav-tools">
-          <button class="btn btn-ghost btn-icon" id="opt-btn" aria-label="Options: text size, animations, contrast" title="Options" aria-expanded="false">⚙️</button>
-          <a class="btn btn-ghost btn-icon satchel" href="/quest" aria-label="Your satchel of relics" title="Your relics">🎒<span class="count" hidden>0</span></a>
-          <button class="btn btn-ghost btn-icon" id="spell-btn" aria-label="Open spell palette (Ctrl+K)" title="Cast a spell (Ctrl+K)">🪄</button>
-          <button class="btn btn-ghost btn-icon" id="theme-btn"></button>
-        </div>
-      </div>`;
+      ${isWorld() ? "<span></span>" : `<a class="hud-home" href="/" aria-label="Back to the castle grounds"><span class="crest-dot" aria-hidden="true">${crest}</span><span class="hud-home-label">Grounds</span></a>`}
+      <nav class="hud-right" aria-label="Game menu">
+        <button class="hud-btn" id="opt-btn" aria-label="Options: text size, animations, contrast" data-tip="Options" aria-expanded="false">⚙️</button>
+        <a class="hud-btn satchel" href="/quest" aria-label="Your relics" data-tip="Relics">🎒<span class="count" hidden>0</span></a>
+        <button class="hud-btn" id="spell-btn" aria-label="Cast a spell (Ctrl+K)" data-tip="Spells · Ctrl K">🪄</button>
+        <button class="hud-btn" id="theme-btn"></button>
+      </nav>`;
     document.getElementById("theme-btn").onclick = () => {
       const next = root.dataset.theme === "lumos" ? "nox" : "lumos";
       setTheme(next);
       toast(next === "lumos" ? "✨ Lumos!" : "🌑 Nox.");
+      document.dispatchEvent(new CustomEvent("magic:spell", { detail: next === "lumos" ? "Lumos" : "Nox" }));
     };
     document.getElementById("spell-btn").onclick = openPalette;
     document.getElementById("opt-btn").onclick = toggleOptions;
     setTheme(root.dataset.theme);
     updateSatchel();
-
     const foot = document.getElementById("footer");
-    if (foot) {
-      foot.className = "footer";
-      foot.innerHTML = `<div class="container">
-        <p class="flex" style="justify-content:center;gap:.4rem 1.2rem">${PAGES.map((p) => `<a href="${p.href}" style="text-decoration:none">${p.icon} ${p.label}</a>`).join("")}</p>
-        <p>Made with 🪄 by our team during the night. <em>Mischief managed.</em></p>
-        <p class="muted" style="font-size:.85rem">Press <kbd>Ctrl</kbd>+<kbd>K</kbd> to cast a spell · Fan-made project, not affiliated with any studio.</p>
-      </div>`;
-    }
+    if (foot) foot.hidden = true; // open space: no footer
   }
 
   // ---------- starry sky ----------
   function sky() {
-    if (document.getElementById("sky")) return;
+    if (document.getElementById("sky") || isWorld()) return;
     const s = document.createElement("div");
     s.id = "sky";
     s.setAttribute("aria-hidden", "true");
@@ -192,11 +183,11 @@
   if (!reduceMotion && OPTS.sparkles === "on") {
     addEventListener("pointermove", (e) => {
       const now = performance.now();
-      if (now - last < 40) return;
+      if (now - last < 40 || isWorld()) return; // the world has its own wand sparks
       last = now;
       sparkleAt(e.clientX, e.clientY);
     });
-    addEventListener("click", (e) => sparkleAt(e.clientX, e.clientY, 10));
+    addEventListener("click", (e) => { if (!isWorld()) sparkleAt(e.clientX, e.clientY, 10); });
   }
 
   // ---------- toast ----------
@@ -479,6 +470,7 @@
       toast(`🕰️ ${time}. ${t ? `${n} of ${t} relics recovered${n >= t ? ", dawn has come!" : "."}` : "Begin the quest to find out."}`);
     } },
     { name: "Point Me", hint: "go to your next chapter", run: async () => {
+      if (window.World && window.World.travelToNext()) return toast("🧭 The wand points the way…");
       const s = await api("/api/story");
       const next = s.chapters.find((c) => !quest.has(c.slug));
       location.href = next ? "/chapter/" + next.slug : "/quest";
@@ -522,13 +514,15 @@
         ? items.map((s, i) => `<li role="option" aria-selected="${i === sel}" data-i="${i}"><span>${s.name}</span><kbd>${s.hint}</kbd></li>`).join("")
         : `<li>No such spell… check your spelling, young wizard.</li>`;
     };
-    const cast = (s) => { closePalette(); s && s.run(); };
+    // every cast is announced, so pages (like the world) can react to it
+    const cast = (s) => { closePalette(); if (!s) return; s.run(); document.dispatchEvent(new CustomEvent("magic:spell", { detail: s.name })); };
     input.addEventListener("input", () => { sel = 0; render(); });
     input.addEventListener("keydown", (e) => {
       if (e.key === "ArrowDown") { sel = (sel + 1) % items.length; render(); e.preventDefault(); }
       if (e.key === "ArrowUp") { sel = (sel - 1 + items.length) % items.length; render(); e.preventDefault(); }
-      if (e.key === "Enter") cast(items[sel]);
-      if (e.key === "Escape") closePalette();
+      // stopPropagation: the key that casts a spell must not also act on the page (e.g. enter a place)
+      if (e.key === "Enter") { e.preventDefault(); e.stopPropagation(); cast(items[sel]); }
+      if (e.key === "Escape") { e.stopPropagation(); closePalette(); }
     });
     list.addEventListener("click", (e) => { const li = e.target.closest("li[data-i]"); if (li) cast(items[+li.dataset.i]); });
     setTimeout(() => document.addEventListener("click", outside), 0);

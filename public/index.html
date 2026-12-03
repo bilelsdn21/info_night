@@ -2,197 +2,79 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>The Great Hall</title>
-  <meta name="description" content="A magical platform built in one night.">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>The Castle Grounds</title>
+  <meta name="description" content="Explore the castle grounds at night and recover every relic before dawn.">
+  <meta name="theme-color" content="#05070f">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
   <link rel="stylesheet" href="/css/magic.css">
-  <style>
-    /* Page-specific styles go here */
-    .hero > .container { position: relative; z-index: 1; } /* text stays in front of the candles */
-    .houses .card { text-align: center; }
-    .houses .crest { margin: 0 auto 1rem; }
-    .points { font-family: var(--font-title); font-size: 2.4rem; color: var(--gold); }
-    .map { min-height: 260px; overflow: hidden; }
-    .owl-list { list-style: none; padding: 0; margin: 0; display: grid; gap: .8rem; }
-    .owl-list li { border-left: 3px solid var(--gold); padding: .4rem 1rem; background: rgba(0,0,0,.12); border-radius: 6px; }
-  </style>
+  <link rel="stylesheet" href="/css/world.css">
 </head>
-<body>
+<body class="world-page" data-world>
   <header id="nav"></header>
+  <h1 class="sr-only">The Night the Castle Went Dark: explore the castle grounds</h1>
 
-  <main id="main">
-    <!-- ===== HERO ===== -->
-    <section class="hero">
-      <div data-candles="12" style="position:absolute;inset:0;z-index:-1"></div>
+  <canvas id="world" aria-label="The castle grounds at night. Use the quest log (M) to travel to any place with the keyboard."></canvas>
 
-      <div class="container">
-        <span class="badge">Night challenge · Year 2026</span>
-        <h1 class="gold-text" style="margin-top:1rem">The Great Hall</h1>
-        <p class="lead">At midnight every candle went out and the Book of Night was torn apart. Recover its relics, chapter by chapter, before the sun rises.</p>
-        <div class="flex" style="justify-content:center">
-          <a class="btn btn-gold pulse" href="/quest" id="quest-cta">🗺️ Begin the quest</a>
-          <a class="btn btn-ghost" href="/sorting">🎩 Get sorted</a>
-          <button class="btn btn-ghost" id="letter-btn">✉️ Open your letter</button>
+  <!-- player plate + current objective -->
+  <div id="plate" class="world-ui">
+    <div class="glass plate-card">
+      <div class="plate-crest" id="plate-crest" aria-hidden="true">✦</div>
+      <div style="min-width:0">
+        <div class="plate-name" id="plate-name">Young Wizard</div>
+        <div class="plate-sub" id="plate-sub">…</div>
+        <div class="plate-bar" title="From midnight to dawn"><span id="plate-dawn"></span></div>
+      </div>
+    </div>
+    <button id="objective" class="glass world-ui" aria-label="Travel to your next objective">…</button>
+  </div>
+
+  <!-- "press E" prompt -->
+  <div id="prompt" class="glass world-ui" role="status" aria-live="polite"></div>
+
+  <!-- minimap -->
+  <div id="minimap-wrap" class="glass"><span class="mm-title">MAP</span><canvas id="minimap" width="420" height="280" aria-label="Minimap: click to walk there"></canvas></div>
+
+  <!-- how to play -->
+  <div id="hint" class="glass world-ui" hidden></div>
+
+  <!-- quest log + satchel -->
+  <aside id="log" class="side glass world-ui" hidden aria-label="Quest log">
+    <h2>🗺️ Quest Log <button class="btn btn-ghost btn-icon btn-sm" onclick="this.closest('aside').hidden=true" aria-label="Close">✕</button></h2>
+    <div id="log-body"></div>
+  </aside>
+  <aside id="bag" class="side glass world-ui" hidden aria-label="Your relics">
+    <h2>🎒 Your Relics <button class="btn btn-ghost btn-icon btn-sm" onclick="this.closest('aside').hidden=true" aria-label="Close">✕</button></h2>
+    <div id="bag-body"></div>
+  </aside>
+
+  <!-- title screen (first visit) -->
+  <div class="intro world-ui" id="intro" hidden role="dialog" aria-modal="true" aria-labelledby="intro-title">
+    <div class="intro-inner">
+      <p class="kicker">A tale in many chapters</p>
+      <h1 class="gold-text" id="intro-title">The Night the Castle Went Dark</h1>
+      <div class="parchment scroll"><p id="intro-text" class="drop-cap" style="margin:0;min-height:6em"></p></div>
+      <div class="intro-form">
+        <label class="sr-only" for="intro-name">Your wizard name</label>
+        <input class="input" id="intro-name" maxlength="24" placeholder="Your wizard name" autocomplete="nickname">
+        <div class="houses-pick" role="group" aria-label="Choose your house">
+          <button type="button" data-house="gryffindor"><span>🦁</span>Gryffindor</button>
+          <button type="button" data-house="slytherin"><span>🐍</span>Slytherin</button>
+          <button type="button" data-house="ravenclaw"><span>🦅</span>Ravenclaw</button>
+          <button type="button" data-house="hufflepuff"><span>🦡</span>Hufflepuff</button>
+          <button type="button" data-house=""><span>🎩</span>Let the Hat decide</button>
         </div>
-        <p class="muted" style="margin-top:1.5rem;font-size:1rem">Tip: press <kbd>Ctrl</kbd>+<kbd>K</kbd> and type <em>Lumos</em>…</p>
+        <button class="btn btn-gold btn-lg pulse" id="intro-go">🪄 Enter the grounds</button>
       </div>
+    </div>
+  </div>
 
-      <!-- Castle silhouette (pure SVG, no image file needed) -->
-      <svg class="castle" viewBox="0 0 1200 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-        <defs>
-          <linearGradient id="cg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#1b1f3e"/><stop offset="1" stop-color="#07081a"/></linearGradient>
-        </defs>
-        <path fill="url(#cg)" d="M0 260V200h80v-40h20l15-40 15 40h20v60h60v-90h10l20-60 20 60h10v90h40v-50h30v-30l25-50 25 50v30h30v50h30V90h12l28-80 28 80h12v80h40v-60h15l20-55 20 55h15v60h50v-40h30l20-45 20 45v40h40v-70h12l25-60 25 60h12v70h60v-30h20l15-35 15 35h20v30h80v60z"/>
-        <g fill="#ffd36b" opacity=".85">
-          <rect x="470" y="110" width="8" height="14" rx="4"/><rect x="495" y="140" width="8" height="14" rx="4"/>
-          <rect x="245" y="150" width="7" height="12" rx="3"/><rect x="655" y="135" width="7" height="12" rx="3"/>
-          <rect x="890" y="160" width="7" height="12" rx="3"/><rect x="370" y="190" width="7" height="12" rx="3"/>
-          <rect x="1000" y="200" width="7" height="12" rx="3"/>
-        </g>
-      </svg>
-    </section>
+  <div id="world-loading"><div class="loader" role="status" aria-label="Loading the castle"></div></div>
+  <div id="wipe" aria-hidden="true"></div>
 
-    <!-- ===== THE TALE (chapters come from /api/story) ===== -->
-    <section class="section">
-      <div class="container">
-        <h2 class="center">📜 Tonight's Tale</h2>
-        <div class="parchment scroll reveal" style="max-width:820px;margin:2rem auto 0">
-          <h3 id="tale-title" style="text-align:center">The Night the Castle Went Dark</h3>
-          <p id="tale-text" class="drop-cap" style="margin:0"></p>
-        </div>
-        <div class="grid" id="tale-chapters" style="margin-top:2rem"></div>
-      </div>
-    </section>
-
-    <!-- ===== FEATURES ===== -->
-    <section class="section">
-      <div class="container">
-        <h2 class="center">What awaits inside the castle</h2>
-        <p class="center muted">Every card links to a working example page. Copy them!</p>
-        <div class="grid" style="margin-top:2rem">
-          <a class="card reveal" href="/sorting" style="text-decoration:none;color:inherit"><span class="icon">🎩</span><h3>The Sorting</h3><p>A quiz that picks your house and repaints the whole site in its colours.</p></a>
-          <a class="card reveal" href="/spells" style="text-decoration:none;color:inherit"><span class="icon">📖</span><h3>Spellbook</h3><p>Live search over spells served by our own API.</p></a>
-          <a class="card reveal" href="/game" style="text-decoration:none;color:inherit"><span class="icon">✨</span><h3>Seeker Game</h3><p>Catch the golden orb on a canvas mini-game with a high score.</p></a>
-          <a class="card reveal" href="/portrait" style="text-decoration:none;color:inherit"><span class="icon">🖼️</span><h3>Talking Portrait</h3><p>Chat with a grumpy painting: a simple chatbot.</p></a>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===== HOUSE CUP (uses the API) ===== -->
-    <section class="section">
-      <div class="container">
-        <h2 class="center">🏆 The House Cup</h2>
-        <p class="center muted">Points are stored by the server: <code>GET /api/houses</code></p>
-        <div class="grid houses" id="houses" style="margin-top:2rem"></div>
-      </div>
-    </section>
-
-    <!-- ===== MAP WITH FOOTPRINTS ===== -->
-    <section class="section">
-      <div class="container">
-        <div class="parchment map reveal" id="map">
-          <h2>The Map</h2>
-          <p><em>Someone is walking the corridors…</em> Click the button to reveal their footsteps.</p>
-          <button class="btn btn-gold" onclick="Magic.footprints(document.getElementById('map'))">I solemnly swear…</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===== OWL POST (form + API) ===== -->
-    <section class="section">
-      <div class="container grid" style="align-items:start">
-        <form class="card" id="owl-form">
-          <h2>🦉 Owl Post</h2>
-          <div class="field"><label for="from">Your name</label><input class="input" id="from" name="from" required maxlength="60"></div>
-          <div class="field"><label for="message">Message</label><textarea class="textarea" id="message" name="message" required maxlength="500"></textarea></div>
-          <button class="btn" type="submit">Send the owl</button>
-        </form>
-        <div class="card">
-          <h3>Latest owls</h3>
-          <ul class="owl-list" id="owls"><li class="muted">No owls yet…</li></ul>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <footer id="footer"></footer>
+  <noscript><p style="color:#fff;padding:2rem">The castle needs JavaScript. You can still visit <a href="/quest">the quest</a> and <a href="/challenges">the challenges</a>.</p></noscript>
 
   <script src="/js/magic.js"></script>
-  <script>
-    // ---------- Letter button ----------
-    document.getElementById("letter-btn").onclick = () =>
-      Magic.letter("Dear Student,", `
-        <p>We are pleased to inform you that you have been accepted to tonight's challenge.</p>
-        <p>Term begins at sunset. Please bring your laptop, your wit, and plenty of coffee.</p>
-        <p style="text-align:right"><em>— The Deputy Headmistress</em></p>`);
-
-    // ---------- Tonight's tale: prologue + the first chapters ----------
-    Magic.api("/api/story").then((s) => {
-      Magic.quest.setTotal(s.chapters.length);
-      document.getElementById("tale-title").textContent = s.title;
-      document.getElementById("tale-text").textContent = s.prologue.split(". ").slice(0, 3).join(". ") + ".";
-      const next = s.chapters.find((c) => !Magic.quest.has(c.slug));
-      if (Magic.quest.relics().length && next) {
-        const cta = document.getElementById("quest-cta");
-        cta.href = "/chapter/" + next.slug;
-        cta.textContent = `📜 Continue: Chapter ${next.roman}`;
-      }
-      document.getElementById("tale-chapters").innerHTML = s.chapters.slice(0, 4).map((c) => `
-        <a class="card reveal" data-tilt href="/chapter/${c.slug}" style="text-decoration:none;color:inherit">
-          <span class="icon">${Magic.quest.has(c.slug) ? c.relicIcon : c.location.icon}</span>
-          <p class="muted" style="margin:0;font-family:var(--font-head);font-size:.85rem;letter-spacing:.1em">CHAPTER ${c.roman} · ${c.location.name.toUpperCase()}</p>
-          <h3>${esc(c.title)}</h3>
-        </a>`).join("") + (s.chapters.length > 4 ? `<a class="card reveal" href="/quest" style="text-decoration:none;color:inherit;display:grid;place-items:center"><h3>+ ${s.chapters.length - 4} more chapters →</h3></a>` : "");
-      Magic.tilt(); Magic.reveals();
-    }).catch(() => {});
-
-    // ---------- House Cup ----------
-    const HOUSES = {
-      gryffindor: { emoji: "🦁", trait: "Courage" },
-      slytherin:  { emoji: "🐍", trait: "Ambition" },
-      ravenclaw:  { emoji: "🦅", trait: "Wisdom" },
-      hufflepuff: { emoji: "🦡", trait: "Loyalty" },
-    };
-    async function loadHouses() {
-      const pts = await Magic.api("/api/houses");
-      document.getElementById("houses").innerHTML = Object.entries(HOUSES).map(([h, d]) => `
-        <div class="card">
-          <div class="crest ${h}">${d.emoji}</div>
-          <h3 style="text-transform:capitalize">${h}</h3>
-          <p class="muted">${d.trait}</p>
-          <div class="points">${pts[h]}</div>
-          <div class="flex" style="justify-content:center">
-            <button class="btn btn-ghost" onclick="give('${h}', 10)" aria-label="Give 10 points to ${h}">+10</button>
-            <button class="btn btn-ghost" onclick="give('${h}', -5)" aria-label="Remove 5 points from ${h}">−5</button>
-          </div>
-        </div>`).join("");
-    }
-    async function give(house, amount) {
-      await Magic.api(`/api/houses/${house}/points`, { method: "POST", body: { amount } });
-      Magic.toast(amount > 0 ? `${amount} points to ${house}!` : `${-amount} points from ${house}…`);
-      loadHouses();
-    }
-    loadHouses().catch(() => Magic.toast("The owls could not reach the server"));
-
-    // ---------- Owl Post ----------
-    const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-    async function loadOwls() {
-      const owls = await Magic.api("/api/owls");
-      if (owls.length) document.getElementById("owls").innerHTML =
-        owls.map((o) => `<li><strong>${esc(o.from)}</strong>: ${esc(o.message)}</li>`).join("");
-    }
-    document.getElementById("owl-form").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const f = e.target;
-      try {
-        await Magic.api("/api/owls", { method: "POST", body: { from: f.from.value, message: f.message.value } });
-        f.reset();
-        Magic.toast("🦉 Your owl has flown!");
-        loadOwls();
-      } catch (err) { Magic.toast("❌ " + err.message); }
-    });
-    loadOwls().catch(() => {});
-  </script>
+  <script src="/js/world.js"></script>
 </body>
 </html>

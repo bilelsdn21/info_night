@@ -85,9 +85,9 @@
             <span>${isNew ? "You found the" : "You hold the"} <strong>${esc(ch.relic)}</strong>!</span></div>
           <div class="row">
             <a class="b" href="/chapter/${esc(ch.slug)}">← Chapter</a>
-            <a class="b" href="/quest">🗺️ Map</a>
+            <a class="b" href="/">🏰 Grounds</a>
             ${ch.next ? `<a class="b main" href="/chapter/${esc(ch.next.slug)}" title="${esc(ch.next.title)}">${esc(ch.next.place.replace(/^The /, ""))} →</a>`
-                      : `<a class="b main" href="/quest">🌅 Dawn →</a>`}
+                      : `<a class="b main" href="/">🌅 Dawn →</a>`}
           </div>
         </div>
         <button class="pill" id="pill" aria-expanded="false" aria-controls="panel">

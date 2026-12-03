@@ -106,6 +106,24 @@ The database is on **Neon** (free, outside Render, so no Render database limit).
 - Pick a unique web address. Dropping with the same address as someone else **overwrites** their work!
 - Only static files are hosted (HTML/CSS/JS/images/PDF). If your challenge needs **its own server** (Python, Node API, database), deploy it as its own Render service (part 3.2 / 3.4) and choose **"A link"** in the Drop Zone so it still appears in the Hall.
 
+### 🏰 The home page is a game: the Castle Grounds
+
+`/` is a playable world (`public/js/world.js` + `public/css/world.css`): you walk a little wizard around the castle grounds at night.
+
+| Control | Keyboard | Touch |
+|---|---|---|
+| Move / run | `W A S D` or arrows · hold `Shift` | tap the ground |
+| Enter a place | `E` (or Enter) when the prompt appears | tap the glowing orb, or **Enter** |
+| Quest log (travel anywhere) | `M` | 🗺️ button |
+| Spells | `Ctrl K` (`Point Me` walks you to your next chapter, `Lumos` widens your light) | 🪄 button |
+
+- Every challenge is a **glowing orb** at its story location; the **next** one has a beam of light, and an arrow at the screen edge points to it.
+- Recovering relics **lights the castle windows** and fades the night into **dawn**. Returning from a chapter makes that place shine again.
+- The House Cup hourglasses fill with the real house points; the clock tower shows the real time.
+- The other pages no longer have a navbar: a floating **← Grounds** button brings you back to the world.
+- To move a place: edit `LOC` (story locations) or `PLACES` (site pages) at the top of `public/js/world.js`.
+- The old home content (House Cup, Owl Post, letter) now lives at `/hall`.
+
 ### 📜 The story: how challenges are linked together
 
 Every dropped challenge automatically becomes a **chapter** of *“The Night the Castle Went Dark”*:

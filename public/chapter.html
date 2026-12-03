@@ -78,8 +78,8 @@
 
       // pager
       $("pager").innerHTML = `
-        ${ch.prev ? `<a href="/chapter/${ch.prev.slug}" rel="prev">← ${esc(ch.prev.place)}<br><span class="muted">${esc(ch.prev.title)}</span></a>` : `<a href="/quest">← The map</a>`}
-        ${ch.next ? `<a class="next" href="/chapter/${ch.next.slug}" rel="next">${esc(ch.next.place)} →<br><span class="muted">${esc(ch.next.title)}</span></a>` : `<a class="next" href="/quest">The map →</a>`}`;
+        ${ch.prev ? `<a href="/chapter/${ch.prev.slug}" rel="prev">← ${esc(ch.prev.place)}<br><span class="muted">${esc(ch.prev.title)}</span></a>` : `<a href="/">← The grounds</a>`}
+        ${ch.next ? `<a class="next" href="/chapter/${ch.next.slug}" rel="next">${esc(ch.next.place)} →<br><span class="muted">${esc(ch.next.title)}</span></a>` : `<a class="next" href="/">The grounds →</a>`}`;
 
       // intro: ink the first time
       const readKey = "read-" + slug;
@@ -116,13 +116,13 @@
       box.className = "card relic-box " + (found ? "found" : "missing");
       const nextLine = ch.next
         ? `The silver ink now leads to <strong>${esc(ch.next.place)}</strong>.`
-        : `This was the last chapter. Return to the map to read how the night ends.`;
+        : `This was the last chapter. Return to the grounds to see how the night ends.`;
       box.innerHTML = found ? `
           <span class="relic-icon" aria-hidden="true">${ch.relicIcon}</span>
           <h3 style="margin:.8rem 0 .4rem">${esc(ch.relic)} recovered</h3>
           <p id="outro" style="font-style:italic">${inkOutro ? "" : esc(ch.outro)}</p>
           <p>${nextLine}</p>
-          <p style="margin:0">${ch.next ? `<a class="btn" href="/chapter/${ch.next.slug}">Follow the ink →</a>` : `<a class="btn btn-gold" href="/quest">🌅 Back to the map</a>`}</p>`
+          <p class="flex" style="margin:0;justify-content:center"><a class="btn btn-gold" href="/">🏰 Back to the grounds</a>${ch.next ? `<a class="btn btn-ghost" href="/chapter/${ch.next.slug}">Next chapter →</a>` : ""}</p>`
         : `
           <span class="relic-icon" aria-hidden="true">${ch.relicIcon}</span>
           <h3 style="margin:.8rem 0 .4rem">A relic is hidden here…</h3>
@@ -151,15 +151,15 @@
         c.remove();
         renderRelic(true, true);
         ceremonyRunning = false;
-        if (story.chapters.every((k) => Magic.quest.has(k.slug))) setTimeout(() => Magic.letter("Every relic is yours", `<p style="text-align:center">The Book of Night is whole again. Return to the map to see the dawn.</p><p style="text-align:center"><a class="btn btn-gold" href="/quest">🌅 To the map</a></p>`, "☀"), 600);
+        if (story.chapters.every((k) => Magic.quest.has(k.slug))) setTimeout(() => Magic.letter("Every relic is yours", `<p style="text-align:center">The Book of Night is whole again. Return to the grounds to see the dawn.</p><p style="text-align:center"><a class="btn btn-gold" href="/">🌅 To the grounds</a></p>`, "☀"), 600);
       }, 1700);
     }
 
     // ← → keys move between chapters
     addEventListener("keydown", (e) => {
       if (/INPUT|TEXTAREA/.test(document.activeElement.tagName) || !ch) return;
-      if (e.key === "ArrowLeft") location.href = ch.prev ? "/chapter/" + ch.prev.slug : "/quest";
-      if (e.key === "ArrowRight") location.href = ch.next ? "/chapter/" + ch.next.slug : "/quest";
+      if (e.key === "ArrowLeft") location.href = ch.prev ? "/chapter/" + ch.prev.slug : "/";
+      if (e.key === "ArrowRight") location.href = ch.next ? "/chapter/" + ch.next.slug : "/";
     });
   </script>
 </body>

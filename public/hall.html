@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Great Hall</title>
+  <meta name="description" content="House points, owl letters and the Owl Post board.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⏳</text></svg>">
+  <link rel="stylesheet" href="/css/magic.css">
+  <style>
+    .hall-hero { position: relative; text-align: center; padding: 4rem 0 3rem; }
+    .hall-hero > .container { position: relative; z-index: 1; }
+    .houses .card { text-align: center; }
+    .houses .crest { margin: 0 auto 1rem; }
+    .points { font-family: var(--font-title); font-size: 2.4rem; color: var(--gold); }
+    .map { min-height: 240px; overflow: hidden; }
+    .owl-list { list-style: none; padding: 0; margin: 0; display: grid; gap: .8rem; }
+    .owl-list li { border-left: 3px solid var(--gold); padding: .4rem 1rem; background: rgba(0,0,0,.12); border-radius: 6px; }
+  </style>
+</head>
+<body>
+  <header id="nav"></header>
+
+  <main id="main">
+    <section class="hall-hero">
+      <div data-candles="12" style="position:absolute;inset:0;z-index:0"></div>
+      <div class="container">
+        <span class="badge">The heart of the castle</span>
+        <h1 class="gold-text" style="margin-top:1rem">The Great Hall</h1>
+        <p class="muted" style="font-size:1.3rem;font-style:italic;max-width:640px;margin:0 auto 1.5rem">The House Cup, owl letters, and the Owl Post board.</p>
+        <button class="btn btn-gold" id="letter-btn">✉️ Open your letter</button>
+      </div>
+    </section>
+
+    <!-- HOUSE CUP (uses the API) -->
+    <section class="section" style="padding-top:1rem">
+      <div class="container">
+        <h2 class="center">🏆 The House Cup</h2>
+        <p class="center muted">The hourglasses on the castle grounds fill with these points.</p>
+        <div class="grid houses" id="houses" style="margin-top:2rem"></div>
+      </div>
+    </section>
+
+    <!-- MAP WITH FOOTPRINTS -->
+    <section class="section">
+      <div class="container">
+        <div class="parchment map reveal" id="map">
+          <h2>The Map</h2>
+          <p><em>Someone is walking the corridors…</em> Click the button to reveal their footsteps.</p>
+          <button class="btn btn-gold" onclick="Magic.footprints(document.getElementById('map'))">I solemnly swear…</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- OWL POST (form + API) -->
+    <section class="section">
+      <div class="container grid" style="align-items:start">
+        <form class="card" id="owl-form">
+          <h2>🦉 Owl Post</h2>
+          <div class="field"><label for="from">Your name</label><input class="input" id="from" name="from" required maxlength="60"></div>
+          <div class="field"><label for="message">Message</label><textarea class="textarea" id="message" name="message" required maxlength="500"></textarea></div>
+          <button class="btn" type="submit">Send the owl</button>
+        </form>
+        <div class="card">
+          <h3>Latest owls</h3>
+          <ul class="owl-list" id="owls"><li class="muted">No owls yet…</li></ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="footer"></footer>
+
+  <script src="/js/magic.js"></script>
+  <script>
+    const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+    document.getElementById("letter-btn").onclick = () =>
+      Magic.letter("Dear Student,", `
+        <p>We are pleased to inform you that you have been accepted to tonight's challenge.</p>
+        <p>Term begins at sunset. Please bring your laptop, your wit, and plenty of coffee.</p>
+        <p style="text-align:right"><em>— The Deputy Headmistress</em></p>`);
+
+    const HOUSES = {
+      gryffindor: { emoji: "🦁", trait: "Courage" },
+      slytherin:  { emoji: "🐍", trait: "Ambition" },
+      ravenclaw:  { emoji: "🦅", trait: "Wisdom" },
+      hufflepuff: { emoji: "🦡", trait: "Loyalty" },
+    };
+    async function loadHouses() {
+      const pts = await Magic.api("/api/houses");
+      document.getElementById("houses").innerHTML = Object.entries(HOUSES).map(([h, d]) => `
+        <div class="card" data-tilt>
+          <div class="crest ${h}">${d.emoji}</div>
+          <h3 style="text-transform:capitalize">${h}</h3>
+          <p class="muted">${d.trait}</p>
+          <div class="points">${pts[h] ?? 0}</div>
+          <div class="flex" style="justify-content:center">
+            <button class="btn btn-ghost" onclick="give('${h}', 10)" aria-label="Give 10 points to ${h}">+10</button>
+            <button class="btn btn-ghost" onclick="give('${h}', -5)" aria-label="Remove 5 points from ${h}">−5</button>
+          </div>
+        </div>`).join("");
+      Magic.tilt();
+    }
+    async function give(house, amount) {
+      await Magic.api(`/api/houses/${house}/points`, { method: "POST", body: { amount } });
+      Magic.toast(amount > 0 ? `${amount} points to ${house}!` : `${-amount} points from ${house}…`);
+      loadHouses();
+    }
+    loadHouses().catch(() => Magic.toast("The owls could not reach the server"));
+
+    async function loadOwls() {
+      const owls = await Magic.api("/api/owls");
+      if (owls.length) document.getElementById("owls").innerHTML = owls.map((o) => `<li><strong>${esc(o.from)}</strong>: ${esc(o.message)}</li>`).join("");
+    }
+    document.getElementById("owl-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const f = e.target;
+      try {
+        await Magic.api("/api/owls", { method: "POST", body: { from: f.from.value, message: f.message.value } });
+        f.reset(); Magic.toast("🦉 Your owl has flown!"); loadOwls();
+      } catch (err) { Magic.toast("❌ " + err.message); }
+    });
+    loadOwls().catch(() => {});
+  </script>
+</body>
+</html>
