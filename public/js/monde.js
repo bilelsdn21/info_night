@@ -112,6 +112,7 @@ addEventListener("keydown", (e) => {
   else if (e.code === "KeyE" && pres) agir(pres);
   else if (e.code === "KeyF") signaler();
   else if (e.code === "KeyC") carnet();
+  else if (e.code === "KeyP") changer();
   else if (/^Digit[1-5]$/.test(e.code)) lancer(+e.code[5] - 1);
 });
 addEventListener("keyup", (e) => touches.delete(e.code));
@@ -235,13 +236,16 @@ function choisir() {
   });
 }
 $("an").oninput = choisir; document.querySelectorAll("[name=couleur]").forEach((c) => (c.onchange = choisir));
-$("changer").onclick = () => { $("carnet").close(); $("accueil").showModal(); };
+function changer() { $("accueil").classList.add("retour"); $("a-titre").textContent = "Changer de personnage"; $("accueil").querySelector(".fort").textContent = "Valider"; $("accueil").showModal(); }
+$("changer").onclick = changer;
 const coche = document.querySelector(`[name=couleur][value="${profil.coul}"]`); if (coche) coche.checked = true;
-$("accueil").addEventListener("close", () => {
+function retenir() {
   profil.nom = $("prenom").value.trim() || "Visiteur"; profil.coul = j.coul = document.querySelector("[name=couleur]:checked").value;
   memo.ecrire("prenom", profil.nom); memo.ecrire("couleur", profil.coul);
   profil.an = +$("an").value; memo.ecrire("an", profil.an); renommer(profil);
-});
+}
+// au clic aussi : l'événement « close » peut arriver tard, et un rechargement perdrait le choix
+$("accueil").addEventListener("close", retenir); $("accueil").querySelector(".fort").addEventListener("click", retenir);
 rejoindre(profil, () => (chute ? null : j), () => { $("n-gens").textContent = autres.size + 1; });
 let monMot = "", monMotA = -1e9;
 const lancer = (i) => { monMot = PHRASES[i]; monMotA = performance.now(); parler(i); $("dire").open = false; cv.focus?.(); };
