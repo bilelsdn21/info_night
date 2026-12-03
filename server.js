@@ -6,6 +6,7 @@
 try { process.loadEnvFile(); } catch {} // secrets locaux (.env) ; sur Render : Environment
 
 const express = require("express");
+const { WebSocketServer } = require("ws");
 const path = require("path");
 const fs = require("fs");
 const { store, safeSlug, safeRel } = require("./storage");
@@ -137,7 +138,36 @@ app.use((err, req, res, next) => {
   res.status(500).json({ error: "Erreur du serveur." });
 });
 
-app.listen(PORT, () => console.log(`Monde ouvert : http://localhost:${PORT}  (stockage : ${store.backend})`));
+const serveur = app.listen(PORT, () => console.log(`Monde ouvert : http://localhost:${PORT}  (stockage : ${store.backend})`));
 
 // L'offre gratuite de Render endort le site après 15 minutes sans visite : il se rend visite lui-même.
 if (process.env.RENDER_EXTERNAL_URL) setInterval(() => fetch(process.env.RENDER_EXTERNAL_URL + "/api/health").catch(() => {}), 10 * 60 * 1000);
+
+// ---------------- se promener à plusieurs (positions en mémoire seulement) ----------------
+const COULEURS = ["#f07a2b", "#3f7fd0", "#c9443c", "#2f9d78", "#e0b03a", "#8a62c4", "#d9778f", "#4aa7b8"];
+const gens = new Map(), bouges = new Set(); // connexion → joueur
+let numero = 0;
+const memeSite = (req) => { try { return new URL(req.headers.origin).host === req.headers.host; } catch { return false; } };
+const wss = new WebSocketServer({ server: serveur, path: "/ensemble", maxPayload: 300, verifyClient: ({ req }) => gens.size < 80 && memeSite(req) });
+const atous = (m, sauf) => { const t = JSON.stringify(m); for (const c of wss.clients) if (c !== sauf && c.readyState === 1 && gens.has(c)) c.send(t); };
+wss.on("connection", (ws) => {
+  let jetons = 40; const recharge = setInterval(() => (jetons = 40), 1000); // au plus 40 messages par seconde
+  ws.vivant = true; ws.on("pong", () => (ws.vivant = true)); ws.on("error", () => {});
+  ws.on("message", (brut) => {
+    if (--jetons < 0) return;
+    let m; try { m = JSON.parse(brut); } catch { return; }
+    if (!m || typeof m !== "object") return;
+    let j = gens.get(ws);
+    if (typeof m.n === "string") {
+      const n = m.n.replace(/[\p{C}]/gu, "").trim().slice(0, 16) || "Visiteur", c = COULEURS.includes(m.c) ? m.c : COULEURS[0];
+      if (!j) { j = { id: ++numero, n, c, x: 1300, y: 1560, f: 1, b: 0 }; gens.set(ws, j); ws.send(JSON.stringify({ tous: [...gens.values()].filter((g) => g !== j) })); }
+      Object.assign(j, { n, c }); atous({ plus: j }, ws);
+    }
+    if (!j) return;
+    if (Array.isArray(m.p) && m.p.slice(0, 2).every(Number.isFinite)) { j.x = Math.max(0, Math.min(2600, Math.round(m.p[0]))); j.y = Math.max(0, Math.min(1900, Math.round(m.p[1]))); j.f = m.p[2] < 0 ? -1 : 1; j.b = m.p[3] ? 1 : 0; bouges.add(j); }
+    if (Number.isInteger(m.d) && m.d >= 0 && m.d < 5) atous({ dit: [j.id, m.d] }, ws);
+  });
+  ws.on("close", () => { clearInterval(recharge); const j = gens.get(ws); gens.delete(ws); bouges.delete(j); if (j) atous({ moins: j.id }); });
+});
+setInterval(() => { if (bouges.size) { atous({ pos: [...bouges].map((j) => [j.id, j.x, j.y, j.f, j.b]) }); bouges.clear(); } }, 125);
+setInterval(() => { for (const c of wss.clients) { if (!c.vivant) c.terminate(); else { c.vivant = false; c.ping(); } } }, 30000);

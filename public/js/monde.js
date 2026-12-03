@@ -1,4 +1,5 @@
 // Le jeu : déplacement, lumière, lieux, souvenirs, anomalies.
+import { PHRASES, autres, rejoindre, renommer, parler, glisser } from "/js/ensemble.js";
 import { L, H, MUSEE, STATUE, BUREAU, LAC, HORLOGE, NUAGE, peindre, etat } from "/js/decor.js";
 
 const $ = (id) => document.getElementById(id);
@@ -37,7 +38,11 @@ function taille() {
 addEventListener("resize", taille); taille();
 
 // ---------- joueur ----------
-const j = { x: 1300, y: 1560, face: 1, pas: 0, bouge: false, annee: 2026, ...memo.lire("place", {}) };
+const j = { x: 1130 + Math.random() * 340, y: 1530 + Math.random() * 70, // chacun arrive à un endroit différent
+  face: 1, pas: 0, bouge: false, annee: 2026, ...memo.lire("place", {}) };
+// votre prénom et votre couleur, visibles par les autres
+const profil = { nom: memo.lire("prenom", "") || "Visiteur", coul: memo.lire("couleur", "#f07a2b") };
+Object.assign(j, { coul: profil.coul });
 const gardienne = { x: 1395, y: 1395, genre: "pnj", nom: "La gardienne de nuit", verbe: "Parler" };
 const choses = [
   ...monde.lieux.map((l) => ({ ...l, genre: "lieu", verbe: l.projet ? "Entrer" : "Regarder", sous: l.projet ? l.projet.title : "Ce lieu attend son projet" })),
@@ -76,6 +81,7 @@ addEventListener("keydown", (e) => {
   else if (e.code === "KeyE" && pres) agir(pres);
   else if (e.code === "KeyF") signaler();
   else if (e.code === "KeyC") carnet();
+  else if (/^Digit[1-5]$/.test(e.code)) lancer(+e.code[5] - 1);
 });
 addEventListener("keyup", (e) => touches.delete(e.code));
 addEventListener("blur", () => touches.clear());
@@ -172,10 +178,24 @@ function carnet() {
     b.type = "button"; b.textContent = "Y aller"; b.setAttribute("aria-label", "Aller : " + c.nom); b.onclick = () => { $("carnet").close(); aller(c.x, c.y + 26); };
     s.innerHTML = "<strong></strong><br>"; s.firstChild.textContent = c.nom; s.append(c.sous || ""); li.append(s, b); return li;
   }));
+  // rejoindre quelqu'un
+  $("liste").prepend(...[...autres.values()].map((a) => {
+    const li = document.createElement("li"), b = document.createElement("button"), s = document.createElement("strong");
+    s.textContent = a.nom; b.type = "button"; b.textContent = "Rejoindre"; b.setAttribute("aria-label", "Rejoindre " + a.nom); b.onclick = () => { $("carnet").close(); aller(a.vx + 62, a.vy + 4); }; li.append(s, b); return li;
+  }));
   $("carnet").showModal();
 }
 $("ouvrir-carnet").onclick = carnet;
-if (!memo.lire("accueil", false)) { $("accueil").showModal(); memo.ecrire("accueil", true); }
+if (!memo.lire("prenom", "")) $("accueil").showModal();
+const coche = document.querySelector(`[name=couleur][value="${profil.coul}"]`); if (coche) coche.checked = true;
+$("accueil").addEventListener("close", () => {
+  profil.nom = $("prenom").value.trim() || "Visiteur"; profil.coul = j.coul = document.querySelector("[name=couleur]:checked").value;
+  memo.ecrire("prenom", profil.nom); memo.ecrire("couleur", profil.coul); renommer(profil);
+});
+rejoindre(profil, () => (chute ? null : j), () => { $("n-gens").textContent = autres.size + 1; });
+let monMot = "", monMotA = -1e9;
+const lancer = (i) => { monMot = PHRASES[i]; monMotA = performance.now(); parler(i); $("dire").open = false; cv.focus?.(); };
+PHRASES.forEach((t, i) => { const b = document.createElement("button"); b.type = "button"; b.textContent = t; const k = document.createElement("kbd"); k.textContent = i + 1; b.append(" ", k); b.onclick = () => lancer(i); $("phrases").append(b); });
 
 // ---------- mise à jour ----------
 function vivre(dt) {
@@ -223,12 +243,12 @@ const r = (c, x, y, w, h, q = 0) => { g.fillStyle = c; g.beginPath(); g.roundRec
 const o = (c, x, y, a, b = a) => { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, a, b, 0, 0, 7); g.fill(); };
 const ligne = (c, w, ...p) => { g.strokeStyle = c; g.lineWidth = w; g.lineCap = "round"; g.beginPath(); p.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke(); };
 const epoqueEn = (x, y) => { let a = 2026; for (const l of monde.lieux) if (l.projet && Math.hypot(l.x - x, l.y - y) < 290) a = etat(l) === "passe" ? 2006 : 2046; return a; };
-function robot(t, p = { ...j, coul: "#f07a2b", lanterne: true }) {
+function robot(t, p = { ...j, lanterne: true }) {
   const m = p.annee < 2014 ? 0 : p.annee > 2038 ? 2 : 1, s = p.bouge ? Math.sin(p.pas) : 0;
   g.save(); g.translate(p.x, p.y); if (p.tourne) { g.rotate(p.tourne); g.scale(p.taille, p.taille); } o("rgba(0,10,12,.45)", 0, 2, 17, 6); g.scale(p.face, 1); g.translate(0, p.bouge ? -Math.abs(s) * 3 : 0);
-  if (m === 0) { o("#1c2326", -9, -5, 6); o("#1c2326", 9, -5, 6); r(p.lanterne ? "#cfc7ae" : p.coul, -15, -35, 30, 28, 3); r("#b5ad94", -15, -15, 30, 8, 2); r("#d9d1b8", -14, -59, 28, 23, 3); r("#16322b", -8, -55, 19, 14, 2); r("#7ff0b0", -3, -51, 3, 5); r("#7ff0b0", 4, -51, 3, 5); ligne("#1c2326", 2, [-8, -59], [-12, -71]); o("#ff6a4d", -12, -72, 3); }
+  if (m === 0) { o("#1c2326", -9, -5, 6); o("#1c2326", 9, -5, 6); r(p.coul, -15, -35, 30, 28, 3); r("#b5ad94", -15, -15, 30, 8, 2); r("#d9d1b8", -14, -59, 28, 23, 3); r("#16322b", -8, -55, 19, 14, 2); r("#7ff0b0", -3, -51, 3, 5); r("#7ff0b0", 4, -51, 3, 5); ligne("#1c2326", 2, [-8, -59], [-12, -71]); o("#ff6a4d", -12, -72, 3); }
   else if (m === 1) { ligne("#1c2326", 6, [-5, -14], [-5 + s * 7, -1]); ligne("#1c2326", 6, [5, -14], [5 - s * 7, -1]); r(p.coul, -12, -40, 24, 28, 8); r("#f7f5ec", -15, -64, 30, 23, 11); r("#14252b", -7, -59, 21, 11, 5); r("#8ff5e0", -2, -56, 4, 5, 2); r("#8ff5e0", 6, -56, 4, 5, 2); ligne("#f7f5ec", 5, [-11, -35], [-16, -22 + s * 4]); ligne("#f7f5ec", 5, [11, -35], [20, -32]); }
-  else { const f = calme ? 0 : Math.sin(t / 350) * 4; o("#f4fffb", 0, -38 + f, 15, 20); o("#0f3a35", 4, -42 + f, 9, 7); o("#8ff5e0", 1, -42 + f, 2.5, 3.5); o("#8ff5e0", 8, -42 + f, 2.5, 3.5); g.strokeStyle = p.lanterne ? "#7ff0cb" : p.coul; g.lineWidth = 3; g.beginPath(); g.ellipse(0, -30 + f, 24, 7, -0.15, 0, 7); g.stroke(); }
+  else { const f = calme ? 0 : Math.sin(t / 350) * 4; o("#f4fffb", 0, -38 + f, 15, 20); o("#0f3a35", 4, -42 + f, 9, 7); o("#8ff5e0", 1, -42 + f, 2.5, 3.5); o("#8ff5e0", 8, -42 + f, 2.5, 3.5); g.strokeStyle = p.coul; g.lineWidth = 3; g.beginPath(); g.ellipse(0, -30 + f, 24, 7, -0.15, 0, 7); g.stroke(); }
   if (p.lanterne) o("#fff3c9", 22, -36, 5); g.restore(); // la lanterne
 }
 function humain() { // le reflet
@@ -319,6 +339,7 @@ function dessiner(t) {
   const q = zoom / 2;
   const trou = (x, y, ray, a) => { const X = (x - cam.x) * q, Y = (y - cam.y) * q, R = ray * q; if (!(R > 0) || X < -R || Y < -R || X > nuit.width + R || Y > nuit.height + R) return; const d = n.createRadialGradient(X, Y, 0, X, Y, R); d.addColorStop(0, `rgba(0,0,0,${a})`); d.addColorStop(0.5, `rgba(0,0,0,${a * 0.6})`); d.addColorStop(1, "rgba(0,0,0,0)"); n.fillStyle = d; n.fillRect(X - R, Y - R, 2 * R, 2 * R); };
   trou(j.x, j.y - 30, 270 * pouls, 1); trou(gardienne.x, gardienne.y - 25, 90, 0.8);
+  autres.forEach((a) => trou(a.x, a.y - 30, 170, 0.95));
   passants.forEach((p) => trou(p.x, p.y - 25, 75, 0.75)); if (train !== null) trou(train + 95, 1280, 190, 0.9);
   const vives = lumieres.filter((l) => !(l.x === 1880 && l.y === 790));
   vives.forEach((l) => trou(l.x, l.y, l.r * 1.45 * pouls, l.a));
@@ -327,7 +348,8 @@ function dessiner(t) {
   g.globalCompositeOperation = "lighter";
   const lueur = (x, y, R, c, a) => { if (x < cam.x - R || x > cam.x + vw + R || y < cam.y - R || y > cam.y + vh + R) return; const d = g.createRadialGradient(x, y, 0, x, y, R); d.addColorStop(0, `rgba(${c},${a})`); d.addColorStop(1, `rgba(${c},0)`); g.fillStyle = d; g.fillRect(x - R, y - R, 2 * R, 2 * R); };
   vives.forEach((l) => lueur(l.x, l.y, l.r, l.c, 0.26 * l.a)); g.globalCompositeOperation = "source-over";
-  if (chute) { const u = Math.min(1, Math.max(0, t - chute) / 1150), R = Math.hypot(j.x - NUAGE.x, j.y - NUAGE.y) * (1 - u), A = Math.atan2(j.y - NUAGE.y, j.x - NUAGE.x) + u * 7; robot(t, { ...j, coul: "#f07a2b", lanterne: true, x: NUAGE.x + Math.cos(A) * R, y: NUAGE.y + Math.sin(A) * R, tourne: u * 9 + 0.01, taille: 1 - u * 0.9 }); } else robot(t);
+  if (chute) { const u = Math.min(1, Math.max(0, t - chute) / 1150), R = Math.hypot(j.x - NUAGE.x, j.y - NUAGE.y) * (1 - u), A = Math.atan2(j.y - NUAGE.y, j.x - NUAGE.x) + u * 7; robot(t, { ...j, lanterne: true, x: NUAGE.x + Math.cos(A) * R, y: NUAGE.y + Math.sin(A) * R, tourne: u * 9 + 0.01, taille: 1 - u * 0.9 }); } else robot(t);
+  for (const a of [...autres.values()].sort((a, b) => a.y - b.y)) robot(t, { ...a, bouge: a.marche, annee: epoqueEn(a.x, a.y), lanterne: true });
   g.globalCompositeOperation = "lighter"; ambiance(t, lueur); lueur(j.x + 22 * j.face, j.y - 36, 34, "255,225,160", 0.5); g.globalCompositeOperation = "source-over";
   { const d = g.createRadialGradient(1880, 778, 0, 1880, 778, 62); d.addColorStop(0, "rgba(0,4,8,.9)"); d.addColorStop(0.5, "rgba(0,4,8,.6)"); d.addColorStop(1, "rgba(0,4,8,0)"); g.fillStyle = d; g.fillRect(1765, 665, 230, 230); }
   if (part) { const d = g.createLinearGradient(0, cam.y + vh, 0, cam.y); d.addColorStop(0, `rgba(255,150,95,${0.16 * part})`); d.addColorStop(1, "rgba(255,200,150,0)"); g.fillStyle = d; g.fillRect(cam.x, cam.y, vw, vh); }
@@ -339,6 +361,9 @@ function dessiner(t) {
   }
   for (let i = etincelles.length; i--;) { const e = etincelles[i], u = Math.max(0, t - e.t) / 1000; if (u > 1) { etincelles.splice(i, 1); continue; } o(`rgba(${e.c},${1 - u})`, e.x + Math.cos(e.a) * e.v * u, e.y + Math.sin(e.a) * e.v * u, 3.5 * (1 - u) + 0.5); }
   for (let i = cometes.length; i--;) { const c = cometes[i], u = Math.max(0, t - c.t) / 1500; if (u >= 1) { eclat(c.f.x + 11, c.f.y + 20, "255,225,150"); cometes.splice(i, 1); continue; } for (let q = 0; q < 9; q++) { const v = Math.max(0, u - q * 0.022), e = v * v * (3 - 2 * v); o(`rgba(255,225,150,${1 - q / 9})`, c.x + (c.f.x + 11 - c.x) * e, c.y + (c.f.y + 20 - c.y) * e - Math.sin(e * 3.14) * 170, 8 - q * 0.8); } }
+  for (const a of autres.values()) { texte(a.nom, a.x, a.y + 24, 15, "#ffe9b8"); if (t - a.ditA < 4500) bulle(a.dit, a.x, a.y - 82); }
+  if (autres.size && !chute) texte(profil.nom, j.x, j.y + 24, 15);
+  if (t - monMotA < 4500) bulle(monMot, j.x, j.y - 82);
   for (const p of passants) if (p.arret) bulle(p.dit, p.x, p.y - 82);
   for (const c of choses) if (c !== pres && (c.genre === "lieu" || c.genre === "nuage" || c.genre === "musee" || c.genre === "bureau")) texte(c.nom, c.x, c.y + 44, 17);
   if (but) { const b = but.at(-1); g.strokeStyle = "#fff"; g.lineWidth = 2; g.beginPath(); g.ellipse(b.x, b.y, 15, 7, 0, 0, 7); g.stroke(); }
@@ -350,13 +375,14 @@ function dessinerPlan() {
   pg.drawImage(toile, 0, 0, plan.width, plan.height); pg.fillStyle = "rgba(5,20,32,.45)"; pg.fillRect(0, 0, plan.width, plan.height);
   const pt = (x, y, c, w) => { pg.fillStyle = c; pg.fillRect(x * k - w / 2, y * k - w / 2, w, w); };
   [...monde.lieux, FAUX].forEach((l) => pt(l.x, l.y, "#fff", 14)); monde.souvenirs.forEach((m) => trouves.has(m.id) || pt(m.x, m.y, "#ffd278", 6));
-  pg.fillStyle = "#f07a2b"; pg.beginPath(); pg.arc(j.x * k, j.y * k, 9, 0, 7); pg.fill();
+  for (const a of [...autres.values(), j]) { pg.fillStyle = a.coul; pg.strokeStyle = "#fff"; pg.lineWidth = a === j ? 4 : 2; pg.beginPath(); pg.arc(a.x * k, a.y * k, a === j ? 9 : 7, 0, 7); pg.fill(); pg.stroke(); }
 }
 plan.onclick = (e) => { const b = plan.getBoundingClientRect(); aller(((e.clientX - b.left) / b.width) * L, ((e.clientY - b.top) / b.height) * H); };
 
 let avant = performance.now(), im = 0, an = 0;
 function image(t) {
   const dt = Math.min(0.05, Math.max(0, t - avant) / 1000); avant = t;
+  glisser(dt);
   if (!ouvert()) { vivre(dt); avancer(dt, t); }
   dessiner(t); if (im++ % 10 === 0) dessinerPlan();
   const v = Math.round(j.annee); if (v !== an) { an = v; const a = $("annee"); a.textContent = v; a.style.fontVariationSettings = `"YEAR" ${v}`; document.body.dataset.epoque = v < 2016 ? "passe" : v > 2036 ? "futur" : ""; }
@@ -365,4 +391,4 @@ function image(t) {
 requestAnimationFrame(image);
 addEventListener("pageshow", (e) => { $("voile").classList.remove("ferme"); if (e.persisted && chute) { chute = 0; j.x = NUAGE.x + 340; j.y = NUAGE.y - 170; } });
 document.body.classList.add("pret");
-window.Monde = { j, aller, choses, souvenirs: monde.souvenirs, ANOMALIES, pres: () => pres?.id, but: () => but }; // pour les tests
+window.Monde = { j, autres, aller, choses, souvenirs: monde.souvenirs, ANOMALIES, pres: () => pres?.id, but: () => but }; // pour les tests
