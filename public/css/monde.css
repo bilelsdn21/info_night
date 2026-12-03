@@ -1,0 +1,80 @@
+@import url("https://fonts.googleapis.com/css2?family=Climate+Crisis:YEAR@1979..2050&family=Lexend:wght@400;600&display=swap");
+
+:root { --nuit: #0c1c26; --craie: #f6f4ea; --braise: #f07a2b; --gris: #54656c; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--craie); color: var(--nuit); font: 1.0625rem/1.6 Lexend, system-ui, sans-serif; }
+h1, h2, h3 { font-weight: 600; line-height: 1.15; margin: 0 0 0.6rem; text-wrap: balance; }
+p { margin: 0 0 1rem; }
+a { color: inherit; text-underline-offset: 0.2em; }
+:focus-visible { outline: 3px solid #2f7de0; outline-offset: 3px; }
+.cache { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.evitement { position: fixed; left: 1rem; top: -5rem; z-index: 9; background: var(--nuit); color: #fff; padding: 0.7rem 1rem; }
+.evitement:focus { top: 1rem; }
+button, .fort { font: inherit; min-height: 44px; padding: 0.5rem 1rem; border: 0; border-radius: 10px; cursor: pointer; background: #dfe3d8; color: var(--nuit); }
+button:hover { background: #cdd4c6; }
+button.fort, a.fort { background: var(--nuit); color: #fff; text-decoration: none; display: inline-flex; align-items: center; }
+button.fort:hover, a.fort:hover { background: #21404f; }
+kbd { font: 600 0.8em Lexend, sans-serif; border: 1px solid currentColor; border-radius: 4px; padding: 0 0.35em; margin-left: 0.3em; }
+
+/* ---------- jeu ---------- */
+.jeu { height: 100dvh; overflow: hidden; background: #071420; color: #fff; }
+#scene { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: manipulation; }
+.haut { position: fixed; inset: 1rem 1.25rem auto; display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; pointer-events: none; }
+.haut nav { display: flex; gap: 0.5rem; pointer-events: auto; }
+/* la police Climate Crisis fond avec les années : le chiffre s'efface comme les souvenirs */
+#annee { font: 400 clamp(2.8rem, 8vw, 5.5rem)/1 "Climate Crisis", sans-serif; text-shadow: 0 2px 14px #04101a; transition: color 0.5s; }
+[data-epoque="passe"] #annee { color: #ffbe78; }
+[data-epoque="futur"] #annee { color: #8ff5d2; }
+.score { position: fixed; left: 1.25rem; top: clamp(4.4rem, 11vw, 7.2rem); margin: 0; display: flex; gap: 1.5rem; text-shadow: 0 1px 8px #04101a; }
+.score dt { font-size: 0.95rem; }
+.score dd { margin: 0; font-weight: 600; font-size: 1.3rem; line-height: 1.2; }
+#plan { position: fixed; left: 1.25rem; bottom: 1.25rem; width: 195px; border-radius: 10px; border: 3px solid #fff; cursor: pointer; }
+.invite { position: fixed; left: 50%; bottom: 1.25rem; translate: -50% 0; display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; padding: 0.7rem 0.7rem 0.7rem 1.2rem; max-width: calc(100vw - 2rem); background: var(--craie); color: var(--nuit); border-radius: 14px; }
+.invite strong { display: block; font-size: 1.2rem; line-height: 1.2; }
+.invite button { background: var(--braise); color: #1d0f04; font-weight: 600; white-space: nowrap; }
+#annonce { position: fixed; left: 50%; top: 38%; translate: -50% 0; width: max-content; max-width: calc(100vw - 2rem); margin: 0; padding: 0.7rem 1.2rem; border-radius: 10px; background: var(--craie); color: var(--nuit); font-weight: 600; opacity: 0; visibility: hidden; transition: opacity 0.3s; pointer-events: none; }
+#annonce.vu { opacity: 1; visibility: visible; }
+#voile { position: fixed; inset: 0; background: #04101a; opacity: 0; pointer-events: none; transition: opacity 0.4s; }
+#voile.ferme { opacity: 1; }
+
+dialog { width: min(33rem, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem); overflow: auto; border: 0; border-radius: 16px; padding: 1.7rem; background: var(--craie); color: var(--nuit); }
+dialog::backdrop { background: #04101aa6; }
+dialog h2 { font-size: clamp(1.6rem, 5vw, 2.1rem); }
+.sur { font-weight: 600; color: #a1440c; margin-bottom: 0.2rem; }
+.aide { color: var(--gris); }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem; margin-top: 1.4rem; }
+#c-liens:empty { display: none; }
+#liste { list-style: none; padding: 0; margin: 0; }
+#liste li { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.55rem 0; border-top: 1px solid #cfd5c8; line-height: 1.35; }
+#liste button { white-space: nowrap; }
+.tactile { display: none; }
+@media (pointer: coarse) { .tactile { display: inline; } .clavier, kbd { display: none; } }
+
+/* ---------- pages de texte ---------- */
+.texte header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem 2rem; padding: 1rem clamp(1rem, 4vw, 2.5rem); background: var(--nuit); color: #fff; }
+.texte header nav { display: flex; flex-wrap: wrap; gap: 0.2rem 1.4rem; }
+.texte header a { padding: 0.5rem 0; }
+.marque { font-weight: 600; font-size: 1.25rem; text-decoration: none; }
+.texte main { max-width: 66rem; margin: 0 auto; padding: 2.5rem clamp(1rem, 4vw, 2.5rem) 5rem; }
+.texte h1 { font-size: clamp(2.2rem, 6vw, 3.8rem); }
+.texte h2 { font-size: 1.9rem; margin-top: 3.5rem; }
+.chapo { font-size: 1.25rem; max-width: 42rem; }
+.fiches { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(18rem, 100%), 1fr)); gap: 2rem 2.5rem; }
+.an { font-weight: 600; color: #a1440c; margin: 0; }
+.an span { font-weight: 400; color: var(--gris); }
+form { display: grid; gap: 1.2rem; max-width: 36rem; }
+form label, fieldset { display: grid; gap: 0.3rem; font-weight: 600; }
+fieldset { border: 0; padding: 0; margin: 0; }
+fieldset label { display: flex; align-items: center; gap: 0.6rem; font-weight: 400; min-height: 40px; }
+fieldset input { width: 1.2rem; height: 1.2rem; }
+form input:not([type="radio"]), form textarea, form select { font: inherit; width: 100%; padding: 0.7rem; border: 2px solid var(--nuit); border-radius: 8px; background: #fff; color: inherit; }
+form small { font-weight: 400; color: var(--gris); }
+
+@media (max-width: 640px) {
+  .haut nav { flex-direction: column; align-items: flex-end; }
+  .haut nav button { font-size: 0.95rem; }
+  #plan { width: 110px; left: 1rem; bottom: 1rem; }
+  .invite { bottom: 7.5rem; width: calc(100vw - 2rem); }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

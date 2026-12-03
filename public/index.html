@@ -3,81 +3,55 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Musée des réussites de l'Humanité, 2006–2046</title>
-  <meta name="description" content="Un musée à parcourir en 3D : ce que l'Humanité a réussi entre 2006 et 2046.">
+  <title>Les Nuits de 2026</title>
+  <meta name="description" content="Un monde ouvert entre 2006 et 2046. Retrouvez vos souvenirs du futur avant qu'ils ne s'effacent.">
   <link rel="icon" href="/icone.svg">
-  <link rel="stylesheet" href="/css/musee.css">
+  <link rel="stylesheet" href="/css/monde.css">
   <noscript><meta http-equiv="refresh" content="0; url=/collection"></noscript>
 </head>
-<body class="visite" data-epoque="2026">
-  <a class="evitement" href="/collection">Lire la collection en version texte</a>
-  <h1 class="cache">Musée des réussites de l'Humanité</h1>
-  <canvas id="scene" aria-label="Vue 3D du musée. La même collection existe en version texte."></canvas>
+<body class="jeu">
+  <a class="evitement" href="/collection">Lire la version texte</a>
+  <h1 class="cache">Les Nuits de 2026</h1>
+  <canvas id="scene" aria-label="Le monde, de nuit. Le carnet (touche C) permet d'aller partout au clavier."></canvas>
 
-  <header class="bandeau">
-    <a class="enseigne" href="/">Musée des réussites</a>
-    <nav aria-label="Principale">
-      <button type="button" id="ouvrir-visites">Visites guidées</button>
-      <a href="/collection">Version texte</a>
+  <div class="haut">
+    <output id="annee" aria-label="Année">2026</output>
+    <nav aria-label="Jeu">
+      <button type="button" id="signaler">Signaler une anomalie <kbd>F</kbd></button>
+      <button type="button" id="ouvrir-carnet">Carnet <kbd>C</kbd></button>
     </nav>
-  </header>
-
-  <div class="souvenirs">
-    <label for="jauge">Souvenirs du futur sauvés : <b id="compte"></b></label>
-    <progress id="jauge" value="0" max="1"></progress>
   </div>
+  <dl class="score"><div><dt>Souvenirs</dt><dd id="n-souvenirs"></dd></div><div><dt>Anomalies</dt><dd id="n-anomalies"></dd></div></dl>
+  <canvas id="plan" width="390" height="285" aria-hidden="true"></canvas>
+  <p id="annonce" role="status"></p>
 
   <div class="invite" id="invite" hidden>
-    <span id="invite-titre"></span>
-    <button type="button" id="regarder">Regarder <kbd>E</kbd></button>
+    <span><strong id="i-nom"></strong> <span id="i-sous"></span></span>
+    <button type="button" id="agir"><span id="i-verbe"></span> <kbd>E</kbd></button>
   </div>
-
-  <footer class="temps">
-    <output id="annee" aria-label="Année">2026</output>
-    <nav aria-label="Aller à une année">
-      <button type="button" data-annee="2006">2006</button>
-      <button type="button" data-annee="2016">2016</button>
-      <button type="button" data-annee="2026">2026</button>
-      <button type="button" data-annee="2036">2036</button>
-      <button type="button" data-annee="2046">2046</button>
-    </nav>
-  </footer>
 
   <dialog id="accueil" aria-labelledby="a-titre">
     <h2 id="a-titre">Vous revenez de 2046</h2>
-    <p>Pendant quelques minutes, vous avez vu ce que l'Humanité allait réussir. Vos souvenirs s'effacent déjà.</p>
-    <p>À gauche, le passé, jusqu'en 2006. À droite, ce que vous avez vu du futur. Sauvez ce qui peut l'être.</p>
-    <p class="aide"><span class="clavier">Marchez avec les flèches ou ZQSD, ou cliquez sur le sol.</span><span class="tactile">Touchez le sol pour marcher, une œuvre pour la regarder.</span></p>
-    <div class="actions"><button type="button" class="fort" data-fermer>Entrer dans le musée</button> <a href="/collection">Lire en version texte</a></div>
+    <p>Cette nuit de 2026, il fait noir et vos souvenirs du futur s'éparpillent. Retrouvez les douze lumières : chacune rallume une fenêtre du musée.</p>
+    <p>Ce monde est reconstruit de mémoire. Certains détails sont faux. À vous de les repérer.</p>
+    <p class="aide"><span class="clavier">Marchez avec les flèches ou ZQSD, ou cliquez où vous voulez aller.</span><span class="tactile">Touchez l'endroit où vous voulez aller.</span></p>
+    <div class="actions"><button type="button" class="fort" data-fermer>Allumer la lanterne</button> <a href="/collection">Version texte</a></div>
   </dialog>
 
-  <dialog id="visites" aria-labelledby="v-titre">
-    <h2 id="v-titre">Visites guidées</h2>
-    <p>Le robot vous emmène d'une œuvre à l'autre.</p>
-    <div id="liste-visites" class="choix"></div>
-    <div class="actions"><button type="button" data-fermer>Fermer</button></div>
+  <dialog id="carte" aria-labelledby="c-titre">
+    <p class="sur" id="c-sur"></p>
+    <h2 id="c-titre"></h2>
+    <p id="c-texte"></p>
+    <div class="actions"><span id="c-liens"></span><button type="button" id="c-ecouter">Écouter</button><button type="button" data-fermer>Continuer</button></div>
   </dialog>
 
-  <dialog id="fiche" aria-labelledby="f-titre">
-    <p class="an"><span id="f-an"></span> <span class="futur" id="f-futur">Souvenir du futur, imaginé</span></p>
-    <h2 id="f-titre"></h2>
-    <p id="f-texte"></p>
-    <div id="f-question" class="choix" aria-live="polite"></div>
-    <div class="actions">
-      <a class="fort" id="f-lien" hidden></a>
-      <button type="button" class="fort" id="f-suite" hidden></button>
-      <button type="button" id="f-ecouter">Écouter</button>
-      <button type="button" id="f-fermer">Fermer</button>
-    </div>
+  <dialog id="carnet" aria-labelledby="k-titre">
+    <h2 id="k-titre">Carnet</h2>
+    <ul id="liste"></ul>
+    <div class="actions"><a href="/collection">Version texte</a> <a href="/depot">Déposer un projet</a> <button type="button" data-fermer>Fermer</button></div>
   </dialog>
 
-  <dialog id="fin" aria-labelledby="fin-titre">
-    <h2 id="fin-titre">Tous vos souvenirs sont sauvés</h2>
-    <p>Rien de tout cela n'existe encore. Entre 2026 et 2046, il reste vingt ans, et quelqu'un doit commencer.</p>
-    <p>Le banc, tout au bout du musée, vous attend.</p>
-    <div class="actions"><button type="button" class="fort" data-fermer>Revenir en 2026</button></div>
-  </dialog>
-
-  <script type="module" src="/js/musee.js"></script>
+  <div id="voile" aria-hidden="true"></div>
+  <script type="module" src="/js/monde.js"></script>
 </body>
 </html>

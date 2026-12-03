@@ -1,0 +1,23 @@
+{
+  "lieux": [
+    { "id": "gare", "nom": "La Gare", "x": 460, "y": 1240, "defi": "Jour 1 → Dernier jour", "url": "https://www.nuitdelinfo.com/defis/01a22cb7-8fff-70d1-80b1-32f1b9d8f2d3", "texte": "On y arrive, on en repart. Chaque voyageur a un compte à ouvrir, et un jour à fermer." },
+    { "id": "theatre", "nom": "Le Théâtre", "x": 2060, "y": 560, "defi": "To IA or not to BE", "url": "https://www.nuitdelinfo.com/defis/01a2373e-64ec-7a4d-9ba9-07f7565ccfb7", "texte": "Sur scène, une IA vous interroge. Elle vous soupçonne d'en être une." },
+    { "id": "observatoire", "nom": "L'Observatoire", "x": 2080, "y": 1240, "defi": "Ctrl+Alt+Lab", "url": "https://www.nuitdelinfo.com/defis/01a21de8-b424-7777-ba0f-f255a4769b1a", "texte": "Un objet qui n'existe pas encore y envoie déjà ses mesures." },
+    { "id": "cinema", "nom": "Le Cinéma", "x": 540, "y": 560, "defi": "TELEVORA, 30 secondes pour convaincre", "url": "https://www.nuitdelinfo.com/defis/01a22291-f882-7510-9a40-87f00776c04f", "texte": "Un seul film au programme. Il dure trente secondes." },
+    { "id": "parcelle", "nom": "La Parcelle libre", "x": 1300, "y": 1700, "defi": "Projet libre", "url": "", "texte": "Un terrain vide, pour une idée que personne n'attendait." }
+  ],
+  "souvenirs": [
+    { "id": "graines", "an": 2008, "x": 250, "y": 800, "titre": "Le coffre aux graines", "texte": "Au Svalbard, près du pôle Nord, un coffre creusé dans la montagne commence à garder les graines du monde entier. Pour le cas où." },
+    { "id": "peste", "an": 2011, "x": 830, "y": 400, "titre": "Une maladie en moins", "texte": "La peste bovine, qui affamait des régions entières, est déclarée éradiquée. C'est la deuxième maladie effacée de la planète, après la variole." },
+    { "id": "pluton", "an": 2015, "x": 210, "y": 1480, "titre": "Le cœur de Pluton", "texte": "Après neuf ans de voyage, la sonde New Horizons frôle Pluton. On s'attendait à un caillou gris. Il y avait un cœur de glace." },
+    { "id": "soleil", "an": 2016, "x": 820, "y": 1520, "titre": "Le tour du monde sans carburant", "texte": "Solar Impulse 2 boucle son tour du monde avec le Soleil pour seule énergie. Une étape a duré près de cinq jours et cinq nuits, avec un pilote seul à bord." },
+    { "id": "webb", "an": 2021, "x": 1010, "y": 640, "titre": "Le miroir plié", "texte": "Le jour de Noël, une fusée décolle de Kourou avec un télescope plié comme un origami. James Webb s'ouvre dans l'espace et regarde les premières galaxies." },
+    { "id": "dart", "an": 2022, "x": 1590, "y": 640, "titre": "Pousser un astéroïde", "texte": "Une sonde percute exprès le petit astéroïde Dimorphos et change son orbite. Pour la première fois, l'Humanité a déplacé un morceau du ciel." },
+    { "id": "cathedrale", "an": 2024, "x": 1300, "y": 1230, "titre": "Notre-Dame rouvre", "texte": "Cinq ans après l'incendie, la cathédrale de Paris rouvre ses portes. Charpentiers, tailleurs de pierre, verriers : deux mille personnes environ ont rendu cela possible." },
+    { "id": "etoiles", "an": 2030, "x": 1790, "y": 400, "titre": "La panne heureuse", "texte": "Une nuit, une ville entière s'éteint. Les habitants découvrent la Voie lactée et votent pour recommencer chaque mois." },
+    { "id": "riviere", "an": 2034, "x": 1760, "y": 1500, "titre": "La rivière qui vote", "texte": "Une rivière obtient un siège au conseil municipal. Des capteurs et trois collégiennes parlent en son nom. Elle n'a jamais perdu un vote." },
+    { "id": "aral", "an": 2039, "x": 2380, "y": 820, "titre": "La mer revient", "texte": "Là où la mer d'Aral avait disparu, des pêcheurs remettent un bateau à l'eau. Les roseaux venaient d'un coffre, près du pôle Nord." },
+    { "id": "silence", "an": 2043, "x": 2400, "y": 1380, "titre": "Le jour sans alerte", "texte": "Pendant vingt-quatre heures, aucun capteur du monde ne signale de catastrophe. On croit à une panne. C'était juste une bonne journée." },
+    { "id": "lettre", "an": 2046, "x": 2340, "y": 1070, "titre": "Une lettre à votre nom", "texte": "« Merci d'avoir commencé. On ne savait pas que c'était vous. » Elle est datée de 2046. L'encre est déjà pâle." }
+  ]
+}

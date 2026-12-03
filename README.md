@@ -1,20 +1,36 @@
-# Musée des réussites de l'Humanité, 2006–2046
+# Les Nuits de 2026
 
-Nuit de l'Info 2026. Un musée en 3D à parcourir avec un robot : à gauche le passé, à droite les souvenirs du futur.
+Nuit de l'Info 2026. Un monde ouvert, de nuit, entre 2006 et 2046. On y retrouve ses souvenirs du futur, et chaque lieu abrite un projet de l'équipe. Le quartier prend l'époque du projet qui s'y installe.
 
 ```bash
 npm install
-npm run dev     # http://localhost:3000
+npm start     # http://localhost:3000
 ```
 
 | Page | Contenu |
 |---|---|
-| `/` | Le musée en 3D |
-| `/collection` | La même collection en texte, sans JavaScript |
-| `/depot` | Déposer un défi dans l'exposition éphémère |
+| `/` | Le jeu |
+| `/collection` | Tout le contenu en texte, sans JavaScript |
+| `/depot` | Installer un projet dans un lieu |
 
-- **Ajouter ou corriger une œuvre :** `data/musee.json`. Une œuvre datée après 2026 est un souvenir du futur : elle a besoin de `question`, `choix` et `bonne` (numéro de la bonne réponse, à partir de 0).
-- **Créer une sculpture :** une fonction dans `public/js/formes.js`, dont le nom va dans `forme`.
-- **En ligne (Render) :** variables `DATABASE_URL` et `DROP_PASSWORD`.
+Les lieux et les souvenirs sont dans `data/monde.json`. Pour l'équipe : [EQUIPE.md](EQUIPE.md).
 
-Three.js (licence MIT) est inclus dans `public/vendor`.
+---
+
+## Défi « Bug dans la matrice » (à lire après l'évaluation)
+
+**Le projet.** Le visiteur revient de 2046 et parcourt un monde reconstruit de mémoire. La mémoire se trompe, donc le monde contient des erreurs.
+
+**Sept incohérences.** On les signale en s'approchant, avec le bouton « Signaler une anomalie » (touche F). La gardienne de nuit, près du départ, donne un indice sur la prochaine.
+
+| | Où | Incohérence | Intention |
+|---|---|---|---|
+| 1 | Façade du musée | L'horloge tourne à l'envers | Le temps est le premier souvenir qui se dérègle |
+| 2 | Place centrale | La plaque de la statue est datée du 30 février | Récompenser ceux qui lisent |
+| 3 | Rive nord du lac | Le robot se reflète en humain | Qui se souvient, au juste ? |
+| 4 | Chemin du théâtre | Une lampe répand de l'ombre | Un détail qu'on sent avant de le comprendre |
+| 5 | À l'est de la place | Les feuilles mortes montent | Une saison rejouée à l'envers |
+| 6 | Grande allée | Le même chat passe deux fois | Le déjà-vu, signe d'un souvenir rejoué |
+| 7 | Plan, en bas à droite | Le plan montre un lieu qui n'existe pas | Se méfier aussi de l'interface |
+
+Quand les sept sont signalées, le Bureau des anomalies révèle la huitième : le visiteur lui-même.

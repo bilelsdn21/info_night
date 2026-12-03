@@ -1,8 +1,8 @@
-// Musée des réussites de l'Humanité, 2006 → 2046 (Nuit de l'Info 2026)
-//   /            le musée en 3D            (public/)
-//   /collection  la même collection en texte, sans JavaScript (accessibilité)
-//   /depot       les équipes y déposent leurs défis → exposés dans le musée, servis sur /c/<nom>/
-// Le contenu des œuvres est dans data/musee.json.
+// Les Nuits de 2026 : un monde ouvert, 2006 ↔ 2046 (Nuit de l'Info 2026)
+//   /            le jeu                         (public/)
+//   /collection  tout le contenu en texte, sans JavaScript (accessibilité)
+//   /depot       les équipes déposent leurs projets → un lieu du monde, servi sur /c/<nom>/
+// Lieux et souvenirs : data/monde.json
 try { process.loadEnvFile(); } catch {} // secrets locaux (.env) ; sur Render : Environment
 
 const express = require("express");
@@ -19,30 +19,36 @@ const MAX_FILE_MB = 25;
 
 const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const musee = () => JSON.parse(fs.readFileSync(path.join(__dirname, "data", "musee.json"), "utf8"));
+const monde = () => JSON.parse(fs.readFileSync(path.join(__dirname, "data", "monde.json"), "utf8"));
 
 app.use(express.json({ limit: "100kb" }));
-app.use("/vendor", express.static(path.join(__dirname, "public", "vendor"), { maxAge: "30d" }));
 app.use(express.static(path.join(__dirname, "public"), { extensions: ["html"] }));
 
 app.get("/favicon.ico", (req, res) => res.redirect(301, "/icone.svg"));
 app.get("/api/health", (req, res) => res.json({ status: "ok", storage: store.backend }));
-app.get("/api/musee", (req, res) => res.json(musee()));
 
-// ---------------- défis déposés par les équipes ----------------
+// chaque lieu avec le projet qui l'occupe (le dernier déposé)
+async function carte() {
+  const m = monde(), d = await projets();
+  m.lieux.forEach((l) => (l.projet = d.filter((p) => p.lieu === l.id).sort((a, b) => b.updated - a.updated)[0] || null));
+  return m;
+}
+app.get("/api/monde", wrap(async (req, res) => res.json(await carte())));
+
+// ---------------- projets déposés par l'équipe ----------------
 function summarize(c) {
   const m = c.meta || {};
   return {
     slug: c.slug, title: m.title || c.slug, author: m.author || "", type: m.type || "Défi", description: m.description || "",
+    lieu: m.lieu || "", epoque: m.epoque === "passe" ? "passe" : "futur",
     url: m.url || "", fileCount: c.files.length, updated: m.updated || 0,
     href: m.url && !c.files.length ? m.url : `/c/${c.slug}/`,
   };
 }
-async function defis() {
+async function projets() {
   const all = await Promise.all((await store.slugs()).map((s) => store.get(s)));
   return all.filter(Boolean).map(summarize).sort((a, b) => a.title.localeCompare(b.title));
 }
-app.get("/api/defis", wrap(async (req, res) => res.json(await defis())));
 
 function guard(req, res, next) {
   if (!DROP_OPEN) return res.status(403).json({ error: "Le dépôt est fermé sur ce serveur." });
@@ -59,7 +65,8 @@ app.post("/api/drop/:slug/meta", guard, wrap(async (req, res) => {
   if (url && !/^https?:\/\//i.test(url)) return res.status(400).json({ error: "Le lien doit commencer par https://" });
   await store.saveMeta(slug, {
     title: str(req.body.title, 80) || slug, author: str(req.body.author, 60), type: str(req.body.type, 30),
-    description: str(req.body.description, 400), url, updated: Date.now(),
+    description: str(req.body.description, 400), url,
+    lieu: monde().lieux.some((l) => l.id === req.body.lieu) ? req.body.lieu : "", epoque: req.body.epoque === "passe" ? "passe" : "futur", updated: Date.now(),
   });
   res.json({ slug });
 }));
@@ -76,6 +83,12 @@ app.delete("/api/drop/:slug", guard, wrap(async (req, res) => {
   res.json({ deleted: slug });
 }));
 
+// un lien de retour vers le monde, ajouté aux pages des projets
+function avecRetour(html) {
+  const lien = `<a href="/" style="all:initial;position:fixed;left:12px;bottom:12px;z-index:99999;padding:10px 14px;border-radius:8px;background:#0c1720;color:#fff;font:600 15px/1.2 system-ui,sans-serif;cursor:pointer;outline:2px solid #fff">← Retour au monde</a>`;
+  const i = html.toLowerCase().lastIndexOf("</body>");
+  return i < 0 ? html + lien : html.slice(0, i) + lien + html.slice(i);
+}
 app.get("/c/:slug/*", wrap(async (req, res, next) => {
   const slug = safeSlug(req.params.slug), c = slug && (await store.get(slug));
   if (!c) return next();
@@ -88,37 +101,35 @@ app.get("/c/:slug/*", wrap(async (req, res, next) => {
     if ((file = await store.readFile(slug, rel + ".html"))) rel += ".html";
     else if (await store.readFile(slug, rel + "/index.html")) return res.redirect(301, `/c/${slug}/${req.params[0]}/`);
   }
-  if (file) return res.set("Cache-Control", "no-cache").type(path.extname(rel) || "application/octet-stream").send(file.data);
+  if (file) {
+    res.set("Cache-Control", "no-cache").type(path.extname(rel) || "application/octet-stream");
+    return res.send(/\.html?$/i.test(rel) ? avecRetour(file.data.toString("utf8")) : file.data);
+  }
   if (req.params[0]) return next();
   const s = summarize(c);
   if (!s.fileCount && s.url) return res.redirect(s.url);
-  res.send(page(s.title, `<h1>${esc(s.title)}</h1><p>Ce défi n'a pas de page <code>index.html</code>. Voici ses fichiers :</p><ul>${
+  res.send(page(s.title, `<h1>${esc(s.title)}</h1><p>Ce projet n'a pas de page <code>index.html</code>. Voici ses fichiers :</p><ul>${
     c.files.map((f) => `<li><a href="${f.path.split("/").map(encodeURIComponent).join("/")}">${esc(f.path)}</a></li>`).join("")}</ul>`));
 }));
 app.get("/c/:slug", (req, res, next) => (!req.path.endsWith("/") && safeSlug(req.params.slug) ? res.redirect(301, `/c/${req.params.slug}/`) : next()));
 
-// ---------------- la collection en texte (aucun JavaScript nécessaire) ----------------
+// ---------------- tout le contenu en texte (aucun JavaScript nécessaire) ----------------
 const page = (titre, corps) => `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(titre)} · Musée des réussites</title><meta name="description" content="Musée des réussites de l'Humanité, de 2006 à 2046.">
-<link rel="icon" href="/icone.svg"><link rel="stylesheet" href="/css/musee.css"></head><body class="texte">
+<title>${esc(titre)} · Les Nuits de 2026</title><link rel="icon" href="/icone.svg"><link rel="stylesheet" href="/css/monde.css"></head><body class="texte">
 <a class="evitement" href="#contenu">Aller au contenu</a>
-<header class="bandeau"><a class="enseigne" href="/">Musée des réussites</a><nav aria-label="Principale"><a href="/">Visite en 3D</a> <a href="/collection">Collection</a> <a href="/depot">Exposer un défi</a></nav></header>
+<header><a class="marque" href="/">Les Nuits de 2026</a><nav aria-label="Principale"><a href="/">Jouer</a> <a href="/collection">Version texte</a> <a href="/depot">Déposer un projet</a></nav></header>
 <main id="contenu">${corps}</main></body></html>`;
 
 app.get("/collection", wrap(async (req, res) => {
-  const m = musee(), d = await defis();
-  const oeuvre = (o) => `<article id="${o.id}" class="cartel"><p class="an">${o.an}${o.an > 2026 ? ' <span class="futur">Souvenir du futur, imaginé</span>' : ""}</p><h3>${esc(o.titre)}</h3><p>${esc(o.texte)}</p></article>`;
-  res.send(page("La collection", `<h1>La collection</h1>
-<p class="chapo">Ce que l'Humanité a réussi entre 2006 et 2046. Jusqu'en 2026, tout est vrai. Après 2026, ce sont des souvenirs rapportés du futur : nous les avons imaginés.</p>
-<nav class="sommaire" aria-label="Salles"><ul>${m.salles.map((s) => `<li><a href="#salle-${s.id}" style="--c:${s.couleur}">${esc(s.nom)}</a></li>`).join("")}<li><a href="#defis">Exposition éphémère</a></li></ul></nav>
-${m.salles.map((s) => `<section id="salle-${s.id}" class="salle" style="--c:${s.couleur}"><h2>${esc(s.nom)}</h2><p>${esc(s.resume)}</p><div class="cartels">${
-    m.oeuvres.filter((o) => o.salle === s.id).sort((a, b) => a.an - b.an).map(oeuvre).join("")}</div></section>`).join("")}
-<section id="defis" class="salle"><h2>Exposition éphémère</h2><p>Les défis réalisés par l'équipe pendant la Nuit de l'Info 2026.</p>${
-    d.length ? `<div class="cartels">${d.map((x) => `<article class="cartel"><p class="an">2026</p><h3><a href="${esc(x.href)}">${esc(x.title)}</a></h3><p>${esc(x.description)}</p><p>${esc(x.author)}</p></article>`).join("")}</div>` : "<p>Les œuvres sont en cours d'accrochage.</p>"}</section>`));
+  const m = await carte();
+  res.send(page("Version texte", `<h1>Le musée des réussites</h1>
+<p class="chapo">Ce que l'Humanité a réussi entre 2006 et 2046. Jusqu'en 2026, tout est vrai. Après, ce sont des souvenirs du futur, que nous avons imaginés.</p>
+<h2>Les lieux</h2><ul class="fiches">${m.lieux.map((l) => `<li><h3>${esc(l.nom)}</h3><p>${esc(l.texte)}</p>${l.projet ? `<p><a href="${esc(l.projet.href)}">Entrer : ${esc(l.projet.title)}</a></p>` : "<p><em>Ce lieu attend son projet.</em></p>"}</li>`).join("")}</ul>
+<h2>Les souvenirs</h2><ul class="fiches">${m.souvenirs.map((s) => `<li><p class="an">${s.an}${s.an > 2026 ? " <span>imaginé</span>" : ""}</p><h3>${esc(s.titre)}</h3><p>${esc(s.texte)}</p></li>`).join("")}</ul>`));
 }));
 
 app.use((req, res) => req.path.startsWith("/api/") ? res.status(404).json({ error: "Introuvable" })
-  : res.status(404).send(page("Salle introuvable", `<h1>Cette salle n'existe pas encore</h1><p>Peut-être en 2046. En attendant, <a href="/">retournez au musée</a> ou parcourez <a href="/collection">la collection</a>.</p>`)));
+  : res.status(404).send(page("Lieu introuvable", `<h1>Ce lieu n'existe pas encore</h1><p>Peut-être en 2046. En attendant, <a href="/">retournez au monde</a>.</p>`)));
 app.use((err, req, res, next) => {
   if (err.type === "entity.too.large") return res.status(413).json({ error: `Fichier trop lourd (maximum ${MAX_FILE_MB} Mo).` });
   if (err.type === "entity.parse.failed") return res.status(400).json({ error: "Données illisibles." });
@@ -126,4 +137,4 @@ app.use((err, req, res, next) => {
   res.status(500).json({ error: "Erreur du serveur." });
 });
 
-app.listen(PORT, () => console.log(`Musée ouvert : http://localhost:${PORT}  (stockage : ${store.backend})`));
+app.listen(PORT, () => console.log(`Monde ouvert : http://localhost:${PORT}  (stockage : ${store.backend})`));

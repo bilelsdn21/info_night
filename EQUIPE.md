@@ -1,0 +1,36 @@
+# À chacun son lieu
+
+1. Prenez un défi ci-dessous et lisez sa page en entier : ce résumé ne la remplace pas.
+2. Faites votre projet dans un dossier, avec une page principale `index.html` et des chemins relatifs (`style.css`, pas `/style.css`).
+3. Déposez-le sur `/depot`, choisissez votre lieu et son époque. Le quartier change tout de suite.
+
+Un projet qui a besoin de son propre serveur se met en ligne à part : sur `/depot`, donnez seulement son lien.
+
+## La Gare : [Jour 1 → Dernier jour](https://www.nuitdelinfo.com/defis/01a22cb7-8fff-70d1-80b1-32f1b9d8f2d3)
+- [ ] Demande de compte validée par quelqu'un d'autre : acceptée, refusée, en attente, mise en pause
+- [ ] Suivi visible à tout moment par la personne qui demande
+- [ ] Résumé à l'activation (identifiant, accès, prochaines étapes), puis accueil guidé
+- [ ] Départ : date de fermeture, durée de conservation des données, rappel avant la fin
+- [ ] Utilisable au clavier et au lecteur d'écran, contrastes suffisants
+- [ ] Quelques lignes qui expliquent vos choix
+
+## Le Théâtre : [To IA or not to BE](https://www.nuitdelinfo.com/defis/01a2373e-64ec-7a4d-9ba9-07f7565ccfb7)
+- [ ] Le chatbot cherche si ses réponses viennent d'un humain ou d'une IA
+- [ ] Entre 5 et 8 réponses du visiteur, puis une conclusion automatique ; on peut quitter quand on veut
+- [ ] Soupçonneux et taquin, jamais blessant ; il réagit à ce qu'on lui dit
+- [ ] Il justifie ses soupçons et reconnaît ses doutes (le jury répondra lui-même, puis avec une IA)
+
+## L'Observatoire : [Ctrl+Alt+Lab](https://www.nuitdelinfo.com/defis/01a21de8-b424-7777-ba0f-f255a4769b1a)
+Réservé aux équipes de sites situés en France.
+- [ ] Un objet avec un nom, ce qu'il mesure, où il est installé, son utilité pour le sujet national
+- [ ] Des données simulées crédibles : variations douces, bruit, pics, cycles
+- [ ] Un affichage qui se met à jour tout seul
+- [ ] Une réaction quand un seuil est dépassé, et un bouton « Simuler un dépassement »
+
+## Le Cinéma : [TELEVORA](https://www.nuitdelinfo.com/defis/01a22291-f882-7510-9a40-87f00776c04f)
+- [ ] Une vidéo MP4 de 30 secondes, en 1920 × 1080 au moins, avec de l'animation 3D
+- [ ] Elle présente une partie de notre projet, avec une histoire et un message clair pour le grand public
+- [ ] Outils de création gratuits, aucun contenu protégé
+
+## Le monde lui-même : [Bug dans la matrice](https://www.nuitdelinfo.com/defis/01a1d3ab-7a58-72c4-8e3b-b460b18865f6)
+Déjà intégré. Ne montrez pas la fin du README au jury avant qu'il ait joué.

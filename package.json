@@ -1,7 +1,7 @@
 {
-  "name": "musee-des-reussites",
+  "name": "nuits-de-2026",
   "version": "1.0.0",
-  "description": "Musée des réussites de l'Humanité, 2006-2046 (Nuit de l'Info 2026)",
+  "description": "Un monde ouvert entre 2006 et 2046 (Nuit de l'Info 2026)",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
