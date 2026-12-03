@@ -1,6 +1,6 @@
 # Les Nuits de 2026
 
-Nuit de l'Info 2026. Un monde ouvert, de nuit, entre 2006 et 2046. On y retrouve ses souvenirs du futur, et chaque lieu abrite un projet de l'équipe. Le quartier prend l'époque du projet qui s'y installe. Tous les visiteurs connectés s'y croisent en direct.
+Nuit de l'Info 2026. Un monde ouvert, de nuit, entre 2006 et 2046. On y retrouve ses souvenirs du futur, et chaque lieu abrite un projet de l'équipe. Le monde entier change selon l'année où l'on choisit de vivre : blocs de 2006, ville sous la pluie, parc de cette nuit ou jardin de 2046. Le quartier prend l'époque du projet qui s'y installe. Tous les visiteurs connectés s'y croisent en direct.
 
 ```bash
 npm install

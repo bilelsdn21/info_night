@@ -1,6 +1,8 @@
 // Le jeu : déplacement, lumière, lieux, souvenirs, anomalies.
 import { PHRASES, autres, rejoindre, renommer, parler, glisser } from "/js/ensemble.js";
-import { L, H, MUSEE, STATUE, BUREAU, LAC, HORLOGE, NUAGE, peindre, etat } from "/js/decor.js";
+import { L, H, MUSEE, STATUE, BUREAU, LAC, HORLOGE, NUAGE, peindre, etat as etatDe } from "/js/decor.js";
+import { PAYSAGES } from "/js/paysages.js";
+import { ciel } from "/js/ciel.js";
 
 const $ = (id) => document.getElementById(id);
 const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -12,7 +14,18 @@ const monde = await fetch("/api/monde").then((r) => r.json());
 const trouves = new Set(memo.lire("souvenirs", []).filter((id) => monde.souvenirs.some((s) => s.id === id)));
 const notees = new Set(memo.lire("anomalies", []));
 await document.fonts.load('600 20px "Lexend"').catch(() => {});
-const { toile, lumieres, fenetres, chemins } = peindre(monde.lieux);
+// quatre mondes sur le même plan : M est celui de l'année choisie. Chacun est peint la première fois qu'on y entre
+const mondeDe = (an) => Math.min(3, Math.floor((an - 2006) / 10));
+const peints = [];
+let M = mondeDe(memo.lire("an", 2026)), pays = PAYSAGES[M], bascule = null;
+let { toile, lumieres, fenetres, moulins, chemins } = (peints[M] = peindre(monde.lieux, M));
+const etat = (l) => etatDe(l, M);
+function changerMonde(m) {
+  if (m === M) return;
+  const avant = toile; M = m; pays = PAYSAGES[m];
+  ({ toile, lumieres, fenetres, moulins } = peints[m] ||= peindre(monde.lieux, m));
+  if (!calme) bascule = { toile: avant, t: performance.now() }; // le nouveau monde s'étend en cercle autour de vous
+}
 
 // Défi « Bug dans la matrice ». Le détail est dans le README, à lire après la visite.
 const FAUX = { x: 2300, y: 1690 };
@@ -53,9 +66,9 @@ const PERSOS = [
   { nom: "Écho", de: 2026, a: 2035, dit: "Pose plus de questions qu'il n'en reçoit." },
   { nom: "Pousse", de: 2036, a: 2046, dit: "Ne touche plus terre, mais l'arrose." },
 ];
-const modeleDe = (an) => PERSOS.findIndex((p) => an <= p.a);
+const modeleDe = mondeDe;
 // chaque personnage voit le monde avec les yeux de son époque (styles dans monde.css)
-function habiller(m) { if (document.body.dataset.perso !== String(m)) { document.body.dataset.perso = m; taille(); } }
+function habiller(m) { changerMonde(m); if (document.body.dataset.perso !== String(m)) { document.body.dataset.perso = m; taille(); } }
 // et laisse derrière lui la trace de son époque
 const traces = [];
 function tracer(t) {
@@ -73,7 +86,7 @@ function tracer(t) {
   }
   g.globalAlpha = 1;
 }
-Object.assign(j, { coul: profil.coul });
+Object.assign(j, { coul: profil.coul, annee: profil.an, x: Math.min(L - 130, Math.max(130, j.x)), y: Math.min(H - 55, Math.max(185, j.y)) });
 const gardienne = { x: 1395, y: 1395, genre: "pnj", nom: "La gardienne de nuit", verbe: "Parler" };
 const choses = [
   ...monde.lieux.map((l) => ({ ...l, genre: "lieu", verbe: l.projet ? "Entrer" : "Regarder", sous: l.projet ? l.projet.title : "Ce lieu attend son projet" })),
@@ -100,7 +113,7 @@ let chute = 0;
 let but = null, pres = null;
 const etincelles = [];
 const dansLac = (x, y) => ((x - LAC.x) / (LAC.rx + 4)) ** 2 + ((y - LAC.y) / (LAC.ry + 4)) ** 2 < 1;
-const libre = (x, y) => x > 40 && x < L - 40 && y > 60 && y < H - 30 && !dansLac(x, y) && !(Math.abs(x - MUSEE.x) < 285 && y > 420 && y < MUSEE.y - 6);
+const libre = (x, y) => x > 125 && x < L - 125 && y > 180 && y < H - 50 && !dansLac(x, y) && !(Math.abs(x - MUSEE.x) < 285 && y > 420 && y < MUSEE.y - 6);
 
 // ---------- commandes ----------
 const DIR = { ArrowUp: [0, -1], KeyW: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1], ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0] };
@@ -227,7 +240,7 @@ PERSOS.forEach((p, i) => {
 });
 function choisir() {
   const an = +$("an").value, m = modeleDe(an), coul = document.querySelector("[name=couleur]:checked").value;
-  habiller(m);
+  habiller(m); profil.an = an;
   $("an-lu").textContent = an; $("an-lu").style.fontVariationSettings = `"YEAR" ${an}`; $("an").setAttribute("aria-valuetext", `${an}, ${PERSOS[m].nom}`); $("perso-dit").textContent = `${PERSOS[m].nom}. ${PERSOS[m].dit}`;
   [...$("persos").children].forEach((b, i) => {
     b.setAttribute("aria-pressed", i === m); const ecran = g; g = b.firstChild.getContext("2d");
@@ -280,8 +293,8 @@ function avancer(dt, t) {
     j.pas += dt * 12;
   }
   // l'époque des lieux proches déteint sur vous
-  let vise = 2026;
-  for (const l of monde.lieux) if (l.projet) vise += (etat(l) === "passe" ? -20 : 20) * Math.min(1, Math.max(0, 1 - (Math.hypot(l.x - j.x, l.y - j.y) - 130) / 300));
+  let vise = profil.an;
+  if (M === 2) for (const l of monde.lieux) if (l.projet) vise += ((etat(l) === "passe" ? 2006 : 2046) - profil.an) * Math.min(1, Math.max(0, 1 - (Math.hypot(l.x - j.x, l.y - j.y) - 130) / 300));
   j.annee += (vise - j.annee) * Math.min(1, dt * 4);
   let p = null, dm = 105;
   for (const c of choses) { const e = Math.hypot(c.x - j.x, c.y - j.y) * (c.genre === "nuage" ? 0.33 : 1); if (e < dm) { dm = e; p = c; } }
@@ -299,7 +312,7 @@ cam.x = j.x - vw / 2; cam.y = j.y - vh / 2; borner();
 const r = (c, x, y, w, h, q = 0) => { g.fillStyle = c; g.beginPath(); g.roundRect(x, y, w, h, q); g.fill(); };
 const o = (c, x, y, a, b = a) => { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, a, b, 0, 0, 7); g.fill(); };
 const ligne = (c, w, ...p) => { g.strokeStyle = c; g.lineWidth = w; g.lineCap = "round"; g.beginPath(); p.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke(); };
-const epoqueEn = (x, y) => { let a = 2026; for (const l of monde.lieux) if (l.projet && Math.hypot(l.x - x, l.y - y) < 290) a = etat(l) === "passe" ? 2006 : 2046; return a; };
+const epoqueEn = (x, y) => { let a = 2010 + M * 10 + (M === 3 ? 6 : 0); if (M === 2) for (const l of monde.lieux) if (l.projet && Math.hypot(l.x - x, l.y - y) < 290) a = etat(l) === "passe" ? 2006 : 2046; return a; };
 function robot(t, p = { ...j, annee: profil.an, lanterne: true }) {
   const m = modeleDe(p.annee), s = p.bouge ? Math.sin(p.pas) : 0;
   g.save(); g.translate(p.x, p.y); if (p.tourne) { g.rotate(p.tourne); g.scale(p.taille, p.taille); } o("rgba(0,10,12,.45)", 0, 2, 17, 6); g.scale(p.face, 1); g.translate(0, p.bouge ? -Math.abs(s) * 3 : 0);
@@ -308,6 +321,13 @@ function robot(t, p = { ...j, annee: profil.an, lanterne: true }) {
   else if (m === 2) { ligne("#1c2326", 6, [-5, -14], [-5 + s * 7, -1]); ligne("#1c2326", 6, [5, -14], [5 - s * 7, -1]); r(p.coul, -12, -40, 24, 28, 8); r("#f7f5ec", -15, -64, 30, 23, 11); r("#14252b", -7, -59, 21, 11, 5); r("#8ff5e0", -2, -56, 4, 5, 2); r("#8ff5e0", 6, -56, 4, 5, 2); ligne("#f7f5ec", 5, [-11, -35], [-16, -22 + s * 4]); ligne("#f7f5ec", 5, [11, -35], [20, -32]); }
   else { const f = calme ? 0 : Math.sin(t / 350) * 4; g.save(); g.translate(0, -57 + f); g.rotate(-0.6); o("#3fae7c", 0, -7, 4, 9); g.rotate(1.3); o("#63cf98", 0, -8, 4, 10); g.restore(); o("#f4fffb", 0, -38 + f, 15, 20); o("#0f3a35", 4, -42 + f, 9, 7); o("#8ff5e0", 1, -42 + f, 2.5, 3.5); o("#8ff5e0", 8, -42 + f, 2.5, 3.5); g.strokeStyle = p.coul; g.lineWidth = 3; g.beginPath(); g.ellipse(0, -30 + f, 24, 7, -0.15, 0, 7); g.stroke(); }
   if (p.lanterne) { if (m === 1) r("#fff3c9", 18, -42, 8, 13, 2); else o("#fff3c9", 22, -36, 5); } g.restore(); // la lanterne
+}
+function monture(t, p) { // certains passants roulent : planche, trottinette, vélo-cargo ou disque volant
+  const c = p.coul; g.save(); g.translate(p.x, p.y); g.scale(p.face, 1);
+  if (M === 0) { r("#7a4f2c", -22, -7, 44, 5); r("#222", -16, -3, 7, 7); r("#222", 9, -3, 7, 7); }
+  else if (M === 3) { o("rgba(60,255,200,.4)", 0, 4, 25, 8); o("#fff", 0, -5, 24, 7); o(c, 0, -6, 15, 4); }
+  else { ligne("#dfe6f5", 5, [-18, -5], [20, -5], [26, -44]); ligne("#dfe6f5", 4, [19, -44], [29, -45]); o("#0c0e1c", -18, -1, 6); o("#0c0e1c", 22, -1, 6); o("#fff3c0", 28, -38, 4); }
+  g.restore();
 }
 function humain() { // le reflet
   g.save(); g.translate(j.x, j.y + 4); g.scale(j.face, -1); g.globalAlpha = 0.75; ligne("#243b5c", 6, [-4, -16], [-5, -2]); ligne("#243b5c", 6, [4, -16], [6, -2]); r("#c9443c", -10, -42, 20, 28, 6); o("#d9a27e", 0, -51, 9); o("#4b2c20", -1, -56, 10, 7); o("#fff3c9", 18, -36, 4); g.restore();
@@ -329,29 +349,29 @@ function bulle(t, x, y) {
   g.fillStyle = "#0c1c26"; l.forEach((s, i) => g.fillText(s, x, y - h + 7 + 16 * K + i * 20 * K));
 }
 function dessinerTrain(t) { // il arrive, attend, repart. Comme tout le monde à la Gare
-  const l = monde.lieux.find((l) => l.id === "gare"); if (!l.projet) return null;
+  const l = monde.lieux.find((l) => l.id === "gare"), e = etat(l); if (e === "vide") return null;
   const u = calme ? 9 : (t / 1000) % 24, fr = (v) => 1 - (1 - v) ** 3, x = u < 6 ? -330 + 600 * fr(u / 6) : u < 13 ? 270 : u < 19 ? 270 - 600 * ((u - 13) / 6) ** 3 : null;
   if (x === null) return null;
-  const p = etat(l) === "passe", y = l.y - 24 + (p ? 32 : 22 + (calme ? 0 : Math.sin(t / 300) * 2));
-  for (let w = 0; w < 2; w++) { const X = x - w * 206; r(p ? "#93a5b8" : "#eafff8", X, y, 200, 38, p ? [4, w ? 4 : 26, 4, 4] : 19); if (p) r("#2c4f8f", X, y + 25, 200, 6); for (let i = 0; i < 6; i++) r(p ? "#ffd08a" : "#7ff0cb", X + 14 + i * 27, y + 8, 18, 11, 3); }
+  const p = e === "passe", v = e === "ville", y = l.y - 24 + (p ? 32 : 22 + (calme ? 0 : Math.sin(t / 300) * 2));
+  for (let w = 0; w < 2; w++) { const X = x - w * 206; r(p ? "#93a5b8" : v ? "#e9ecf7" : "#eafff8", X, y, 200, 38, p ? [4, w ? 4 : 26, 4, 4] : 19); if (p || v) r(v ? "#ff2f7e" : "#2c4f8f", X, y + 25, 200, 6); for (let i = 0; i < 6; i++) r(p ? "#ffd08a" : v ? "#8fe9ff" : "#7ff0cb", X + 14 + i * 27, y + 8, 18, 11, 3); }
   return x;
 }
 function ambiance(t, lueur) { // dessiné en lumière
   for (const l of monde.lieux) {
-    if (!l.projet || calme) continue;
-    const c = etat(l) === "passe" ? "255,200,130" : "150,255,220";
+    if (etat(l) === "vide" || calme || M === 0 || M === 3) continue; // pas de projecteurs en plein jour
+    const c = { passe: "255,200,130", ville: "255,130,200", futur: "150,255,220" }[etat(l)];
     const faisceau = (x, y, a, long, large) => { const X = x + Math.cos(a) * long, Y = y + Math.sin(a) * long, d = g.createLinearGradient(x, y, X, Y); d.addColorStop(0, `rgba(${c},.4)`); d.addColorStop(1, `rgba(${c},0)`); g.fillStyle = d; g.beginPath(); g.moveTo(x, y); g.lineTo(X - Math.sin(a) * large, Y + Math.cos(a) * large); g.lineTo(X + Math.sin(a) * large, Y - Math.cos(a) * large); g.fill(); };
     if (l.id === "theatre") for (const k of [-1, 1]) faisceau(l.x + k * 135, l.y - 130, -1.57 + k * (0.15 + 0.5 * Math.sin(t / 1700 + k)), 380, 55);
     if (l.id === "observatoire") faisceau(l.x + 62, l.y - 200, t / 2600, 460, 60);
     if (l.id === "cinema") faisceau(l.x + 185, l.y - 25, -2.45 + Math.sin(t / 90) * 0.008, 250, 85);
   }
   if (calme) return;
-  for (const f of lucioles) { const x = f.x + Math.sin(t / 1900 + f.p) * 40, y = f.y + Math.cos(t / 1500 + f.p * 2) * 26, a = 0.35 + 0.35 * Math.sin(t / 420 + f.p * 5); o(`rgba(215,255,130,${a * 0.35})`, x, y, 7); o(`rgba(240,255,190,${a + 0.2})`, x, y, 2); }
-  for (const d of drones) { const a = t / 1000 * d.v * 6 + d.p, x = L / 2 + Math.cos(a) * d.rx * 1.6, y = H / 2 + Math.sin(a * 1.3) * d.ry * 1.7; lueur(x, y, 60, "190,230,255", 0.35); o("#fff", x, y, 3); o(Math.sin(t / 160 + d.p) > 0 ? "#ff5a4a" : "#58e08a", x + 8, y, 2.5); }
+  if (M === 2) for (const f of lucioles) { const x = f.x + Math.sin(t / 1900 + f.p) * 40, y = f.y + Math.cos(t / 1500 + f.p * 2) * 26, a = 0.35 + 0.35 * Math.sin(t / 420 + f.p * 5); o(`rgba(215,255,130,${a * 0.35})`, x, y, 7); o(`rgba(240,255,190,${a + 0.2})`, x, y, 2); }
+  if (M) for (const d of drones) { const a = t / 1000 * d.v * 6 + d.p, x = L / 2 + Math.cos(a) * d.rx * 1.6, y = H / 2 + Math.sin(a * 1.3) * d.ry * 1.7; lueur(x, y, 60, "190,230,255", 0.35); o("#fff", x, y, 3); o(Math.sin(t / 160 + d.p) > 0 ? "#ff5a4a" : "#58e08a", x + 8, y, 2.5); }
 }
 function nuage(t) {
   const v = calme ? 0 : t / 1000, proche = Math.max(0, 1 - Math.hypot(j.x - NUAGE.x, j.y - NUAGE.y) / 680);
-  if (!calme) for (let i = 0; i < 9; i++) { g.globalAlpha = 0.07; const x = ((i * 397 + t * 0.012 * (1 + (i % 3) * 0.4)) % (L + 900)) - 450; g.drawImage(BRUME, x - 330, 150 + i * 190, 660, 190); } // la brume qui traverse le monde
+  if (!calme && M) for (let i = 0; i < 9; i++) { g.globalAlpha = 0.07; const x = ((i * 397 + t * 0.012 * (1 + (i % 3) * 0.4)) % (L + 900)) - 450; g.drawImage(BRUME, x - 330, 150 + i * 190, 660, 190); } // la brume qui traverse le monde
   for (let i = 0; i < 72; i++) {
     const anneau = (i % 18) / 18, a = i * 2.399 + v * (0.75 - anneau * 0.55), R = 55 + anneau * 285, q = 250 - anneau * 70 + Math.sin(v * 1.4 + i) * 20;
     g.globalAlpha = (apaise ? 0.3 : 0.62) + 0.1 * Math.sin(v + i); g.drawImage(DUVETS[i % 3], NUAGE.x + Math.cos(a) * R - q / 2, NUAGE.y - 14 + Math.sin(a) * R * 0.6 - q / 2, q, q);
@@ -370,10 +390,12 @@ function nuage(t) {
 function dessiner(t) {
   const s = dpr * zoom, part = trouves.size / monde.souvenirs.length, pouls = calme ? 1 : 0.94 + 0.06 * Math.sin(t / 260);
   const repere = () => g.setTransform(s, 0, 0, s, -cam.x * s, -cam.y * s);
-  repere(); g.drawImage(toile, cam.x, cam.y, vw, vh, cam.x, cam.y, vw, vh);
+  repere(); const fond = (f) => g.drawImage(f, cam.x, cam.y, vw, vh, cam.x, cam.y, vw, vh);
+  const ub = bascule ? Math.max(0, t - bascule.t) / 1100 : 1; if (ub >= 1) bascule = null;
+  if (bascule) { fond(bascule.toile); g.save(); g.beginPath(); g.arc(j.x, j.y, ub * ub * Math.hypot(vw, vh), 0, 7); g.clip(); fond(toile); g.restore(); } else fond(toile);
   for (const f of fenetres) {
     if (f.ecran) { // l'écran du cinéma
-      const c = f.ecran === "passe" ? ["#e7d3a8", "#b98a5e", "#7c9a8a"] : ["#bff3ff", "#7fd8c8", "#f6b7a0"], k = calme ? 0 : Math.floor(t / 900);
+      const c = f.ecran === "passe" ? ["#e7d3a8", "#b98a5e", "#7c9a8a"] : f.ecran === "ville" ? ["#ff5fa8", "#5fe3ff", "#ffd35f"] : ["#bff3ff", "#7fd8c8", "#f6b7a0"], k = calme ? 0 : Math.floor(t / 900);
       for (let i = 0; i < 3; i++) r(c[(i + k) % 3], f.x + 18 + i * 98, f.y + 20 + ((i * 37 + k * 23) % 50), 84, 70, 6);
     } else if (!f.seuil || f.seuil <= trouves.size) r(`rgba(${f.c},.95)`, f.x, f.y, f.w, f.h, 2);
   }
@@ -387,13 +409,13 @@ function dessiner(t) {
   if (!calme) for (let k = 0; k < 12; k++) { const u = (t / 5200 + k / 12) % 1; g.globalAlpha = Math.sin(u * 3.14); o(["#e0894a", "#d9b24f", "#b9553d"][k % 3], 1640 + Math.sin(u * 9 + k) * 34, 1095 - u * 125, 5, 3); } g.globalAlpha = 1;
   chat(t);
   const train = dessinerTrain(t);
-  passants.forEach((p) => robot(t, { ...p, bouge: !p.arret, annee: epoqueEn(p.x, p.y) }));
+  passants.forEach((p, i) => { if (i > 4) monture(t, p); robot(t, { ...p, y: p.y - (i > 4 ? 7 : 0), bouge: !p.arret && i < 5, annee: epoqueEn(p.x, p.y) }); });
   // gardienne
   { const { x, y } = gardienne; o("rgba(0,10,12,.4)", x, y + 2, 15, 5); r("#24405e", x - 12, y - 42, 24, 42, [10, 10, 4, 4]); o("#b9805c", x, y - 50, 9); r("#18293d", x - 11, y - 61, 22, 8, 3); o("#fff3c9", x - 17, y - 26, 5); }
 
   // ---------- nuit, percée de lumières ----------
   n.globalCompositeOperation = "source-over"; n.clearRect(0, 0, nuit.width, nuit.height);
-  n.fillStyle = `rgba(5,17,32,${0.8 - 0.55 * part})`; n.fillRect(0, 0, nuit.width, nuit.height); n.globalCompositeOperation = "destination-out";
+  n.fillStyle = `rgba(${pays.nuit},${pays.force * (1 - 0.69 * part)})`; n.fillRect(0, 0, nuit.width, nuit.height); n.globalCompositeOperation = "destination-out";
   const q = zoom / 2;
   const trou = (x, y, ray, a) => { const X = (x - cam.x) * q, Y = (y - cam.y) * q, R = ray * q; if (!(R > 0) || X < -R || Y < -R || X > nuit.width + R || Y > nuit.height + R) return; const d = n.createRadialGradient(X, Y, 0, X, Y, R); d.addColorStop(0, `rgba(0,0,0,${a})`); d.addColorStop(0.5, `rgba(0,0,0,${a * 0.6})`); d.addColorStop(1, "rgba(0,0,0,0)"); n.fillStyle = d; n.fillRect(X - R, Y - R, 2 * R, 2 * R); };
   trou(j.x, j.y - 30, 270 * pouls, 1); trou(gardienne.x, gardienne.y - 25, 90, 0.8);
@@ -405,13 +427,14 @@ function dessiner(t) {
   g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(nuit, 0, 0, cv.width, cv.height); repere();
   g.globalCompositeOperation = "lighter";
   const lueur = (x, y, R, c, a) => { if (x < cam.x - R || x > cam.x + vw + R || y < cam.y - R || y > cam.y + vh + R) return; const d = g.createRadialGradient(x, y, 0, x, y, R); d.addColorStop(0, `rgba(${c},${a})`); d.addColorStop(1, `rgba(${c},0)`); g.fillStyle = d; g.fillRect(x - R, y - R, 2 * R, 2 * R); };
-  vives.forEach((l) => lueur(l.x, l.y, l.r, l.c, 0.26 * l.a)); g.globalCompositeOperation = "source-over";
+  vives.forEach((l) => lueur(l.x, l.y, l.r, l.c, pays.eclat * l.a)); g.globalCompositeOperation = "source-over";
   tracer(t);
   if (chute) { const u = Math.min(1, Math.max(0, t - chute) / 1150), R = Math.hypot(j.x - NUAGE.x, j.y - NUAGE.y) * (1 - u), A = Math.atan2(j.y - NUAGE.y, j.x - NUAGE.x) + u * 7; robot(t, { ...j, annee: profil.an, lanterne: true, x: NUAGE.x + Math.cos(A) * R, y: NUAGE.y + Math.sin(A) * R, tourne: u * 9 + 0.01, taille: 1 - u * 0.9 }); } else robot(t);
   for (const a of [...autres.values()].sort((a, b) => a.y - b.y)) robot(t, { ...a, bouge: a.marche, annee: a.an, lanterne: true });
   g.globalCompositeOperation = "lighter"; ambiance(t, lueur); lueur(j.x + 22 * j.face, j.y - 36, 34, "255,225,160", 0.5); g.globalCompositeOperation = "source-over";
   { const d = g.createRadialGradient(1880, 778, 0, 1880, 778, 62); d.addColorStop(0, "rgba(0,4,8,.9)"); d.addColorStop(0.5, "rgba(0,4,8,.6)"); d.addColorStop(1, "rgba(0,4,8,0)"); g.fillStyle = d; g.fillRect(1765, 665, 230, 230); }
   if (part) { const d = g.createLinearGradient(0, cam.y + vh, 0, cam.y); d.addColorStop(0, `rgba(255,150,95,${0.16 * part})`); d.addColorStop(1, "rgba(255,200,150,0)"); g.fillStyle = d; g.fillRect(cam.x, cam.y, vw, vh); }
+  ciel(M, g, t, { x: cam.x, y: cam.y, w: vw, h: vh }, { lieux: monde.lieux, L, H, moulins }, calme);
   nuage(t);
   // souvenirs
   for (const m of monde.souvenirs) if (!trouves.has(m.id)) {
@@ -432,13 +455,13 @@ function dessiner(t) {
 const flou = document.createElement("canvas"), fl = flou.getContext("2d");
 function deborder() {
   flou.width = Math.ceil(cv.width / 10); flou.height = Math.ceil(cv.height / 10); fl.drawImage(cv, 0, 0, flou.width, flou.height);
-  g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = "screen"; g.globalAlpha = 0.42; g.drawImage(flou, 0, 0, cv.width, cv.height); g.globalAlpha = 1; g.globalCompositeOperation = "source-over";
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = "screen"; g.globalAlpha = 0.14; g.drawImage(flou, 0, 0, cv.width, cv.height); g.globalAlpha = 1; g.globalCompositeOperation = "source-over";
 }
 
 // ---------- plan ----------
 const plan = $("plan"), pg = plan.getContext("2d"), k = plan.width / L;
 function dessinerPlan() {
-  pg.drawImage(toile, 0, 0, plan.width, plan.height); pg.fillStyle = "rgba(5,20,32,.45)"; pg.fillRect(0, 0, plan.width, plan.height);
+  pg.drawImage(toile, 0, 0, plan.width, plan.height); pg.fillStyle = `rgba(5,20,32,${pays.plan})`; pg.fillRect(0, 0, plan.width, plan.height);
   const pt = (x, y, c, w) => { pg.fillStyle = c; pg.fillRect(x * k - w / 2, y * k - w / 2, w, w); };
   [...monde.lieux, FAUX].forEach((l) => pt(l.x, l.y, "#fff", 14)); monde.souvenirs.forEach((m) => trouves.has(m.id) || pt(m.x, m.y, "#ffd278", 6));
   for (const a of [...autres.values(), j]) { pg.fillStyle = a.coul; pg.strokeStyle = "#fff"; pg.lineWidth = a === j ? 4 : 2; pg.beginPath(); pg.arc(a.x * k, a.y * k, a === j ? 9 : 7, 0, 7); pg.fill(); pg.stroke(); }
@@ -451,7 +474,7 @@ function image(t) {
   glisser(dt);
   if (!ouvert()) { vivre(dt); avancer(dt, t); }
   dessiner(t); if (document.body.dataset.perso === "3") deborder(); if (im++ % 10 === 0) dessinerPlan();
-  const v = Math.round(j.annee); if (v !== an) { an = v; const a = $("annee"); a.textContent = v; a.style.fontVariationSettings = `"YEAR" ${v}`; document.body.dataset.epoque = v < 2016 ? "passe" : v > 2036 ? "futur" : ""; }
+  const v = Math.round(j.annee); if (v !== an) { an = v; const a = $("annee"); a.textContent = v; a.style.fontVariationSettings = `"YEAR" ${v}`; document.body.dataset.epoque = v < 2016 ? "passe" : v >= 2036 ? "futur" : ""; }
   requestAnimationFrame(image);
 }
 requestAnimationFrame(image);
@@ -459,4 +482,4 @@ addEventListener("pageshow", (e) => { $("voile").classList.remove("ferme"); if (
 $("an").value = profil.an; choisir();
 if (!memo.lire("an", 0)) $("accueil").showModal();
 document.body.classList.add("pret");
-window.Monde = { j, autres, aller, choses, souvenirs: monde.souvenirs, ANOMALIES, pres: () => pres?.id, but: () => but }; // pour les tests
+window.Monde = { changerMonde, j, autres, aller, choses, souvenirs: monde.souvenirs, ANOMALIES, pres: () => pres?.id, but: () => but }; // pour les tests

@@ -100,6 +100,7 @@ form small { font-weight: 400; color: var(--gris); }
 #accueil.retour > p { display: none; }
 /* le bouton reste visible même sur un petit écran */
 #accueil { padding-bottom: 0; }
+#accueil::backdrop { background: #04101a2e; } /* on voit le monde changer derrière */
 #accueil .actions { position: sticky; bottom: 0; margin-top: 0.6rem; padding: 0.8rem 0 1.2rem; background: inherit; }
 .epoque { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0.2rem 1rem; margin-bottom: 1rem; }
 .epoque label { font-weight: 600; }
@@ -128,7 +129,6 @@ form small { font-weight: 400; color: var(--gris); }
 
 /* Bulle, 2016–2025 : aplats, pilules, bulles de discussion */
 [data-perso="1"] { font-family: system-ui, "Segoe UI", Roboto, sans-serif; }
-[data-perso="1"] #scene { filter: saturate(1.45) contrast(1.06); }
 [data-perso="1"] button:not(#persos button), [data-perso="1"] .fort, [data-perso="1"] summary { border-radius: 99px !important; background: #fff; color: #101820; font-weight: 600; }
 [data-perso="1"] button:not(#persos button):hover { background: #ffe3ee; }
 [data-perso="1"] button.fort, [data-perso="1"] a.fort, [data-perso="1"] .invite button { background: #c81e5b !important; color: #fff !important; }
@@ -149,6 +149,10 @@ form small { font-weight: 400; color: var(--gris); }
 [data-perso="3"] dialog { border-radius: 64px 14px 64px 14px; padding: 2rem 2.2rem; background: #e9fbf1; }
 [data-perso="3"] dialog h2 { font-weight: 400; letter-spacing: 0.01em; }
 [data-perso="3"] .invite, [data-perso="3"] #annonce { border-radius: 34px 8px 34px 8px; background: #e9fbf1; }
-[data-perso="3"] .score { background: none; padding-left: 0; color: #c9ffe6; text-shadow: 0 0 6px #04231a, 0 0 14px #04231a, 0 1px 3px #000; }
+[data-perso="3"] .score { border-radius: 22px 6px 22px 6px; background: #0b4a36d9; }
 [data-perso="3"] #plan { border: 0; border-radius: 48px 10px 48px 10px; }
 #persos button[aria-pressed="true"] { color: #fff; }
+
+/* en plein jour, l'année reste lisible */
+[data-perso="0"] #annee { color: #fff; text-shadow: 0 3px #7a3d14, 0 0 16px #3a1d08; }
+[data-perso="3"] #annee { color: #0b4a36; text-shadow: 0 0 10px #fff, 0 0 22px #fff; }
