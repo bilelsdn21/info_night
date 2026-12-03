@@ -31,7 +31,11 @@
     .peek[hidden] { display: none; }
     .peek-bar { display: flex; justify-content: space-between; gap: 1rem; padding: .6rem 1rem; font: 600 .9rem var(--font-head); background: var(--surface-solid); border-bottom: 1px solid var(--border); }
     .peek-frame { position: relative; height: 460px; overflow: hidden; }
-    .peek-frame iframe { position: absolute; top: 0; left: 0; width: 1280px; height: 800px; border: 0; background: #fff; transform-origin: 0 0; }
+    .peek-frame iframe { position: absolute; top: 0; left: 0; width: 1280px; height: 800px; border: 0; background: #fff; transform-origin: 0 0; pointer-events: none; }
+    .peek-cover { all: unset; position: absolute; inset: 0; cursor: pointer; display: grid; place-items: center;
+      background: linear-gradient(180deg, rgba(5,6,15,.05), rgba(5,6,15,.55)); transition: background .3s; }
+    .peek-cover:hover, .peek-cover:focus-visible { background: linear-gradient(180deg, rgba(5,6,15,.25), rgba(5,6,15,.75)); }
+    .peek-cover:focus-visible .btn { outline: 3px solid var(--gold); outline-offset: 3px; }
     .rating-line { color: var(--gold); margin: .2rem 0 0; font-size: .95rem; }
     .crest.small { width: 38px; height: 46px; font-size: 1.1rem; display: inline-grid; vertical-align: middle; margin-right: .4rem; }
   </style>
@@ -61,8 +65,12 @@
 
       <!-- a live window into the challenge -->
       <section class="peek" id="peek" hidden>
-        <div class="peek-bar"><span>👁️ Peek inside</span><a href="#" id="peek-open" target="_blank" rel="noopener">Open full screen ↗</a></div>
-        <div class="peek-frame"><iframe id="peek-frame" title="Live preview of the challenge" loading="lazy"></iframe></div>
+        <div class="peek-bar"><span>👁️ A glimpse inside (preview only)</span></div>
+        <div class="peek-frame">
+          <!-- look-only preview: playing here would not count, so clicks go to the real challenge -->
+          <iframe id="peek-frame" title="Preview of the challenge" loading="lazy" tabindex="-1" aria-hidden="true"></iframe>
+          <button class="peek-cover" id="peek-cover" type="button"><span class="btn btn-gold btn-lg">🚪 Enter to play &amp; recover the relic</span></button>
+        </div>
       </section>
     </div>
   </main>
@@ -122,8 +130,8 @@
 
       // peek inside (a scaled live preview)
       $("peek").hidden = false;
-      $("peek-open").href = ch.href;
       $("peek-frame").src = ch.href;
+      $("peek-cover").onclick = () => $("enter").click(); // same as the Enter button (real visit = relic)
       const fitPeek = () => { const w = $("peek").clientWidth, sc = Math.min(1, w / 1280); $("peek-frame").style.transform = `scale(${sc})`; document.querySelector(".peek-frame").style.height = Math.round(800 * sc) + "px"; };
       fitPeek(); addEventListener("resize", fitPeek);
 
