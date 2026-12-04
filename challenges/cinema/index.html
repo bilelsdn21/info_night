@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le Cinéma · Les Nuits de 2026</title>
+<meta name="description" content="Trente secondes d'animation 3D, de la médina d'hier à 2046.">
+<script>try{var a=Number(JSON.parse(localStorage.getItem("an")))||2026;document.documentElement.dataset.th=Math.max(0,Math.min(3,Math.floor((a-2006)/10)))}catch(e){document.documentElement.dataset.th=2}</script>
+<style>
+:root { --mur: #12070a; --rideau: #8f1d2c; --pli: #641220; --lum: #ffd9a0; }
+:root[data-th="0"] { --mur: #2b1409; --rideau: #c9443c; --pli: #8f2b25; --lum: #ffe27a; }
+:root[data-th="1"] { --mur: #130a2b; --rideau: #a3175c; --pli: #5c1263; --lum: #7fe9ff; }
+:root[data-th="2"] { --mur: #041422; --rideau: #0c5a78; --pli: #083a54; --lum: #8ff8ee; }
+:root[data-th="3"] { --mur: #0c2f24; --rideau: #a02c66; --pli: #6b1f52; --lum: #ffd36e; }
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100dvh; background: var(--mur); color: #fff; font: 1.1rem/1.5 system-ui, sans-serif; display: grid; place-items: center; overflow-x: hidden; }
+main { width: min(100vw, 150dvh); padding: 1.2rem clamp(.8rem, 3vw, 2rem) 6rem; display: grid; gap: 1rem; justify-items: center; text-align: center; }
+h1 { margin: 0; font-size: clamp(1.5rem, 4vw, 2.4rem); line-height: 1.15; text-wrap: balance; }
+p { margin: 0; max-width: 46rem; }
+.salle { position: relative; width: 100%; aspect-ratio: 16/9; background: #000; box-shadow: 0 0 90px color-mix(in srgb, var(--lum) 45%, transparent); overflow: hidden; border-radius: 6px; }
+video { width: 100%; height: 100%; display: block; }
+.rideau { position: absolute; inset: 0 auto 0 0; width: 51%; background: repeating-linear-gradient(90deg, var(--rideau) 0 34px, var(--pli) 52px 60px, var(--rideau) 78px); transition: transform 1.6s cubic-bezier(.6, 0, .3, 1); pointer-events: none; }
+.rideau + .rideau { left: auto; right: 0; }
+.ouvert .rideau { transform: translateX(-101%); } .ouvert .rideau + .rideau { transform: translateX(101%); }
+button { min-height: 48px; padding: .6rem 1.4rem; border: 2px solid #fff; border-radius: 99px; background: transparent; color: #fff; font: 700 1.05rem system-ui, sans-serif; cursor: pointer; }
+button:hover { background: #fff; color: #17202a; }
+:focus-visible { outline: 3px solid #ffd83d; outline-offset: 3px; }
+[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) { .rideau { transition: none; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Rendez-vous en 2046</h1>
+  <div class="salle" id="salle"><video id="film" src="/film.mp4" poster="affiche.jpg" playsinline controls preload="auto" aria-label="Film d'animation de trente secondes"></video><div class="rideau" aria-hidden="true"></div><div class="rideau" aria-hidden="true"></div></div>
+  <p>Un renard traverse la médina et les années, jusqu'au musée de 2046. Ce musée, vous pouvez le visiter.</p>
+  <div><button type="button" id="son" hidden>Activer le son</button> <button type="button" id="encore">Revoir le film</button> <button type="button" onclick="location.href='/c/musee/'">Visiter le musée</button></div>
+</main>
+<script>
+const v = document.getElementById("film"), son = document.getElementById("son"), salle = document.getElementById("salle");
+salle.classList.add("ferme"); setTimeout(() => salle.classList.add("ouvert"), 350);
+const jouer = () => v.play().catch(() => { v.muted = true; son.hidden = false; return v.play(); }).catch(() => {});
+setTimeout(jouer, 900);
+const ecouter = () => { v.muted = false; son.hidden = true; };
+son.onclick = ecouter; addEventListener("pointerdown", () => son.hidden || ecouter(), { once: true });
+document.getElementById("encore").onclick = () => { v.currentTime = 0; jouer(); };
+</script>
+</body>
+</html>

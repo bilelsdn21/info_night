@@ -16,6 +16,8 @@ Un projet qui a besoin de son propre serveur se met en ligne à part : sur `/dep
 |---|---|
 | Défi national | https://hogwarts-castle.onrender.com |
 | To IA or not to BE | https://hogwarts-castle.onrender.com/c/musee/ |
+| TELEVORA | https://hogwarts-castle.onrender.com/c/cinema/ |
+| Jour 1 → Dernier jour | https://hogwarts-castle.onrender.com/c/epochflow/ |
 | Bug dans la matrice | https://hogwarts-castle.onrender.com/c/bug-dans-la-matrice/ |
 | Objet connecté, désert | https://hogwarts-castle.onrender.com/c/desert-guard/ |
 | Jeu | https://hogwarts-castle.onrender.com/c/anomaly-breaker/ |

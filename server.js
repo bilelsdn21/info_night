@@ -129,6 +129,7 @@ app.get("/c/:slug/*", wrap(async (req, res, next) => {
     if ((file = await store.readFile(slug, rel + ".html"))) rel += ".html";
     else if (await store.readFile(slug, rel + "/index.html")) return res.redirect(301, `/c/${slug}/${req.params[0]}/`);
   }
+  if (!file && c.meta?.spa && !path.extname(rel)) file = await store.readFile(slug, (rel = "index.html")); // application à plusieurs écrans : elle lit elle-même l'adresse
   if (file) {
     res.set("Cache-Control", "no-cache").type(path.extname(rel) || "application/octet-stream");
     if (/\.html?$/i.test(rel)) return res.send(avecRetour(file.data.toString("utf8")));

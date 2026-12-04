@@ -1,0 +1,49 @@
+{
+  "name": "epochflow",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Prototype « Cycle de vie du collaborateur » : monorepo (API NestJS, SPA React, moteur d'états XState).",
+  "type": "module",
+  "packageManager": "pnpm@12.26.0",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "build:packages": "pnpm --filter \"./packages/**\" -r build",
+    "predev": "pnpm build:packages",
+    "dev": "pnpm --parallel -r --filter \"./packages/**\" --filter @epochflow/api --filter @epochflow/web dev",
+    "build": "pnpm -r build",
+    "test": "pnpm build:packages && pnpm -r test",
+    "test:unit": "pnpm build:packages && pnpm -r --filter \"!@epochflow/web\" test",
+    "lint": "eslint . --max-warnings=0",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "pnpm build:packages && pnpm -r typecheck",
+    "db:generate": "pnpm --filter @epochflow/api db:generate",
+    "db:migrate": "pnpm --filter @epochflow/api db:migrate",
+    "db:seed": "pnpm --filter @epochflow/api db:seed",
+    "prepare": "husky"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^24.19.4",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.1.9",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.8",
+    "globals": "^17.15.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.6.3",
+    "prettier": "^3.10.2",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.74.0"
+  },
+  "lint-staged": {
+    "*.{ts,tsx,js,mjs,cjs}": [
+      "eslint --fix --max-warnings=0",
+      "prettier --write"
+    ],
+    "*.{json,md,yml,yaml,css,html}": "prettier --write"
+  }
+}

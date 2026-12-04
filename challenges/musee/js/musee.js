@@ -236,31 +236,36 @@ const touches = new Set();
 const DIR = { ArrowUp: [0, -1], KeyW: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1], ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0] };
 let anAffiche = 0;
 let but = null, proche = null, visite = null, modele = -1, saut = 1;
-// Verrou Archibald : le robot ne bouge que si le détective conclut « humain » (événement envoyé par detective.js).
-let humainVerifie = false; try { humainVerifie = localStorage.getItem("archibald") === "humain"; } catch {}
-const verrou = document.createElement("div");
-verrou.className = "verrou";
-verrou.setAttribute("role", "status");
-verrou.style.cssText = "position:fixed;left:50%;bottom:6rem;translate:-50% 0;z-index:3;max-width:calc(100vw - 2rem);padding:.6rem 1.2rem;border-radius:12px;background:#1d0f10;color:#f3e7c9;font-weight:700;border:1px solid #f0c75e;text-align:center";
-verrou.textContent = "🔒 Convaincs Archibald que tu es humain pour pouvoir te déplacer.";
-document.body.append(verrou); verrou.hidden = humainVerifie;
-addEventListener("archibald:verdict", (e) => {
-  humainVerifie = !!e.detail?.human;
-  verrou.hidden = humainVerifie;
-  if (!humainVerifie) { touches.clear(); but = null; }
-});
+// On visite librement. Archibald enquête à côté : s'il vous croit humain, vous gagnez un badge et un robot plus rapide.
+let humain = false; try { humain = localStorage.getItem("archibald") === "humain"; } catch {}
+const badge = () => { $("badge").hidden = !humain; };
+addEventListener("archibald:verdict", (e) => { humain = !!e.detail?.human; badge(); });
+badge();
 const ouvert = () => document.querySelector("dialog[open]");
 addEventListener("keydown", (e) => {
-  if (!humainVerifie || ouvert() || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (ouvert() || e.ctrlKey || e.metaKey || e.altKey) return;
   if (DIR[e.code]) { touches.add(e.code); but = null; e.preventDefault(); }
   else if (proche && (e.code === "KeyE" || (e.code === "Enter" && !e.target.closest("button, a")))) { e.preventDefault(); regarder(proche); }
 });
 addEventListener("keyup", (e) => touches.delete(e.code));
 addEventListener("blur", () => touches.clear());
-const aller = (x, z, fin) => { if (!humainVerifie) return; but = { x: T.MathUtils.clamp(x, -BORD.x, BORD.x), z: T.MathUtils.clamp(z, BORD.zMin, BORD.zMax), fin, t: 0 }; };
+const aller = (x, z, fin) => { but = { x: T.MathUtils.clamp(x, -BORD.x, BORD.x), z: T.MathUtils.clamp(z, BORD.zMin, BORD.zMax), fin, t: 0 }; };
 const allerVoir = (it) => aller(it.x - 2.4, it.z + 2.2, () => regarder(it));
 
 const rayon = new T.Raycaster(), sol = new T.Plane(new T.Vector3(0, 1, 0), 0), point = new T.Vector3();
+// maintenir le doigt ou la souris : le robot suit
+let guide = null;
+const toucherSol = (e) => { rayon.setFromCamera(new T.Vector2((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2), camera); return rayon.ray.intersectPlane(sol, point); };
+$("scene").addEventListener("pointerdown", (e) => { if (document.activeElement?.blur) document.activeElement.blur(); guide = { e, t: performance.now() }; });
+addEventListener("pointermove", (e) => { if (guide) guide.e = e; });
+for (const f of ["pointerup", "pointercancel"]) addEventListener(f, () => (guide = null));
+// la croix de déplacement, pour la souris et le doigt
+document.querySelectorAll("#croix [data-dir]").forEach((b) => {
+  const c = b.dataset.dir, fin = () => touches.delete(c);
+  b.addEventListener("pointerdown", (e) => { e.preventDefault(); b.setPointerCapture(e.pointerId); but = null; touches.add(c); });
+  for (const f of ["pointerup", "pointercancel", "lostpointercapture"]) b.addEventListener(f, fin);
+  b.addEventListener("keydown", (e) => { if (e.code === "Enter" || e.code === "Space") { e.preventDefault(); but = null; touches.add(c); } }); b.addEventListener("keyup", fin); b.addEventListener("blur", fin);
+});
 $("scene").addEventListener("click", (e) => {
   rayon.setFromCamera(new T.Vector2((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2), camera);
   // une œuvre touchée : on vérifie sa hauteur, plus large que ses pièces
@@ -347,9 +352,11 @@ if (!accueilVu) $("accueil").showModal();
 // ---------- boucle ----------
 function taille() {
   rendu.setSize(innerWidth, innerHeight, false);
+  const large = innerWidth > 900 && document.querySelector(".owl:not(.closed)"); // quand Archibald parle, le robot reste au milieu de ce qui se voit
+  if (large) camera.setViewOffset(innerWidth, innerHeight, 205, 0, innerWidth, innerHeight); else camera.clearViewOffset();
   camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
 }
-addEventListener("resize", taille); taille();
+addEventListener("resize", taille); addEventListener("archibald:panneau", taille); taille();
 const recul = () => (camera.aspect < 0.8 ? 1.3 : 1);
 const oeil = new T.Vector3(), regard = new T.Vector3(robot.position.x, 1.4, 0), couleur = new T.Color();
 camera.position.set(robot.position.x, 10.5, 19.5);
@@ -367,15 +374,15 @@ if (!ORIGINE) habiller(robot.position.x, 1);
 let avant = performance.now();
 
 function avancer(dt) {
-  if (!humainVerifie) { but = null; return false; } // verrouillé tant qu'Archibald n'a pas conclu « humain »
+  if (guide && performance.now() - guide.t > 220 && toucherSol(guide.e)) aller(point.x, point.z);
   let dx = 0, dz = 0;
   for (const t of touches) { dx += DIR[t][0]; dz += DIR[t][1]; }
   if (dx || dz) visite = null;
-  let vitesse = 13;
+  let vitesse = humain ? 25 : 19;
   if (!dx && !dz && but) {
     dx = but.x - robot.position.x; dz = but.z - robot.position.z; but.t += dt;
     const d = Math.hypot(dx, dz);
-    vitesse = Math.min(Math.max(13, d * 1.3), d / Math.max(dt, 0.001));
+    vitesse = Math.min(Math.max(vitesse, d * 1.6), d / Math.max(dt, 0.001));
     if (d < 0.3 || but.t > 12) { const f = but.fin; but = null; dx = dz = 0; f && f(); }
   }
   const n = Math.hypot(dx, dz);

@@ -1,0 +1,18 @@
+/* Un habillage par monde des « Nuits de 2026 ». Toujours clair : les contrastes mesurés par l'équipe sont conservés. */
+:root[data-th='0'] { --radius: 0rem; --fondation: #3d2008; --action: #14508f; --action-clair: #dcebfa; --graphite: #57432d; --horizon: #8a4300; --horizon-clair: #fbe6cf; --horizon-lumiere: #ffd83d; --brume: #f3e6c4; --encre: #2b1d12; --fond: #fff6dc; --border: #cdb88c; --input: #7a6648; }
+:root[data-th='1'] { --radius: 1.3rem; --fondation: #2c1259; --action: #a3175c; --action-clair: #fbe1ee; --graphite: #584a6e; --horizon: #5b2bb0; --horizon-clair: #ebe1fb; --horizon-lumiere: #7fe9ff; --brume: #f1e2f2; --encre: #20103d; --fond: #fdf2f8; --border: #dcc4de; --input: #80698f; }
+:root[data-th='2'] { --radius: 0.8rem; --fondation: #06263a; --action: #0a5f78; --action-clair: #dbf3f6; --graphite: #3f5a69; --horizon: #3b4fb8; --horizon-clair: #e1e6fb; --horizon-lumiere: #8ff8ee; --brume: #dcebf2; --encre: #0a1f2e; --fond: #eef8fb; --border: #b9d2de; --input: #587585; }
+:root[data-th='3'] { --radius: 1.1rem; --fondation: #0b4a36; --action: #0b6448; --action-clair: #d9f3e5; --graphite: #3f6052; --horizon: #a02c66; --horizon-clair: #fbe2ee; --horizon-lumiere: #ffe08a; --brume: #dff0e4; --encre: #0f2f24; --fond: #f4fbf5; --border: #b4d6c2; --input: #587a68; }
+.demo { background: #17202a; color: #fff; padding: 0.7rem 1rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.4rem; font-size: 0.95rem; }
+.demo-roles, .demo-outils { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+.demo button { min-height: 44px; padding: 0.3rem 0.9rem; border: 2px solid #17202a; border-radius: 10px; background: #fff; color: #17202a; font-weight: 600; line-height: 1.15; cursor: pointer; }
+.demo button small { display: block; font-weight: 400; font-size: 0.8rem; }
+.demo button[aria-pressed='true'] { background: #7fe9ff; border-color: #7fe9ff; }
+.demo > p { flex: 1 1 20rem; margin: 0; }
+.demo-mails { flex: 1 0 100%; max-height: 45vh; overflow: auto; display: grid; gap: 0.4rem; margin: 0; padding: 0; list-style: none; }
+.demo-mails li { background: #fff; border-radius: 8px; padding: 0.6rem 0.9rem; }
+.demo-mails summary { cursor: pointer; } .demo-mails pre { white-space: pre-wrap; font: inherit; margin: 0.6rem 0 0; }
+[data-retour] { display: none !important; }
+.demo-sortie { padding: 11px 18px; border: 3px solid #17202a; border-radius: 99px; background: #ffd83d; color: #17202a; font-weight: 800; font-size: 17px; text-decoration: none; box-shadow: 0 0 0 3px #fff; }
+.demo-mails li { color: #17202a; }
+.demo :focus-visible { outline: 3px solid #ffd83d; outline-offset: 3px; }

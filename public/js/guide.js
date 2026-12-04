@@ -3,13 +3,15 @@ const $ = (id) => document.getElementById(id);
 export function guide({ choses, peint, aller, L, H, moi, memo }) {
   const el = (n, p = {}, ...k) => { const e = Object.assign(document.createElement(n), p); e.append(...k); return e; };
   const DITS = {
-    musee: ["To IA or not to BE", "Un hibou détective vérifie que vous êtes humain, puis le musée en 3D s'ouvre.", "/c/musee/"],
+    musee: ["To IA or not to BE", "Un musée en 3D à travers 40 ans. Archibald, le hibou détective, vous soupçonne d'être une IA.", "/c/musee/"],
     nuage: ["Musée 2046", "Une enquête : huit archives d'un musée ont été modifiées. Trouvez-les.", "/c/bug-dans-la-matrice/"],
     arcade: ["", "Un casse-briques à travers 40 ans d'inventions. Quatre thèmes à débloquer."],
+    theatre: ["", "La vie d'un compte au travail, de l'arrivée au départ. Jouez les quatre rôles."],
+    cinema: ["", "Trente secondes d'animation 3D, de la médina à 2046."],
     observatoire: ["", "Le cockpit d'un explorateur du désert : santé, eau, météo, GPS et carte de survie."],
   };
   // d'abord les projets ouverts, dans l'ordre conseillé ; puis les anomalies cachées dans le monde
-  const ordre = ["musee", "arcade", "observatoire", "nuage"], rang = (c) => (ordre.indexOf(c.id) + 1 || 9);
+  const ordre = ["cinema", "musee", "observatoire", "theatre", "arcade", "nuage"], rang = (c) => (ordre.indexOf(c.id) + 1 || 9);
   const ouverts = choses.filter((c) => (c.genre === "lieu" && c.projet) || c.id === "musee" || c.id === "nuage").sort((a, b) => rang(a) - rang(b));
   const fermes = choses.filter((c) => c.genre === "lieu" && !c.projet);
   const bureau = choses.find((c) => c.genre === "bureau");

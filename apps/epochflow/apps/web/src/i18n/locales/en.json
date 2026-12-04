@@ -1,0 +1,358 @@
+{
+  "skipLink": "Skip to main content",
+  "app": {
+    "name": "EpochFlow",
+    "by": "by FläktGroup"
+  },
+  "language": {
+    "label": "Language",
+    "fr": "Français",
+    "en": "English"
+  },
+  "nav": {
+    "home": "EpochFlow home",
+    "label": "Main navigation",
+    "dossiers": "Files",
+    "newRequest": "New request",
+    "mine": "My requests"
+  },
+  "auth": {
+    "login": "Sign in",
+    "loginLong": "Sign in to EpochFlow",
+    "logout": "Sign out",
+    "redirecting": "Redirecting to the sign-in page…",
+    "completing": "Signing you in…",
+    "callbackFailedTitle": "Sign-in did not complete",
+    "callbackFailedBody": "Please return to the home page and sign in again. If the problem persists, contact IT support.",
+    "signingOut": "Signing you out…"
+  },
+  "forbidden": {
+    "title": "Access not permitted",
+    "body": "Your role does not allow you to view this page. If you believe this is a mistake, please contact your administrator."
+  },
+  "footer": {
+    "data": "Fictitious data only. Target hosting: European Union."
+  },
+  "home": {
+    "title": "Every file, from arrival to closure, with no step forgotten.",
+    "intro": "EpochFlow keeps HR, IT and managers in step across the whole employee lifecycle. Every step has an owner, a status and a date.",
+    "openDossiers": "Go to files",
+    "erasTitle": "Three eras for every file",
+    "statusTitle": "Displayed statuses",
+    "statusIntro": "Each file shows one of these statuses, always with an icon and a label."
+  },
+  "era": {
+    "archives": {
+      "label": "Archives",
+      "description": "The past: completed steps, audit log and closed files."
+    },
+    "now": {
+      "label": "Now",
+      "description": "The present: the current step, its owner and its date."
+    },
+    "horizon": {
+      "label": "Horizon",
+      "description": "The future: scheduled reminders, deadlines and GDPR purges."
+    }
+  },
+  "status": {
+    "ENVOYEE": "Sent",
+    "EN_COURS": "In progress",
+    "EN_PAUSE": "On hold",
+    "VALIDEE": "Approved",
+    "CLOTUREE": "Closed",
+    "REFUSEE": "Rejected"
+  },
+  "step": {
+    "DEMANDE_ARRIVEE": "1. Arrival request",
+    "VERIFIER_MATERIEL": "2. Check hardware",
+    "CREER_COMPTE": "3. Create the account",
+    "RECAP_ET_KIT": "4. Summary and kit",
+    "NOTIFIER_DEPART": "5. Notify departure",
+    "BOITE_MAIL_SURVEILLEE": "6. Mailbox monitored",
+    "RELANCER_IT_MANAGER": "7. Remind IT and the manager",
+    "CLOTURER_ARCHIVER": "8. Close and archive"
+  },
+  "role": {
+    "RH": "HR",
+    "IT": "IT / Administrator",
+    "MANAGER": "Manager",
+    "COLLABORATEUR": "Employee",
+    "ADMIN": "Technical administrator",
+    "SYSTEME": "System"
+  },
+  "state": {
+    "loading": "Loading…"
+  },
+  "apiError": {
+    "network": "The service cannot be reached at the moment. Please check your connection and try again.",
+    "401": "Your session has expired. Please sign in again.",
+    "403": "Your role does not allow this action.",
+    "404": "This file cannot be found, or you are not allowed to view it.",
+    "409": "The file was changed in the meantime. The current version is shown; please check it before acting.",
+    "generic": "An unexpected error occurred. Please try again in a few moments."
+  },
+  "dossiers": {
+    "title": "Files",
+    "intro": "Files your role allows you to view, most recent first.",
+    "introIt": "Arrival requests and files in progress. Open a file to handle the expected action.",
+    "emptyTitle": "No files yet.",
+    "emptyRh": "Create a first arrival request with the “New request” button.",
+    "emptyOther": "Files that concern you will appear here.",
+    "caption_one": "{{count}} file",
+    "caption_other": "{{count}} files",
+    "openLabel": "Open file {{reference}}, {{name}}",
+    "col": {
+      "reference": "Reference",
+      "collaborator": "Employee",
+      "country": "Country",
+      "startDate": "Arrival",
+      "status": "Status",
+      "step": "Step",
+      "owner": "Owner",
+      "lastAction": "Last action"
+    },
+    "statusChanged": "Record {{reference}}: status updated, {{status}}."
+  },
+  "dossier": {
+    "title": "File {{reference}}",
+    "back": "Back to files",
+    "unavailable": "File unavailable",
+    "noOwner": "None (file completed)",
+    "factsTitle": "Details",
+    "fact": {
+      "collaborator": "Employee",
+      "jobTitle": "Job title",
+      "country": "Country",
+      "startDate": "Arrival date",
+      "manager": "Manager",
+      "requester": "Requested by",
+      "equipmentNeeds": "Hardware needs",
+      "step": "Step",
+      "owner": "Current owner",
+      "lastAction": "Last action",
+      "accountEmail": "Work account",
+      "departureDate": "Departure deadline",
+      "retention": "Data retention"
+    },
+    "actionTitle": "Now: expected action",
+    "waitingFor": "No action is expected from you. Current owner: {{owner}}.",
+    "finished": "This file is completed: no action is expected.",
+    "refusedTitle": "Request rejected",
+    "refusedBody": "IT has rejected this request. The file is closed and can no longer be changed.",
+    "pausedTitle": "File on hold",
+    "pausedBody": "The hardware is pending. The file is kept and will resume as soon as it arrives.",
+    "reason": "Reason",
+    "auditTitle": "Archives: audit log",
+    "auditIntro": "Every action is recorded: who, what and when. Most recent first.",
+    "statusChanged": "File status updated: {{status}}."
+  },
+  "newRequest": {
+    "title": "New arrival request",
+    "intro": "Provide the information needed to create the account and prepare the hardware. IT will carry out the check.",
+    "field": {
+      "collaboratorFirstName": "Employee's first name",
+      "collaboratorLastName": "Employee's last name",
+      "jobTitle": "Job title",
+      "countryCode": "Country",
+      "startDate": "Arrival date",
+      "managerId": "Manager",
+      "equipmentNeeds": "Hardware needs"
+    },
+    "hint": {
+      "startDate": "Today or a later date.",
+      "equipmentNeeds": "For example: laptop, monitor, phone."
+    },
+    "privacy": "Only enter information needed for the file (data minimisation, GDPR).",
+    "submit": "Send the request",
+    "sent": "Request {{reference}} sent.",
+    "sentLong": "Your request {{reference}} has been sent. IT will check hardware availability."
+  },
+  "form": {
+    "required": "required",
+    "errorPrefix": "Error:",
+    "choose": "Please choose…",
+    "sending": "Sending…",
+    "summary_one": "{{count}} field needs correcting",
+    "summary_other": "{{count}} fields need correcting"
+  },
+  "errors": {
+    "required": "This field is required.",
+    "tooShort": "This text is too short.",
+    "tooLong": "This text is too long.",
+    "invalid": "This value is not valid.",
+    "pastDate": "The date cannot be in the past.",
+    "unknownManager": "Please choose a manager from the list.",
+    "notAllowed": "This field is not expected for this action.",
+    "decisionRequired": "Please choose a decision.",
+    "reasonRequired": "A reason is required for a rejection.",
+    "notFuture": "The date must be later than today.",
+    "retentionRequired": "Please choose a retention level."
+  },
+  "decision": {
+    "legend": "Hardware decision",
+    "ACCEPTE": {
+      "label": "Accepted",
+      "description": "The hardware is available: the file moves on to account creation."
+    },
+    "EN_ATTENTE": {
+      "label": "On hold",
+      "description": "Hardware is missing: the file is put on hold, with no data lost."
+    },
+    "REFUSE": {
+      "label": "Rejected",
+      "description": "The request is permanently rejected. A reason is required."
+    },
+    "reason": "Reason",
+    "reasonHintRequired": "Required, between {{min}} and {{max}} characters. Do not include personal data.",
+    "reasonHintOptional": "Optional, between {{min}} and {{max}} characters. Do not include personal data.",
+    "submit": "Save the decision"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "body": "The page you requested does not exist or has moved.",
+    "back": "Back to home"
+  },
+  "event": {
+    "DOSSIER_CREE": {
+      "done": "Arrival request sent by HR"
+    },
+    "DEMANDE_SOUMISE": {
+      "action": "Start the hardware check",
+      "help": "Confirm that IT is starting the hardware check.",
+      "done": "Hardware check started by IT"
+    },
+    "MATERIEL_DISPONIBLE": {
+      "action": "Accept",
+      "help": "",
+      "done": "Hardware available: request accepted"
+    },
+    "MATERIEL_INDISPONIBLE": {
+      "action": "Put on hold",
+      "help": "",
+      "done": "Hardware unavailable: file put on hold"
+    },
+    "MATERIEL_REFUSE": {
+      "action": "Reject",
+      "help": "",
+      "done": "Request rejected"
+    },
+    "MATERIEL_TOUJOURS_MANQUANT": {
+      "action": "Report hardware still missing",
+      "help": "",
+      "done": "Hardware still missing: file kept on hold"
+    },
+    "MATERIEL_RECU": {
+      "action": "Hardware received: resume the file",
+      "help": "Confirm that the hardware has arrived. The file resumes at account creation, with no data lost.",
+      "done": "Hardware received: file resumed"
+    },
+    "COMPTE_ACTIVE": {
+      "action": "Confirm account activation",
+      "help": "Confirm that the employee's account has been created and activated.",
+      "done": "Account activated"
+    },
+    "DEPART_NOTIFIE": {
+      "action": "Notify the departure",
+      "help": "Notify the employee's departure.",
+      "done": "Departure notified by HR"
+    },
+    "PLANIFICATION_EFFECTUEE": {
+      "action": "Schedule",
+      "help": "",
+      "done": "Deadline and retention scheduled"
+    },
+    "SURVEILLANCE_TICK": {
+      "action": "Monitor",
+      "help": "",
+      "done": "Mailbox under monitoring"
+    },
+    "LIMITE_ATTEINTE": {
+      "action": "Send reminders",
+      "help": "",
+      "done": "Deadline approaching: reminders sent to IT and the manager"
+    },
+    "CLOTURE_CONFIRMEE": {
+      "action": "Confirm account closure",
+      "help": "Confirm that the account is permanently closed.",
+      "done": "Account closure confirmed by IT"
+    },
+    "ARCHIVAGE_TERMINE": {
+      "action": "Archive",
+      "help": "",
+      "done": "Secure archiving completed, HR informed"
+    },
+    "RECAPITULATIF_ENVOYE": {
+      "done": "Summary sent to the employee, the manager and HR"
+    },
+    "RAPPEL_ENVOYE": {
+      "done": "Departure reminder sent to IT and the manager"
+    },
+    "DONNEES_PURGEES": {
+      "done": "Personal data purged (end of retention)"
+    }
+  },
+  "mine": {
+    "title": "My requests",
+    "intro": "Records that concern you: status, step, owner and date of the last action.",
+    "live": "Updates automatically, without reloading the page."
+  },
+  "activation": {
+    "help": "Enter the work address of the account created. A summary will be sent to the employee, the manager and HR (no secret included).",
+    "accountEmail": "Work address of the account",
+    "accountEmailHint": "For example: firstname.lastname@example.com."
+  },
+  "departure": {
+    "help": "The account will be closed on the deadline. IT and the manager receive a reminder before closure.",
+    "date": "Departure deadline",
+    "dateHint": "A future date is required.",
+    "retention": "Data retention after closure"
+  },
+  "retention": {
+    "STANDARD": {
+      "label": "Standard",
+      "description": "Default period (1 year, to be validated by the DPO)."
+    },
+    "LONGUE": {
+      "label": "Long",
+      "description": "Legal obligation or ongoing dispute (5 years, to be validated by the DPO)."
+    }
+  },
+  "onboarding": {
+    "title": "Guided onboarding",
+    "introCollaborator": "Tick each step once done. Your progress is saved: you can resume at any time.",
+    "introOther": "Employee's onboarding progress (read only).",
+    "progress": "{{done}} of {{total}} step(s) completed",
+    "step": {
+      "COMPTE": {
+        "label": "Sign in to your account",
+        "description": "First sign-in with the company single sign-on."
+      },
+      "MATERIEL": {
+        "label": "Collect your equipment",
+        "description": "Computer and accessories handed over by IT."
+      },
+      "OUTILS": {
+        "label": "Discover the tools",
+        "description": "E-mail, calendar and document space."
+      },
+      "EQUIPE": {
+        "label": "Meet your team",
+        "description": "Welcome meeting with your manager."
+      },
+      "SECURITE": {
+        "label": "Take the security training",
+        "description": "IT security and GDPR rules."
+      }
+    }
+  },
+  "horizon": {
+    "title": "Horizon: scheduled actions",
+    "intro": "The System will run these actions on the planned date and record them in the log.",
+    "job": {
+      "RAPPEL": "Reminder to IT and the manager",
+      "ECHEANCE": "Departure deadline",
+      "PURGE": "Personal data purge"
+    }
+  }
+}

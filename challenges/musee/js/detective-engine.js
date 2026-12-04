@@ -11,7 +11,7 @@ export const QUESTIONS = [
   "Là, maintenant : un bruit que tu entends et un objet posé sur ton bureau. Donne-moi les deux, précisément.",
   "Ananas sur la pizza : oui ou non ? Un mot, puis dix mots maximum pour te justifier. Un « ça dépend » et je sors le tampon rouge.",
   "Combien de pourcents de batterie te reste-t-il, et sur quel appareil écris-tu ?",
-  "Dernière question : cite UN détail de ta journée d'aujourd'hui qu'une IA ne pourrait pas inventer, puis dis-moi en une phrase pourquoi je te laisse entrer au Musée 2046.",
+  "Dernière question : cite UN détail de ta journée d'aujourd'hui qu'une IA ne pourrait pas inventer, puis dis-moi en une phrase pourquoi tu mérites mon badge « Certifié humain ».",
 ];
 
 // ---------- lexiques ----------
@@ -164,6 +164,24 @@ const REBOND = {
   neutre: [(k) => `« ${k} » : noté.`, (k) => `« ${k} » : je garde ça sous le coude.`, (k) => `« ${k} » : à surveiller.`],
 };
 
+// les premiers mots d'une réponse, cités tels quels
+const extrait = (t) => { const m = t.trim().replace(/[.!?…]+$/, "").split(/\s+/); return m.slice(0, 5).join(" ") + (m.length > 5 ? "…" : ""); };
+/** Une réplique qui répond vraiment à ce qui vient d'être dit (null : rien de particulier à relever). */
+function rebond(text, q) {
+  const t = text.toLowerCase(), n = Number((t.match(/\d+/) || [])[0]);
+  if (q === 0) {
+    if (/café|cafe|thé|red ?bull|monster|coca/.test(t)) return "Du carburant de nuit. Une machine se contente d'une prise.";
+    if (/rien|jeûn|pas mangé/.test(t)) return "Rien du tout ? Une IA non plus ne mange rien. Fâcheuse coïncidence.";
+    if (/pizza|pâtes|pates|sandwich|chips|burger|kebab|couscous/.test(t)) return "Repas de Nuit de l'Info, je reconnais l'odeur.";
+    return `« ${extrait(text)} », je vérifierai les miettes.`;
+  }
+  if (q === 1) return /biblio|livre|parchemin|manuscrit|grimoire/.test(t) ? "Le moine hoche la tête. Il demande le prix de l'abonnement." : /coffre|grenier|cave|placard/.test(t) ? "Le moine a compris. Il cherche la clé." : /nuage|serveur/.test(t) ? null : "Le moine se signe, puis reprend sa copie.";
+  if (q === 2) return /rien|silence|aucun bruit/.test(t) ? "Aucun bruit, pendant la Nuit de l'Info ? Suspect." : /ventil|clim|clavier|ordi|pc/.test(t) ? "Ce ventilateur a l'air plus fatigué que toi." : /ronfl/.test(t) ? "Quelqu'un ronfle. Enfin un témoin fiable." : `« ${extrait(text)} », c'est versé au dossier.`;
+  if (q === 3) return /^\s*oui/.test(t) ? "Ananas assumé. Aucune IA n'oserait perdre autant d'amis d'un coup." : /^\s*non/.test(t) ? "Non à l'ananas. L'Italie te remercie." : null;
+  if (q === 4) return n <= 15 ? `${n} % ! Branche-toi vite, tu risques plus que moi.` : n >= 99 ? "100 % ? Collé à une prise, donc. Comme un serveur." : n ? `${n} %, pas un chiffre rond. J'aime.`.replace(/^(\d*0) %, pas un chiffre rond\. J'aime\./, "$1 %, tout rond. Trop rond ?") : /fixe|batterie|branch|secteur/.test(t) ? "Pas de batterie. Un argument imparable, je suis vexé." : null;
+  return /retard|raté|perdu|oubli|renvers|cass|tomb|bug/.test(t) ? "Une petite catastrophe. Les machines, elles, ont toujours passé une excellente journée." : null;
+}
+
 export function react(text, result, ctx) {
   const { delta, signals } = result;
   const top = [...signals].sort((a, b) => b.weight - a.weight)[0];
@@ -171,17 +189,11 @@ export function react(text, result, ctx) {
   const pool = top ? PIQUES[top.key] || NEUTRAL[phase] : NEUTRAL[phase];
   let pique = pool[ctx.turn % pool.length];
 
-  const kw = keyword(text);
-  if (kw && top?.key !== "disclaimer") {
-    const tilt = delta > 5 ? "machine" : delta < -4 ? "humain" : "neutre";
-    pique += " " + REBOND[tilt][ctx.turn % 3](kw);
-  }
-
-  const back = { 2: 0, 4: 2 }[ctx.turn];
-  if (back !== undefined && ctx.answers[back]) {
-    const k0 = keyword(ctx.answers[back]);
-    if (k0) pique += ` (Rappel : ton « ${k0} » du début.)`;
-  }
+  const bond = rebond(text, ctx.turn);
+  if (bond && top?.key !== "disclaimer") pique = bond + " " + pique;
+  // il se souvient : au 4e et au 6e tour, il ressort une réponse passée
+  const back = { 3: 0, 5: 2 }[ctx.turn];
+  if (back !== undefined && ctx.answers[back]) pique += ` J'ai toujours « ${extrait(ctx.answers[back])} » dans mon dossier.`;
 
   const thought = delta >= 14 ? "Alerte IA !" : delta <= -5 ? "Plutôt humain…" : "Doute persistant…";
   return { pique, thought };
@@ -205,27 +217,27 @@ export function verdict(suspicion, allSignals) {
   if (suspicion >= 70) {
     level = "machine";
     title = "To IA or not to BE : Machine démasquée";
-    summary = "Trop d'indices convergent vers une IA : structure, formules ou copier-coller. Les portes du musée restent fermées : ton robot ne bougera pas. Rejoue et sois toi-même.";
+    summary = "Trop d'indices convergent vers une IA : structure, formules ou copier-coller. Pas de badge aujourd'hui. Continue ta visite, je te surveille du coin de l'œil. Rejoue et sois toi-même.";
     doubt = "Je peux me tromper : un humain très appliqué ou pressé peut déclencher ces mêmes signaux.";
   } else if (suspicion >= 58) {
     level = "probable-machine";
     title = "To IA or not to BE : Probablement une machine";
-    summary = "La balance penche côté IA, sans preuve absolue. Le musée reste verrouillé : rejoue pour me convaincre.";
+    summary = "La balance penche côté IA, sans preuve absolue. Le badge reste dans mon tiroir : rejoue pour me convaincre.";
     doubt = "Peu d'indices suffisent parfois à faire monter le score : marge d'erreur réelle.";
   } else if (suspicion > 42) {
     level = "doute";
     title = "To IA or not to BE : Je ne tranche pas";
-    summary = "Indices humains et signaux machine s'équilibrent. Je préfère assumer mon doute plutôt que deviner : le musée reste verrouillé, rejoue pour me départager.";
+    summary = "Indices humains et signaux machine s'équilibrent. Je préfère assumer mon doute plutôt que deviner : le badge attendra, rejoue pour me départager.";
     doubt = "Score proche de la neutralité : impossible de conclure avec sérieux.";
   } else if (suspicion > 24) {
     level = "probable-humain";
     title = "To IA or not to BE : Probablement un humain";
-    summary = "Ton naturel et tes détails pèsent plus lourd que mes soupçons. Bienvenue au Monastère de Deliwrapp & Co : ton robot peut maintenant se déplacer.";
+    summary = "Ton naturel et tes détails pèsent plus lourd que mes soupçons. Voici ton badge « Certifié humain », et un robot plus rapide. Ne le dis pas aux machines.";
     doubt = "Une IA entraînée à imiter un ton relâché pourrait encore me bluffer.";
   } else {
     level = "humain";
     title = "To IA or not to BE : Humain authentique";
-    summary = "Réponses vivantes, détails concrets et prises de position : ça sent l'humain. Bienvenue au Monastère de Deliwrapp & Co : ton robot peut maintenant se déplacer.";
+    summary = "Réponses vivantes, détails concrets et prises de position : ça sent l'humain. Voici ton badge « Certifié humain », et un robot plus rapide. Ne le dis pas aux machines.";
     doubt = "Même avec un score bas, un faux-semblant bien travaillé reste toujours possible.";
   }
 

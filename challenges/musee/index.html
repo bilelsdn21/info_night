@@ -24,6 +24,7 @@
     <a class="enseigne" href="/">← Retour au monde</a>
     <nav aria-label="Principale">
       <button type="button" id="ouvrir-visites">Visites guidées</button>
+      <span id="badge" hidden>✔ Certifié humain</span>
       <a id="style" href="?style=origine">Style d'origine</a>
       <a href="/collection">Version texte</a>
     </nav>
@@ -50,11 +51,15 @@
     </nav>
   </footer>
 
+  <div id="croix" role="group" aria-label="Déplacer le robot">
+    <button type="button" data-dir="ArrowUp" aria-label="Vers le fond">▲</button><button type="button" data-dir="ArrowLeft" aria-label="Vers le passé">◀</button><button type="button" data-dir="ArrowDown" aria-label="Vers l'avant">▼</button><button type="button" data-dir="ArrowRight" aria-label="Vers le futur">▶</button>
+  </div>
+
   <dialog id="accueil" aria-labelledby="a-titre">
     <h2 id="a-titre">Vous revenez de 2046</h2>
     <p>Pendant quelques minutes, vous avez vu ce que l'Humanité allait réussir. Vos souvenirs s'effacent déjà.</p>
-    <p>Ce musée traverse quatre mondes, de 2006 à 2046. Sauvez les souvenirs du futur. Mais d'abord, Archibald, le hibou détective, veut vérifier que vous êtes humain.</p>
-    <p class="aide"><span class="clavier">Marchez avec les flèches ou ZQSD, ou cliquez sur le sol.</span><span class="tactile">Touchez le sol pour marcher, une œuvre pour la regarder.</span></p>
+    <p>Ce musée traverse quatre mondes, de 2006 à 2046. Sauvez les souvenirs du futur. Archibald, le hibou détective, vous soupçonne d'être une IA : répondez-lui quand vous voulez, il y a un badge à gagner.</p>
+    <p class="aide"><span class="clavier">Marchez avec les flèches ou ZQSD, cliquez sur le sol, ou gardez le clic enfoncé : le robot vous suit.</span><span class="tactile">Gardez le doigt sur le sol : le robot vous suit. Touchez une œuvre pour la regarder.</span></p>
     <div class="actions"><button type="button" class="fort" data-fermer>Entrer dans le musée</button> <a href="/collection">Lire en version texte</a></div>
   </dialog>
 

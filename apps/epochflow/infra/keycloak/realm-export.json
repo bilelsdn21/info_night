@@ -1,0 +1,160 @@
+{
+  "realm": "${KEYCLOAK_REALM:epochflow}",
+  "displayName": "Cycle de vie du collaborateur (prototype)",
+  "enabled": true,
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "resetPasswordAllowed": false,
+  "bruteForceProtected": true,
+  "internationalizationEnabled": true,
+  "supportedLocales": ["fr", "en"],
+  "defaultLocale": "fr",
+  "accessTokenLifespan": 300,
+  "roles": {
+    "realm": [
+      {
+        "name": "RH",
+        "description": "Ressources humaines : lance l'arrivée, notifie le départ, reçoit la confirmation d'archivage."
+      },
+      {
+        "name": "IT",
+        "description": "IT / Admin : vérifie le matériel, crée le compte, confirme la clôture."
+      },
+      {
+        "name": "MANAGER",
+        "description": "Manager : reçoit le récapitulatif et les relances de validation."
+      },
+      {
+        "name": "COLLABORATEUR",
+        "description": "Collaborateur : reçoit son kit de démarrage."
+      },
+      {
+        "name": "ADMIN",
+        "description": "Administration technique du prototype (aucun droit métier implicite)."
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "epochflow-web",
+      "name": "SPA React",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": ["${WEB_ORIGIN:http://localhost:5173}/*"],
+      "webOrigins": ["${WEB_ORIGIN:http://localhost:5173}"],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "${WEB_ORIGIN:http://localhost:5173}/*"
+      },
+      "protocolMappers": [
+        {
+          "name": "audience-epochflow-api",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "consentRequired": false,
+          "config": {
+            "included.client.audience": "epochflow-api",
+            "id.token.claim": "false",
+            "access.token.claim": "true",
+            "introspection.token.claim": "true"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "epochflow-api",
+      "name": "API NestJS (validation des jetons)",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "bearerOnly": true
+    }
+  ],
+  "users": [
+    {
+      "username": "rh.demo",
+      "email": "rh.demo@example.com",
+      "firstName": "Camille",
+      "lastName": "Laurent",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${KEYCLOAK_DEMO_PASSWORD}",
+          "temporary": false
+        }
+      ],
+      "realmRoles": ["RH", "default-roles-${KEYCLOAK_REALM:epochflow}"]
+    },
+    {
+      "username": "it.demo",
+      "email": "it.demo@example.com",
+      "firstName": "Noah",
+      "lastName": "Petit",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${KEYCLOAK_DEMO_PASSWORD}",
+          "temporary": false
+        }
+      ],
+      "realmRoles": ["IT", "default-roles-${KEYCLOAK_REALM:epochflow}"]
+    },
+    {
+      "username": "manager.demo",
+      "email": "manager.demo@example.com",
+      "firstName": "Sofia",
+      "lastName": "Rossi",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${KEYCLOAK_DEMO_PASSWORD}",
+          "temporary": false
+        }
+      ],
+      "realmRoles": ["MANAGER", "default-roles-${KEYCLOAK_REALM:epochflow}"]
+    },
+    {
+      "username": "collaborateur.demo",
+      "email": "collaborateur.demo@example.com",
+      "firstName": "Lina",
+      "lastName": "Haddad",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${KEYCLOAK_DEMO_PASSWORD}",
+          "temporary": false
+        }
+      ],
+      "realmRoles": ["COLLABORATEUR", "default-roles-${KEYCLOAK_REALM:epochflow}"]
+    },
+    {
+      "username": "admin.demo",
+      "email": "admin.demo@example.com",
+      "firstName": "Admin",
+      "lastName": "Démo",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${KEYCLOAK_DEMO_PASSWORD}",
+          "temporary": false
+        }
+      ],
+      "realmRoles": ["ADMIN", "default-roles-${KEYCLOAK_REALM:epochflow}"]
+    }
+  ]
+}

@@ -92,12 +92,13 @@ Object.assign(j, { coul: profil.coul, annee: profil.an, x: Math.min(L - 130, Mat
 const gardienne = { x: 1395, y: 1395, genre: "pnj", nom: "La gardienne de nuit", verbe: "Parler" };
 const choses = [
   ...monde.lieux.map((l) => ({ ...l, genre: "lieu", verbe: l.projet ? "Entrer" : "Regarder", sous: l.projet ? l.projet.title : "Ce lieu attend son projet" })),
-  { id: "musee", genre: "musee", nom: "Le Musée des réussites", verbe: "Entrer", sous: "Archibald garde la porte", ...MUSEE },
+  { id: "musee", genre: "musee", nom: "Le Musée des réussites", verbe: "Entrer", sous: "Archibald vous attend", ...MUSEE },
   { id: "statue", genre: "statue", nom: "La statue de l'inventrice", verbe: "Lire la plaque", x: STATUE.x, y: STATUE.y + 24 },
   { id: "bureau", genre: "bureau", nom: "Le Bureau des anomalies", verbe: "Entrer", ...BUREAU },
   gardienne,
   { id: "nuage", genre: "nuage", nom: "Le Nuage", verbe: "Tomber dedans", sous: "Il a avalé tout un musée", x: NUAGE.x, y: NUAGE.y },
 ];
+const film = new Image(); film.src = "/cinema.jpg"; // les images du film, sur l'écran du cinéma
 const apaise = memo.lire("multivers", false);
 
 // ---------- tout ce qui vit ----------
@@ -398,7 +399,8 @@ function dessiner(t) {
     if (f.jeu) demo(g, f, calme ? 4000 : t);
     else if (f.ecran) { // l'écran du cinéma
       const c = f.ecran === "passe" ? ["#e7d3a8", "#b98a5e", "#7c9a8a"] : f.ecran === "proche" ? ["#6ff5e4", "#8fa8ff", "#f6d9ff"] : f.ecran === "ville" ? ["#ff5fa8", "#5fe3ff", "#ffd35f"] : ["#bff3ff", "#7fd8c8", "#f6b7a0"], k = calme ? 0 : Math.floor(t / 900);
-      for (let i = 0; i < 3; i++) r(c[(i + k) % 3], f.x + 18 + i * 98, f.y + 20 + ((i * 37 + k * 23) % 50), 84, 70, 6);
+      if (film.complete && film.naturalWidth) g.drawImage(film, (calme ? 9 : Math.floor(t / 1600) % 12) * 320, 0, 320, 154, f.x, f.y, f.w, f.h);
+      else for (let i = 0; i < 3; i++) r(c[(i + k) % 3], f.x + 18 + i * 98, f.y + 20 + ((i * 37 + k * 23) % 50), 84, 70, 6);
     } else if (!f.seuil || f.seuil <= trouves.size) r(`rgba(${f.c},.95)`, f.x, f.y, f.w, f.h, 2);
   }
   // horloge du musée

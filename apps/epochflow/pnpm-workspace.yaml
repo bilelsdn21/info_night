@@ -1,0 +1,13 @@
+packages:
+  - apps/*
+  - packages/*
+allowBuilds:
+  '@parcel/watcher': true
+  '@prisma/engines': true
+  esbuild: true
+  msgpackr-extract: true
+  prisma: true
+minimumReleaseAgeExclude:
+  - prettier@3.10.2
+  - bullmq@6.7.12
+  - lucide-react@1.87.0

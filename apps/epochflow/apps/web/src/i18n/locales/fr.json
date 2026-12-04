@@ -1,0 +1,358 @@
+{
+  "skipLink": "Aller au contenu principal",
+  "app": {
+    "name": "EpochFlow",
+    "by": "by FläktGroup"
+  },
+  "language": {
+    "label": "Langue",
+    "fr": "Français",
+    "en": "English"
+  },
+  "nav": {
+    "home": "Accueil EpochFlow",
+    "label": "Navigation principale",
+    "dossiers": "Dossiers",
+    "newRequest": "Nouvelle demande",
+    "mine": "Mes demandes"
+  },
+  "auth": {
+    "login": "Se connecter",
+    "loginLong": "Se connecter à EpochFlow",
+    "logout": "Se déconnecter",
+    "redirecting": "Redirection vers la page de connexion…",
+    "completing": "Connexion en cours…",
+    "callbackFailedTitle": "La connexion n'a pas abouti",
+    "callbackFailedBody": "Veuillez revenir à l'accueil et vous reconnecter. Si le problème persiste, contactez le support informatique.",
+    "signingOut": "Déconnexion en cours…"
+  },
+  "forbidden": {
+    "title": "Accès non autorisé",
+    "body": "Votre rôle ne permet pas d'afficher cette page. Si vous pensez qu'il s'agit d'une erreur, contactez votre administrateur."
+  },
+  "footer": {
+    "data": "Données fictives uniquement. Hébergement cible : Union européenne."
+  },
+  "home": {
+    "title": "Chaque dossier, de l'arrivée à la clôture, sans étape oubliée.",
+    "intro": "EpochFlow synchronise RH, IT et managers sur tout le cycle de vie du collaborateur. Chaque étape a un responsable, un statut et une date.",
+    "openDossiers": "Accéder aux dossiers",
+    "erasTitle": "Trois époques pour chaque dossier",
+    "statusTitle": "Statuts affichés",
+    "statusIntro": "Chaque dossier affiche l'un de ces statuts, toujours accompagné d'une icône et d'un libellé."
+  },
+  "era": {
+    "archives": {
+      "label": "Archives",
+      "description": "Le passé : étapes réalisées, journal d'audit et dossiers clôturés."
+    },
+    "now": {
+      "label": "Maintenant",
+      "description": "Le présent : l'étape en cours, son responsable et sa date."
+    },
+    "horizon": {
+      "label": "Horizon",
+      "description": "Le futur : relances, échéances et purges RGPD programmées."
+    }
+  },
+  "status": {
+    "ENVOYEE": "Envoyée",
+    "EN_COURS": "En cours",
+    "EN_PAUSE": "En pause",
+    "VALIDEE": "Validée",
+    "CLOTUREE": "Clôturée",
+    "REFUSEE": "Refusée"
+  },
+  "step": {
+    "DEMANDE_ARRIVEE": "1. Demande d'arrivée",
+    "VERIFIER_MATERIEL": "2. Vérifier le matériel",
+    "CREER_COMPTE": "3. Créer le compte",
+    "RECAP_ET_KIT": "4. Récapitulatif et kit",
+    "NOTIFIER_DEPART": "5. Notifier le départ",
+    "BOITE_MAIL_SURVEILLEE": "6. Boîte mail surveillée",
+    "RELANCER_IT_MANAGER": "7. Relancer l'IT et le Manager",
+    "CLOTURER_ARCHIVER": "8. Clôturer et archiver"
+  },
+  "role": {
+    "RH": "RH",
+    "IT": "IT / Administrateur",
+    "MANAGER": "Manager",
+    "COLLABORATEUR": "Collaborateur",
+    "ADMIN": "Administrateur technique",
+    "SYSTEME": "Système"
+  },
+  "state": {
+    "loading": "Chargement en cours…"
+  },
+  "apiError": {
+    "network": "Le service est momentanément injoignable. Veuillez vérifier votre connexion et réessayer.",
+    "401": "Votre session a expiré. Veuillez vous reconnecter.",
+    "403": "Votre rôle ne permet pas d'effectuer cette action.",
+    "404": "Ce dossier est introuvable, ou vous n'êtes pas autorisé à le consulter.",
+    "409": "Le dossier a été modifié entre-temps. Sa version à jour est affichée ; veuillez vérifier avant d'agir.",
+    "generic": "Une erreur inattendue est survenue. Veuillez réessayer dans quelques instants."
+  },
+  "dossiers": {
+    "title": "Dossiers",
+    "intro": "Dossiers que votre rôle vous permet de consulter, du plus récent au plus ancien.",
+    "introIt": "Demandes d'arrivée et dossiers en cours. Ouvrez un dossier pour traiter l'action attendue.",
+    "emptyTitle": "Aucun dossier pour le moment.",
+    "emptyRh": "Créez une première demande d'arrivée avec le bouton « Nouvelle demande ».",
+    "emptyOther": "Les dossiers qui vous concernent apparaîtront ici.",
+    "caption_one": "{{count}} dossier",
+    "caption_other": "{{count}} dossiers",
+    "openLabel": "Ouvrir le dossier {{reference}}, {{name}}",
+    "col": {
+      "reference": "Référence",
+      "collaborator": "Collaborateur",
+      "country": "Pays",
+      "startDate": "Arrivée",
+      "status": "Statut",
+      "step": "Étape",
+      "owner": "Responsable",
+      "lastAction": "Dernière action"
+    },
+    "statusChanged": "Dossier {{reference}} : statut mis à jour, {{status}}."
+  },
+  "dossier": {
+    "title": "Dossier {{reference}}",
+    "back": "Retour aux dossiers",
+    "unavailable": "Dossier indisponible",
+    "noOwner": "Aucun (dossier terminé)",
+    "factsTitle": "Informations",
+    "fact": {
+      "collaborator": "Collaborateur",
+      "jobTitle": "Poste",
+      "country": "Pays",
+      "startDate": "Date d'arrivée",
+      "manager": "Manager",
+      "requester": "Demandeur",
+      "equipmentNeeds": "Besoins en matériel",
+      "step": "Étape",
+      "owner": "Responsable actuel",
+      "lastAction": "Dernière action",
+      "accountEmail": "Compte professionnel",
+      "departureDate": "Échéance de départ",
+      "retention": "Rétention des données"
+    },
+    "actionTitle": "Maintenant : action attendue",
+    "waitingFor": "Aucune action n'est attendue de votre part. Responsable actuel : {{owner}}.",
+    "finished": "Ce dossier est terminé : aucune action n'est attendue.",
+    "refusedTitle": "Demande refusée",
+    "refusedBody": "L'IT a refusé cette demande. Le dossier est clos et ne peut plus être modifié.",
+    "pausedTitle": "Dossier en pause",
+    "pausedBody": "Le matériel est en attente. Le dossier est conservé et reprendra dès sa réception.",
+    "reason": "Motif",
+    "auditTitle": "Archives : journal d'audit",
+    "auditIntro": "Chaque action est enregistrée : qui, quoi et quand. Du plus récent au plus ancien.",
+    "statusChanged": "Statut du dossier mis à jour : {{status}}."
+  },
+  "newRequest": {
+    "title": "Nouvelle demande d'arrivée",
+    "intro": "Renseignez les informations nécessaires à la création du compte et à la préparation du matériel. L'IT sera chargée de la vérification.",
+    "field": {
+      "collaboratorFirstName": "Prénom du collaborateur",
+      "collaboratorLastName": "Nom du collaborateur",
+      "jobTitle": "Poste",
+      "countryCode": "Pays de rattachement",
+      "startDate": "Date d'arrivée",
+      "managerId": "Manager",
+      "equipmentNeeds": "Besoins en matériel"
+    },
+    "hint": {
+      "startDate": "Aujourd'hui ou une date ultérieure.",
+      "equipmentNeeds": "Par exemple : ordinateur portable, écran, téléphone."
+    },
+    "privacy": "Ne saisissez que les informations utiles au dossier (minimisation des données, RGPD).",
+    "submit": "Envoyer la demande",
+    "sent": "Demande {{reference}} envoyée.",
+    "sentLong": "Votre demande {{reference}} a bien été envoyée. L'IT va vérifier la disponibilité du matériel."
+  },
+  "form": {
+    "required": "obligatoire",
+    "errorPrefix": "Erreur :",
+    "choose": "Veuillez choisir…",
+    "sending": "Envoi en cours…",
+    "summary_one": "{{count}} champ est à corriger",
+    "summary_other": "{{count}} champs sont à corriger"
+  },
+  "errors": {
+    "required": "Ce champ est obligatoire.",
+    "tooShort": "Ce texte est trop court.",
+    "tooLong": "Ce texte est trop long.",
+    "invalid": "Cette valeur n'est pas valide.",
+    "pastDate": "La date ne peut pas être dans le passé.",
+    "unknownManager": "Veuillez choisir un manager dans la liste.",
+    "notAllowed": "Ce champ n'est pas attendu pour cette action.",
+    "decisionRequired": "Veuillez choisir une décision.",
+    "reasonRequired": "Le motif est obligatoire en cas de refus.",
+    "notFuture": "La date doit être postérieure à aujourd’hui.",
+    "retentionRequired": "Veuillez choisir un niveau de rétention."
+  },
+  "decision": {
+    "legend": "Décision sur le matériel",
+    "ACCEPTE": {
+      "label": "Accepté",
+      "description": "Le matériel est disponible : le dossier passe à la création du compte."
+    },
+    "EN_ATTENTE": {
+      "label": "En attente",
+      "description": "Le matériel manque : le dossier est mis en pause, sans perte de données."
+    },
+    "REFUSE": {
+      "label": "Refusé",
+      "description": "La demande est refusée définitivement. Un motif est obligatoire."
+    },
+    "reason": "Motif",
+    "reasonHintRequired": "Obligatoire, entre {{min}} et {{max}} caractères. N'indiquez aucune donnée personnelle.",
+    "reasonHintOptional": "Facultatif, entre {{min}} et {{max}} caractères. N'indiquez aucune donnée personnelle.",
+    "submit": "Enregistrer la décision"
+  },
+  "notFound": {
+    "title": "Page introuvable",
+    "body": "La page demandée n'existe pas ou a été déplacée.",
+    "back": "Revenir à l'accueil"
+  },
+  "event": {
+    "DOSSIER_CREE": {
+      "done": "Demande d'arrivée envoyée par les RH"
+    },
+    "DEMANDE_SOUMISE": {
+      "action": "Prendre en charge la vérification",
+      "help": "Indiquez que l'IT commence la vérification du matériel.",
+      "done": "Vérification du matériel prise en charge par l'IT"
+    },
+    "MATERIEL_DISPONIBLE": {
+      "action": "Accepter",
+      "help": "",
+      "done": "Matériel disponible : demande acceptée"
+    },
+    "MATERIEL_INDISPONIBLE": {
+      "action": "Mettre en attente",
+      "help": "",
+      "done": "Matériel indisponible : dossier mis en pause"
+    },
+    "MATERIEL_REFUSE": {
+      "action": "Refuser",
+      "help": "",
+      "done": "Demande refusée"
+    },
+    "MATERIEL_TOUJOURS_MANQUANT": {
+      "action": "Signaler un matériel toujours manquant",
+      "help": "",
+      "done": "Matériel toujours manquant : dossier maintenu en pause"
+    },
+    "MATERIEL_RECU": {
+      "action": "Matériel reçu : reprendre le dossier",
+      "help": "Confirmez la réception du matériel. Le dossier reprend à la création du compte, sans perte de données.",
+      "done": "Matériel reçu : dossier repris"
+    },
+    "COMPTE_ACTIVE": {
+      "action": "Confirmer l’activation du compte",
+      "help": "Confirmez que le compte du collaborateur est créé et activé.",
+      "done": "Compte activé"
+    },
+    "DEPART_NOTIFIE": {
+      "action": "Notifier le départ",
+      "help": "Notifiez le départ du collaborateur.",
+      "done": "Départ notifié par les RH"
+    },
+    "PLANIFICATION_EFFECTUEE": {
+      "action": "Planifier",
+      "help": "",
+      "done": "Échéance et rétention planifiées"
+    },
+    "SURVEILLANCE_TICK": {
+      "action": "Surveiller",
+      "help": "",
+      "done": "Boîte mail sous surveillance"
+    },
+    "LIMITE_ATTEINTE": {
+      "action": "Relancer",
+      "help": "",
+      "done": "Échéance proche : relances envoyées à l'IT et au Manager"
+    },
+    "CLOTURE_CONFIRMEE": {
+      "action": "Confirmer la clôture du compte",
+      "help": "Confirmez la fermeture définitive du compte.",
+      "done": "Clôture du compte confirmée par l'IT"
+    },
+    "ARCHIVAGE_TERMINE": {
+      "action": "Archiver",
+      "help": "",
+      "done": "Archivage sécurisé terminé, RH informées"
+    },
+    "RECAPITULATIF_ENVOYE": {
+      "done": "Récapitulatif envoyé au collaborateur, au manager et aux RH"
+    },
+    "RAPPEL_ENVOYE": {
+      "done": "Rappel de départ envoyé à l’IT et au manager"
+    },
+    "DONNEES_PURGEES": {
+      "done": "Données personnelles purgées (fin de rétention)"
+    }
+  },
+  "mine": {
+    "title": "Mes demandes",
+    "intro": "Les dossiers qui vous concernent : statut, étape, responsable et date de la dernière action.",
+    "live": "Mise à jour automatique, sans recharger la page."
+  },
+  "activation": {
+    "help": "Indiquez l'adresse professionnelle du compte créé. Un récapitulatif sera envoyé au collaborateur, au manager et aux RH (sans aucun secret).",
+    "accountEmail": "Adresse professionnelle du compte",
+    "accountEmailHint": "Par exemple : prenom.nom@example.com."
+  },
+  "departure": {
+    "help": "Le compte sera fermé à l’échéance. Un rappel est envoyé à l’IT et au manager avant la fermeture.",
+    "date": "Échéance de départ",
+    "dateHint": "Date future obligatoire.",
+    "retention": "Rétention des données après clôture"
+  },
+  "retention": {
+    "STANDARD": {
+      "label": "Standard",
+      "description": "Durée par défaut (1 an, à valider par le DPO)."
+    },
+    "LONGUE": {
+      "label": "Longue",
+      "description": "Obligation légale ou litige en cours (5 ans, à valider par le DPO)."
+    }
+  },
+  "onboarding": {
+    "title": "Prise en main guidée",
+    "introCollaborator": "Cochez chaque étape terminée. Votre progression est enregistrée : vous pouvez reprendre à tout moment.",
+    "introOther": "Progression de la prise en main du collaborateur (consultation seule).",
+    "progress": "{{done}} étape(s) terminée(s) sur {{total}}",
+    "step": {
+      "COMPTE": {
+        "label": "Se connecter à son compte",
+        "description": "Première connexion avec l'authentification unique de l'entreprise."
+      },
+      "MATERIEL": {
+        "label": "Récupérer son matériel",
+        "description": "Ordinateur et accessoires remis par l’IT."
+      },
+      "OUTILS": {
+        "label": "Découvrir les outils",
+        "description": "Messagerie, agenda et espace documentaire."
+      },
+      "EQUIPE": {
+        "label": "Rencontrer son équipe",
+        "description": "Entretien d’accueil avec le manager."
+      },
+      "SECURITE": {
+        "label": "Suivre la formation sécurité",
+        "description": "Règles de sécurité informatique et RGPD."
+      }
+    }
+  },
+  "horizon": {
+    "title": "Horizon : actions programmées",
+    "intro": "Le Système exécutera ces actions à la date prévue et les inscrira au journal.",
+    "job": {
+      "RAPPEL": "Rappel à l’IT et au manager",
+      "ECHEANCE": "Échéance de départ",
+      "PURGE": "Purge des données personnelles"
+    }
+  }
+}

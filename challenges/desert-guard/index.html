@@ -22,19 +22,22 @@ try{var a=Number(JSON.parse(localStorage.getItem("an")))||2026;document.document
 #intro button:focus-visible{outline:3px solid #ffd83d;outline-offset:3px}
 @media(max-width:560px){#intro div{bottom:84px;left:16px;right:16px;justify-content:flex-end;flex-wrap:wrap}}
 </style>
-<div id="intro" hidden role="region" aria-label="Film d'ouverture"><video playsinline preload="auto" poster="/c/desert-guard/intro.jpg"></video><div><button type="button" id="intro-son" hidden>Activer le son</button><button type="button" id="intro-passer">Passer le film</button></div></div>
+<div id="intro" hidden role="region" aria-label="Film d'ouverture"><video autoplay muted playsinline preload="auto" poster="/c/desert-guard/intro.jpg"></video><div><button type="button" id="intro-son" hidden>Activer le son</button><button type="button" id="intro-passer">Passer le film</button></div></div>
 <script>
 window.__intro=new Promise(function(fini){
-  var b=document.getElementById("intro"),v=b.querySelector("video"),son=document.getElementById("intro-son"),vu=false,garde;
-  try{vu=sessionStorage.getItem("dg.intro")||location.hash.length>2||matchMedia("(prefers-reduced-motion: reduce)").matches||!navigator.onLine}catch(e){}
-  if(vu){b.remove();return fini()}
-  function fin(){if(!fini)return;clearTimeout(garde);try{sessionStorage.setItem("dg.intro","1")}catch(e){}v.pause();b.classList.add("fin");setTimeout(function(){b.remove()},650);removeEventListener("keydown",touche);fini();fini=null}
-  function touche(e){if(e.key==="Escape")fin()}
-  b.hidden=false;addEventListener("keydown",touche);document.getElementById("intro-passer").onclick=fin;v.onended=fin;v.onerror=fin;
-  v.onplaying=function(){clearTimeout(garde)};garde=setTimeout(fin,8000); // réseau trop lent : on n'attend pas
-  son.onclick=function(){v.muted=false;son.hidden=true};
-  v.src="/c/desert-guard/intro.mp4";
-  v.play().catch(function(e){if(!fini||e.name!=="NotAllowedError")return;v.muted=true;son.hidden=false;v.play().catch(fin)}); // sans le son si le navigateur l'exige
+  var b=document.getElementById("intro"),v=b.querySelector("video"),son=document.getElementById("intro-son"),garde;
+  if(!navigator.onLine){b.remove();return fini()}
+  function fin(){if(!fini)return;clearTimeout(garde);removeEventListener("keydown",touche);removeEventListener("pointerdown",avecSon);v.pause();b.classList.add("fin");setTimeout(function(){b.remove()},650);fini();fini=null}
+  function avecSon(){v.muted=false;son.hidden=true}
+  function touche(e){if(e.key==="Escape")fin();else avecSon()}
+  b.hidden=false;document.getElementById("intro-passer").onclick=fin;v.onended=fin;v.onerror=fin;
+  v.onplaying=function(){clearTimeout(garde)};garde=setTimeout(fin,12000); // réseau trop lent : on n'attend pas
+  // il démarre toujours sans le son (aucun navigateur ne le bloque), puis le son s'ajoute s'il est permis
+  v.muted=true;v.src="/c/desert-guard/intro.mp4";var p=v.play();if(p)p.catch(function(){setTimeout(function(){if(fini)v.play().catch(fin)},400)});
+  var permis=false;try{var A=window.AudioContext||window.webkitAudioContext,x=new A();permis=x.state==="running";x.close()}catch(e){}
+  if(permis||(navigator.userActivation&&navigator.userActivation.hasBeenActive))avecSon();else{son.hidden=false;son.onclick=avecSon;addEventListener("pointerdown",avecSon)}
+  setTimeout(function(){if(fini&&v.paused&&!v.ended){v.muted=true;son.hidden=false;v.play().catch(function(){})}},300);
+  addEventListener("keydown",touche);
 });
 </script>
 </body>

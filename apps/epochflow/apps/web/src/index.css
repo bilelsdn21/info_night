@@ -1,0 +1,151 @@
+@import 'tailwindcss';
+
+/*
+ * Identité EpochFlow : « voyage dans le temps ». Trois époques, trois couleurs.
+ *   Archives (passé) = graphite · Maintenant (présent) = bleu Action · Horizon (futur) = cyan.
+ * Proportions visées : 60 % de neutres, 30 % de bleus, 10 % de cyan (le cyan signale le futur).
+ * Contrastes mesurés sur blanc (WCAG 2.2 AA : texte >= 4,5:1, composants >= 3:1) :
+ *   fondation 15,39 · action 7,85 · graphite 7,53 · horizon 5,01 · encre 17,75 ·
+ *   pause 5,58 · valide 6,15 · alerte 6,57. horizon-lumiere uniquement sur fondation (9,8:1).
+ */
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  --radius: 0.5rem;
+
+  --fondation: #0b2545;
+  --action: #1c4fa0;
+  --action-clair: #e6edf8;
+  --graphite: #4a5568;
+  --horizon: #0b7a8f;
+  --horizon-clair: #ddf4f7;
+  --horizon-lumiere: #5ee0ee;
+  --brume: #e8ebf0;
+  --encre: #101828;
+  --fond: #f5f7fa;
+  --pause: #a35200;
+  --pause-fond: #fdf1e3;
+  --valide: #17703a;
+  --valide-fond: #e6f4ec;
+  --alerte: #b42318;
+  --alerte-fond: #fdecea;
+
+  /* Correspondance avec les jetons shadcn/ui. */
+  --background: var(--fond);
+  --foreground: var(--encre);
+  --card: #ffffff;
+  --card-foreground: var(--encre);
+  --primary: var(--action);
+  --primary-foreground: #ffffff;
+  --secondary: var(--brume);
+  --secondary-foreground: var(--fondation);
+  --muted: var(--brume);
+  --muted-foreground: var(--graphite);
+  --accent: var(--action-clair);
+  --accent-foreground: var(--fondation);
+  /* Bordures décoratives ; les champs de saisie utilisent --input (>= 3:1 sur blanc). */
+  --border: #d5dae2;
+  --input: #6b7687;
+  --ring: var(--action);
+
+  --ease-epoch: cubic-bezier(0.2, 0, 0, 1);
+}
+
+@theme inline {
+  --font-sans: 'Inter Variable', 'Inter', system-ui, sans-serif;
+  --font-display: 'Space Grotesk Variable', 'Space Grotesk', system-ui, sans-serif;
+
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+
+  --color-fondation: var(--fondation);
+  --color-action: var(--action);
+  --color-action-clair: var(--action-clair);
+  --color-graphite: var(--graphite);
+  --color-horizon: var(--horizon);
+  --color-horizon-clair: var(--horizon-clair);
+  --color-horizon-lumiere: var(--horizon-lumiere);
+  --color-brume: var(--brume);
+  --color-encre: var(--encre);
+  --color-fond: var(--fond);
+  --color-pause: var(--pause);
+  --color-pause-fond: var(--pause-fond);
+  --color-valide: var(--valide);
+  --color-valide-fond: var(--valide-fond);
+  --color-alerte: var(--alerte);
+  --color-alerte-fond: var(--alerte-fond);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --ease-epoch: var(--ease-epoch);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    /* Texte courant >= 14 px : base 16 px. */
+    font-size: 100%;
+  }
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-display text-fondation;
+  }
+  /* Focus visible sur TOUS les éléments interactifs, y compris ceux sans composant shadcn. */
+  :focus-visible {
+    @apply outline-[3px] outline-offset-2 outline-ring;
+  }
+}
+
+/* Animations discrètes (150 à 400 ms), toutes désactivées si l'utilisateur réduit les animations. */
+@keyframes epoch-logo-turn {
+  from {
+    transform: rotate(-120deg);
+    opacity: 0.4;
+  }
+  to {
+    transform: rotate(0);
+    opacity: 1;
+  }
+}
+
+@layer utilities {
+  /* Le logo fait UNE rotation au premier chargement, jamais en boucle. */
+  .animate-logo-once {
+    animation: epoch-logo-turn 400ms var(--ease-epoch) 1 both;
+    transform-origin: center;
+  }
+  .transition-epoch {
+    transition-timing-function: var(--ease-epoch);
+    transition-duration: 200ms;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -33,7 +33,7 @@ Les lieux et les souvenirs sont dans `data/monde.json`. Pour l'équipe : [EQUIPE
 | 6 | Grande allée | Le même chat passe deux fois | Le déjà-vu, signe d'un souvenir rejoué |
 | 7 | Plan, en bas à droite | Le plan montre un lieu qui n'existe pas | Se méfier aussi de l'interface |
 
-**Le Musée.** Archibald, un hibou détective, pose six questions pour savoir si le visiteur est humain (défi « To IA or not to BE »). Reconnu humain, on parcourt le musée en 3D : il change de monde à mesure que l'on avance, de 2006 à 2046. Des réponses courtes, précises et vécues suffisent.
+**Le Musée.** Archibald, un hibou détective, pose six questions pour savoir si le visiteur est humain (défi « To IA or not to BE »). On parcourt librement le musée en 3D, et il offre un badge à ceux qu'il croit humains. Le musée change de monde à mesure que l'on avance, de 2006 à 2046. Des réponses courtes, précises et vécues suffisent.
 
 **Le Nuage.** Au sud-ouest, un nuage avale le visiteur et le jette dans le **Musée 2046** (`/c/bug-dans-la-matrice/`, [code d'origine](https://github.com/chadyosman06-cyber/evolutionMuseum)). Huit archives y ont été modifiées. Après cinq années consultées, l'enquête commence. Dans une pièce, on choisit une ligne ou un détail de l'image, puis « Signaler l'incohérence ». Les salles s'ouvrent l'une après l'autre.
 

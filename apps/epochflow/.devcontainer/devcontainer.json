@@ -1,0 +1,55 @@
+{
+  "name": "EpochFlow · Cycle de vie du collaborateur",
+  // Node 26 LTS active (cf. .nvmrc et README « Versions retenues »).
+  "image": "mcr.microsoft.com/devcontainers/typescript-node:5-26-trixie",
+
+  "features": {
+    // Démon Docker dans le conteneur : docker-compose.yml est utilisé tel quel.
+    "ghcr.io/devcontainers/features/docker-in-docker:4": {
+      // Docker CE plutôt que Moby (paquets Moby non garantis sur Debian trixie).
+      "moby": false,
+      "dockerDashComposeVersion": "latest"
+    }
+  },
+
+  // Keycloak + PostgreSQL + Redis + Vite + NestJS : en dessous, Keycloak démarre mal.
+  "hostRequirements": {
+    "cpus": 4,
+    "memory": "8gb"
+  },
+
+  "forwardPorts": [5173, 3000, 8080, 8025],
+  "portsAttributes": {
+    "5173": { "label": "Web (SPA React)", "onAutoForward": "notify" },
+    "3000": { "label": "API (NestJS)", "onAutoForward": "silent" },
+    "8080": { "label": "Keycloak", "onAutoForward": "silent" },
+    "8025": { "label": "Mailpit (e-mails)", "onAutoForward": "silent" },
+    // Bases de données : jamais exposées hors du conteneur.
+    "5432": { "label": "PostgreSQL (non exposé)", "onAutoForward": "ignore" },
+    "6379": { "label": "Redis (non exposé)", "onAutoForward": "ignore" }
+  },
+  // Ports non listés (preview Playwright 4173, Prisma Studio...) : pas de transfert automatique.
+  "otherPortsAttributes": { "onAutoForward": "ignore" },
+
+  "postCreateCommand": "bash .devcontainer/post-create.sh",
+  "postStartCommand": "bash .devcontainer/post-start.sh",
+
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "dbaeumer.vscode-eslint",
+        "esbenp.prettier-vscode",
+        "Prisma.prisma",
+        "ms-playwright.playwright"
+      ],
+      "settings": {
+        "editor.defaultFormatter": "esbenp.prettier-vscode",
+        "editor.formatOnSave": true,
+        "eslint.useFlatConfig": true,
+        "[prisma]": { "editor.defaultFormatter": "Prisma.prisma" }
+      }
+    }
+  },
+
+  "remoteUser": "node"
+}

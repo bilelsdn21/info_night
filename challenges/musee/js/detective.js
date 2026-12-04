@@ -168,11 +168,11 @@ function conclude(lastPique) {
 
 // ---------- ouverture / fermeture / clavier ----------
 function openPanel(focus = true) {
-  const p = $("owl"); p.classList.remove("closed"); p.inert = false; $("owl-open").hidden = true;
+  const p = $("owl"); p.classList.remove("closed"); p.inert = false; $("owl-open").hidden = true; dispatchEvent(new Event("archibald:panneau"));
   if (focus) $("owl-text").focus();
 }
 function closePanel() {
-  const p = $("owl"); p.classList.add("closed"); p.inert = true; $("owl-open").hidden = false; $("owl-open").focus();
+  const p = $("owl"); p.classList.add("closed"); p.inert = true; $("owl-open").hidden = false; $("owl-open").focus(); dispatchEvent(new Event("archibald:panneau"));
 }
 
 function bind() {

@@ -1,0 +1,1 @@
+import{A as e,j as t,p as n}from"./index-BlrwIz81.js";var r=t(e(),1);function i(e,t=!0){(0,r.useEffect)(()=>{if(!t)return;let r=()=>{document.visibilityState===`visible`&&e()},i=window.setInterval(r,n.pollIntervalMs);return document.addEventListener(`visibilitychange`,r),()=>{window.clearInterval(i),document.removeEventListener(`visibilitychange`,r)}},[e,t])}export{i as t};
