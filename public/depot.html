@@ -11,13 +11,9 @@
   <header><a class="marque" href="/">Les Nuits de 2026</a><nav aria-label="Principale"><a href="/">Jouer</a> <a href="/collection">Version texte</a></nav></header>
   <main>
     <h1>Déposer un projet</h1>
-    <p class="chapo">Votre projet s'installe dans un lieu du monde, et tout le quartier prend son époque.</p>
+    <p class="chapo">Votre projet s'installe dans un lieu du monde. Son titre s'affiche aussitôt devant le bâtiment.</p>
     <form id="f">
       <label>Le lieu <select id="lieu" required></select></label>
-      <fieldset><legend>L'époque de votre projet</legend>
-        <label><input type="radio" name="epoque" value="passe"> Le passé (2006)</label>
-        <label><input type="radio" name="epoque" value="futur" checked> Le futur (2046)</label>
-      </fieldset>
       <label>Titre du projet <input id="titre" required maxlength="80"></label>
       <label>Adresse <input id="slug" required maxlength="50" pattern="[a-z0-9]+(-[a-z0-9]+)*"><small>Minuscules, chiffres et tirets. Reprendre la même adresse remplace l'ancien dépôt.</small></label>
       <label>Votre prénom <input id="auteur" required maxlength="60"></label>
@@ -56,7 +52,7 @@
       $("envoyer").disabled = true;
       try {
         await appel("/api/drop/" + slug, { method: "DELETE" });
-        await appel(`/api/drop/${slug}/meta`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title: $("titre").value, author: $("auteur").value, description: $("desc").value, url, lieu: $("lieu").value, epoque: document.querySelector("[name=epoque]:checked").value }) });
+        await appel(`/api/drop/${slug}/meta`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title: $("titre").value, author: $("auteur").value, description: $("desc").value, url, lieu: $("lieu").value}) });
         for (const [i, { f, p }] of fichiers.entries()) {
           dire(`Envoi du fichier ${i + 1} sur ${fichiers.length}`);
           await appel(`/api/drop/${slug}/file?path=${encodeURIComponent(p)}`, { method: "PUT", headers: { "Content-Type": "application/octet-stream" }, body: f });

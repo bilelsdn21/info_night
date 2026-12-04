@@ -89,29 +89,46 @@ const ville = {
   },
 };
 
-// ---------- 2026 : le parc, cette nuit ----------
-const parc = {
-  natif: "vide", nuit: "5,17,32", force: 0.8, eclat: 0.26, plan: 0.45,
-  musee: { mur: "#a9b5ad", ombre: "#7f8d86", toit: "#44564f", trait: "#dfe7df", lum: "255,220,150", dome: "#4f8a7a" },
-  bureau: { mur: "#5d4b6e", ombre: "#463755", toit: "#c9543f", trait: "#8fb3c4", lum: "170,210,230" },
+// ---------- 2031 : la ville a éteint ses lampes, le ciel est revenu ----------
+const solaire = {
+  natif: "proche", nuit: "9,12,48", force: 0.55, eclat: 0.3, plan: 0.1,
+  musee: { mur: "#e3edf2", ombre: "#a9bfce", toit: "#1f4a86", trait: "#ffffff", lum: "255,215,145", dome: "#3f9fc4", style: "solaire" },
+  bureau: { mur: "#8a78c9", ombre: "#6656a3", toit: "#1f4a86", trait: "#d7f6ff", lum: "170,235,255", style: "solaire" },
   sol({ g, rect, halo, trait, rond, alea, L, H, LAC, chemins }) {
-    rect("#1d3a33", 0, 0, L, H);
-    for (let i = 0; i < 60; i++) halo(alea(0, L), alea(0, H), alea(120, 380), alea() < 0.5 ? "70,120,90" : "8,28,30", 0.2);
-    for (let i = 0; i < 13000; i++) { const x = alea(0, L), y = alea(0, H); g.globalAlpha = alea(0.2, 0.6); trait(["#3d6d54", "#2b5545", "#4c7f5c"][i % 3], 1.3, [x, y], [x + alea(-2, 2), y - alea(3, 8)]); }
+    rect("#2a5563", 0, 0, L, H);
+    for (let i = 0; i < 70; i++) halo(alea(0, L), alea(0, H), alea(120, 360), ["70,140,120", "60,80,150", "40,110,130"][i % 3], 0.35);
+    // les anciens parkings : des pavés hexagonaux où la prairie repousse
+    for (let n = 0; n < 34; n++) { const X = alea(100, L - 100), Y = alea(150, H - 100); for (let k = 0; k < 26; k++) { const q = (k % 6) - 3, l = Math.floor(k / 6) - 2, x = X + q * 33 + (l % 2) * 16, y = Y + l * 20; if (alea() < 0.3) continue; g.fillStyle = k % 3 ? "#46707c" : "#527f88"; g.beginPath(); for (let a = 0; a < 6; a++) g.lineTo(x + Math.cos(a * 1.047 + 0.52) * 17, y + Math.sin(a * 1.047 + 0.52) * 11.5); g.fill(); } }
+    for (let i = 0; i < 9000; i++) { const x = alea(0, L), y = alea(0, H); g.globalAlpha = alea(0.3, 0.75); if (i % 9) trait(["#4f9483", "#3b7a78", "#6fb593"][i % 3], 1.5, [x, y], [x + alea(-3, 3), y - alea(4, 10)]); else rond(["#bfe9ff", "#d9c6ff", "#fff2b8"][i % 3], x, y, alea(1.3, 2.6)); }
     g.globalAlpha = 1;
-    for (const [w, c] of [[58, "#172b29"], [46, "#5a665f"], [26, "#6d7a71"]]) chemins.forEach((p) => trait(c, w, ...p));
-    chemins.flat().forEach(([x, y]) => { for (let k = 0; k < 2; k++) rond(alea() < 0.5 ? "#47524c" : "#87948a", x + alea(-18, 18), y + alea(-18, 18), alea(1, 3)); });
-    rond("#5a665f", 1300, 960, 150, 108); rond("#6d7a71", 1300, 960, 128, 90);
-    for (let r = 40; r < 130; r += 22) { g.strokeStyle = "#57635c"; g.lineWidth = 2; g.beginPath(); g.ellipse(1300, 960, r, r * 0.7, 0, 0, 7); g.stroke(); }
-    rond("#142826", LAC.x, LAC.y + 4, LAC.rx + 20, LAC.ry + 16); rond("#8b8a6d", LAC.x, LAC.y, LAC.rx + 9, LAC.ry + 8);
-    const eau = g.createLinearGradient(0, LAC.y - LAC.ry, 0, LAC.y + LAC.ry); eau.addColorStop(0, "#1b5a70"); eau.addColorStop(1, "#0e3346"); rond(eau, LAC.x, LAC.y, LAC.rx, LAC.ry);
+    for (const [w, c] of [[66, "#7fe9e0"], [60, "#16263f"], [52, "#1c3150"]]) chemins.forEach((p) => trait(c, w, ...p));
+    // des galets qui se chargent le jour et brillent la nuit, en tourbillons
+    chemins.forEach((c) => c.forEach(([x, y], i) => { for (let k = 0; k < 9; k++) { const a = i * 0.55 + k * 0.7, d = 5 + k * 2.3; rond(["#6ff5e4", "#a9ff9e", "#59c8ff", "#e9fffb"][(i + k) % 4], x + Math.cos(a) * d, y + Math.sin(a) * d, 1.2 + (k % 3) * 0.7); } }));
+    rond("#7fe9e0", PLACE.x, PLACE.y, 156, 113); rond("#16263f", PLACE.x, PLACE.y, 151, 108);
+    for (let k = 0; k < 620; k++) { const a = k * 0.16, r = 40 + (k / 620) * 104; rond(["#6ff5e4", "#a9ff9e", "#59c8ff", "#fff"][k % 4], PLACE.x + Math.cos(a * 2.4) * r, PLACE.y + Math.sin(a * 2.4) * r * 0.71, 1 + (k % 4) * 0.55); } // la place est une galaxie
+    rond("#122039", LAC.x, LAC.y + 4, LAC.rx + 18, LAC.ry + 15); rond("#c99a6b", LAC.x, LAC.y, LAC.rx + 11, LAC.ry + 9); for (let a = 0; a < 6.28; a += 0.11) trait("#9a7048", 2, [LAC.x + Math.cos(a) * LAC.rx, LAC.y + Math.sin(a) * LAC.ry], [LAC.x + Math.cos(a) * (LAC.rx + 10), LAC.y + Math.sin(a) * (LAC.ry + 8)]);
+    rond("#122a5c", LAC.x, LAC.y, LAC.rx, LAC.ry); g.save(); g.beginPath(); g.ellipse(LAC.x, LAC.y, LAC.rx, LAC.ry, 0, 0, 7); g.clip(); // la Voie lactée s'y reflète
+    for (let k = 0; k < 26; k++) halo(LAC.x - 150 + k * 12, LAC.y + 62 - k * 5 + alea(-12, 12), alea(26, 52), ["150,120,255", "90,200,255", "255,170,220"][k % 3], 0.22);
+    for (let k = 0; k < 260; k++) { const u = alea(-160, 160), v = k % 3 ? -u * 0.42 + alea(-26, 26) : alea(-100, 100); rond("#fff", LAC.x + u, LAC.y + v, alea(0.5, k % 17 ? 1.5 : 2.8)); } g.restore();
   },
-  lampe(o, x, y) { o.ombre(x, y, 10, 4); o.trait("#26343a", 5, [x, y], [x, y - 70]); o.rond("#fff0c4", x, y - 74, 8); o.lum(x, y - 60, 125, "255,225,160", 0.8); },
-  nature({ rect, poly, rond, ombre, alea, semer }) {
-    semer(430, 170, 0.13, (x, y, s) => {
-      ombre(x + 6, y, 22 * s, 7 * s); rect("#3b3027", x - 3 * s, y - 22 * s, 6 * s, 24 * s);
-      if (alea() < 0.45) for (let k = 0; k < 3; k++) poly(["#153a36", "#1c4a41", "#25594b"][k], [x - (26 - k * 6) * s, y - (14 + k * 16) * s], [x, y - (52 + k * 16) * s], [x + (26 - k * 6) * s, y - (14 + k * 16) * s]);
-      else [["#1a443b", 0, -36, 25], ["#245548", -11, -44, 17], ["#2c6250", 10, -46, 16], ["#39755b", -3, -54, 11]].forEach(([c, dx, dy, r]) => rond(c, x + dx * s, y + dy * s, r * s));
+  lampe(o, x, y) { // fleur solaire : elle suit le soleil, puis éclaire vers le bas
+    o.ombre(x, y, 12, 4); o.trait("#e6f4fa", 5, [x, y], [x, y - 66]); for (let k = 0; k < 5; k++) { const a = Math.PI + (k * Math.PI) / 4; o.poly(k % 2 ? "#2a62ad" : "#1f4a86", [x, y - 68], [x + Math.cos(a - 0.3) * 27, y - 70 + Math.sin(a - 0.3) * 18], [x + Math.cos(a + 0.3) * 27, y - 70 + Math.sin(a + 0.3) * 18]); } o.rond("#e9fffb", x, y - 67, 8, 5); o.lum(x, y - 60, 120, "150,240,255", 0.8); },
+  nature(o) {
+    const { g, rect, poly, rond, trait, ombre, alea, semer, lum } = o;
+    semer(300, 185, 0.14, (x, y, s) => {
+      const q = alea(), bord = x < 125 || x > o.L - 125 || y < 190;
+      if (bord && q < 0.3) { // ferme verticale
+        const h = alea(95, 135), w = 64; ombre(x, y + 2, w / 2 + 10, 9); rect("#c99a6b", x - w / 2, y - h, w, h); for (let b = y - h + 8; b < y - 16; b += 24) { rect("#17324f", x - w / 2 + 5, b, w - 10, 15); rect("#f3a6ff", x - w / 2 + 5, b, w - 10, 2); for (let a = 0; a < 5; a++) rond(["#63cf98", "#8fe8a0", "#3fa07c"][a % 3], x - w / 2 + 12 + a * 10, b + 13, 6, 5); }
+        poly("#1f4a86", [x - w / 2 - 6, y - h], [x - w / 2 + 8, y - h - 18], [x + w / 2 + 8, y - h - 18], [x + w / 2 + 4, y - h]); lum(x, y - h / 2, 90, "225,150,255", 0.6); return;
+      }
+      if (q > 0.94) { // navette en charge
+        ombre(x, y + 2, 30, 7); g.fillStyle = "#f1f8fb"; g.beginPath(); g.roundRect(x - 29, y - 36, 58, 35, 15); g.fill(); g.fillStyle = "#17324f"; g.beginPath(); g.roundRect(x - 22, y - 31, 44, 15, 8); g.fill(); rect("#6ff5e4", x - 22, y - 10, 44, 3); trait("#e6f4fa", 4, [x + 40, y], [x + 40, y - 30]); rond("#a9ff9e", x + 40, y - 32, 4); lum(x, y - 10, 65, "110,245,230", 0.7); return;
+      }
+      ombre(x + 6, y, 24 * s, 7 * s); rect("#5d4636", x - 3 * s, y - 24 * s, 6 * s, 26 * s);
+      const [a, b, c] = choix(o, [["#1f6a66", "#2c8378", "#48a48f"], ["#2a5a7c", "#37749a", "#5a9dbd"], ["#2d7358", "#3f9170", "#68b98f"]]);
+      if (q < 0.5) for (let k = 0; k < 3; k++) poly([a, b, c][k], [x - (26 - k * 6) * s, y - (14 + k * 16) * s], [x, y - (54 + k * 16) * s], [x + (26 - k * 6) * s, y - (14 + k * 16) * s]);
+      else [[a, 0, -38, 26], [b, -10, -46, 18], [b, 11, -48, 16], [c, -2, -56, 12]].forEach(([k, dx, dy, r]) => rond(k, x + dx * s, y + dy * s, r * s));
+      for (let k = 0; k < 6; k++) rond("#c9fff4", x + Math.cos(k * 2.4) * 14 * s, y - 40 * s + Math.sin(k * 2.4) * 15 * s, 1.6); // sève lumineuse
     });
   },
 };
@@ -152,4 +169,4 @@ const jardin = {
     });
   },
 };
-export const PAYSAGES = [cubes, ville, parc, jardin];
+export const PAYSAGES = [cubes, ville, solaire, jardin];

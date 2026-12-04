@@ -2,7 +2,7 @@
 
 1. Prenez un défi ci-dessous et lisez sa page en entier : ce résumé ne la remplace pas.
 2. Faites votre projet dans un dossier, avec une page principale `index.html` et des chemins relatifs (`style.css`, pas `/style.css`).
-3. Déposez-le sur `/depot`, choisissez votre lieu et son époque. Le quartier change tout de suite.
+3. Déposez-le sur `/depot`, choisissez votre lieu. Le titre s'affiche aussitôt devant le bâtiment.
 
 Un projet qui a besoin de son propre serveur se met en ligne à part : sur `/depot`, donnez seulement son lien.
 

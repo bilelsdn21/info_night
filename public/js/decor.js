@@ -1,5 +1,4 @@
 // Peint tout le décor d'un monde dans une grande image. Il y a quatre mondes, un par époque (voir paysages.js).
-// En 2026, un lieu prend l'époque de son projet. Ailleurs, tout le monde suit l'année choisie.
 import { PAYSAGES } from "/js/paysages.js";
 export const L = 2600, H = 1900;
 export const MUSEE = { x: 1300, y: 640 }, STATUE = { x: 1300, y: 960 }, BUREAU = { x: 960, y: 1400 };
@@ -8,12 +7,11 @@ export const NUAGE = { x: 690, y: 1690 };
 export const HORLOGE = { x: 1300, y: 318, r: 30 };
 
 const EPOQUES = {
-  vide:  { mur: "#46545c", ombre: "#35424a", toit: "#2b363d", trait: "#8fb3c4", lum: "170,210,230", sol: "90,110,120" },
+  proche: { mur: "#d3a274", ombre: "#a87a50", toit: "#1f4a86", trait: "#e6fbff", lum: "170,235,255", sol: "70,130,150", style: "solaire" },
   passe: { mur: "#9a5f45", ombre: "#7a4834", toit: "#4b2f28", trait: "#e8b27a", lum: "255,170,80", sol: "170,105,60", style: "brique" },
   futur: { mur: "#d7e9e2", ombre: "#a5c8bd", toit: "#3f8f7a", trait: "#f4fffb", lum: "120,255,205", sol: "60,160,130", style: "vivant" },
   ville: { mur: "#4a5488", ombre: "#323a66", toit: "#1c2142", trait: "#ff5fa8", lum: "255,90,170", sol: "90,60,140", style: "verre" },
 };
-export const etat = (lieu, m) => (m === 2 && lieu.projet ? lieu.projet.epoque : PAYSAGES[m].natif);
 
 let graine = 2026;
 const alea = (a = 0, b = 1) => { graine = (graine * 16807) % 2147483647; return a + ((graine - 1) / 2147483646) * (b - a); };
@@ -50,20 +48,6 @@ export function peindre(lieux, m) {
   const outils = { g, alea, rect, poly, rond, trait, halo, lum, poser, ombre, lisser, chemins, moulins, L, H, LAC };
   pays.sol(outils);
 
-  // le sol de chaque lieu prend la couleur de son époque
-  for (const l of lieux) {
-    if (m !== 2) continue;
-    const e = etat(l, m), P = EPOQUES[e], y = l.y - 20;
-    halo(l.x, y, 340, P.sol, 0.75);
-    for (let i = 0; i < 260; i++) {
-      const a = alea(0, 6.28), d = Math.sqrt(alea()) * 290, x = l.x + Math.cos(a) * d, yy = y + Math.sin(a) * d * 0.68;
-      g.globalAlpha = 0.3 * (1 - d / 330);
-      if (e === "passe") rect("#e9a866", Math.round(x / 14) * 14, Math.round(yy / 10) * 10, 13, 9);           // gros pixels de 2006
-      else if (e === "futur") { g.strokeStyle = "#b9ffe9"; g.lineWidth = 2; g.beginPath(); g.arc(x, yy, alea(6, 20), 0, alea(2, 6)); g.stroke(); } // racines lumineuses
-      else trait("#bfe0ee", 1.5, [x - 14, yy], [x + 14, yy]);                                                  // traits de plan
-    }
-    g.globalAlpha = 1;
-  }
 
   // ---------- briques de construction ----------
   function bloc(x, y, w, h, d, P) { // x : centre, y : pied de la façade
@@ -77,18 +61,16 @@ export function peindre(lieux, m) {
     } else if (P.style === "verre") {
       for (let a = x0 + 18; a < x1; a += 20) rect("rgba(170,200,255,.16)", a, haut, 2, h); for (let b = haut + 18; b < y; b += 20) rect("rgba(170,200,255,.16)", x0, b, w, 2);
       poly("rgba(200,225,255,.13)", [x0 + w * 0.2, haut], [x0 + w * 0.42, haut], [x0 + w * 0.22, y], [x0, y]); rect(P.trait, x0 - 4, haut - 1, w + 8, 5); lum(x0, haut, 70, P.lum, 0.7); lum(x1, haut, 70, P.lum, 0.7);
+    } else if (P.style === "solaire") { // bardage en bois et toit solaire
+      for (let a = x0 + 7; a < x1; a += 8) rect("rgba(40,25,30,.16)", a, haut, 2, h);
+      for (let a = x0 - 2; a < x1; a += 19) { rect("#2f6fc0", a, haut - d + 4, Math.min(16, x1 + 2 - a), d - 5); rect("rgba(200,235,255,.5)", a, haut - d + 4, Math.min(16, x1 + 2 - a), 2); }
+      rect("#aef6ff", x0 - 4, haut + 1, w + 8, 3); for (let a = x0 + 8; a < x1; a += 26) { rond("#4fa58a", a, y, alea(6, 11), 7); rond("#7fd0a8", a + 8, y, 6, 5); } lum(x, haut, w * 0.5, P.lum, 0.45);
     } else if (P.style === "vivant") {
       for (let a = x0; a <= x1; a += 13) { const t = alea(8, 16); rond(["#3fa07c", "#58bd94", "#7fdcb2"][Math.floor(alea(0, 2.99))], a, haut - d + 3, t, t * 0.8); if (alea() < 0.2) rond("#ff9fc6", a, haut - d - 6, 4); if (alea() < 0.45) trait("#58bd94", 3, [a, haut], [a + alea(-4, 4), haut + alea(10, h * 0.45)]); }
     }
   }
   function fenetre(x, y, w, h, c, seuil = 0) { rect("#101c22", x, y, w, h); fenetres.push({ x, y, w, h, c, seuil }); }
   const porte = (x, y, P, w = 34, h = 52) => { rond(P.trait, x, y - h, w / 2 + 4, w / 2 + 4, Math.PI, 0); rect(P.trait, x - w / 2 - 4, y - h, w + 8, h); rond("#0f1a20", x, y - h, w / 2, w / 2, Math.PI, 0); rect("#0f1a20", x - w / 2, y - h, w, h); lum(x, y - 10, 110, P.lum); };
-  function echafaudage(x, y, w, h) {
-    g.globalAlpha = 0.85;
-    for (let k = 0; k <= 4; k++) trait("#d6b15a", 3, [x - w / 2 + (w * k) / 4, y + 4], [x - w / 2 + (w * k) / 4, y - h]);
-    for (let k = 1; k <= 3; k++) trait("#d6b15a", 4, [x - w / 2 - 6, y - (h * k) / 3], [x + w / 2 + 6, y - (h * k) / 3]);
-    trait("#d6b15a", 2, [x - w / 2, y], [x - w / 4, y - h / 3], [x, y]); g.globalAlpha = 1;
-  }
 
   // ---------- les cinq lieux ----------
   const BATIMENTS = {
@@ -106,19 +88,19 @@ export function peindre(lieux, m) {
       for (const k of [-112, -66, 52, 98]) { rect(P.trait, x + k, y - 106, 15, 104); rect("rgba(0,0,0,.18)", x + k + 10, y - 106, 5, 104); }
       rect("#14181d", x - 46, y - 92, 92, 92); poly("#c23b34", [x - 46, y - 92], [x - 6, y - 92], [x - 34, y]  , [x - 46, y]); poly("#a42f2a", [x + 46, y - 92], [x + 6, y - 92], [x + 34, y], [x + 46, y]);
       rect("#d8d2c0", x - 70, y, 140, 8); rect("#b9b4a4", x - 84, y + 8, 168, 8); lum(x, y - 30, 150, P.lum);
-      if (e !== "vide") for (let k = -5; k <= 5; k++) lum(x + k * 26, y - 112, 26, P.lum, 0.7);
+      for (let k = -5; k <= 5; k++) lum(x + k * 26, y - 112, 26, P.lum, 0.7);
     },
     observatoire(x, y, P, e) {
       bloc(x - 70, y, 130, 72, 24, P); fenetre(x - 118, y - 50, 22, 26, P.lum); fenetre(x - 86, y - 50, 22, 26, P.lum); porte(x - 34, y, P, 26, 40);
       bloc(x + 60, y, 118, 138, 0, P); rond(P.toit, x + 60, y - 136, 72, 70, Math.PI, 0); poly("#0f1a20", [x + 46, y - 138], [x + 74, y - 138], [x + 84, y - 198], [x + 62, y - 205]);
       trait(P.trait, 9, [x + 62, y - 150], [x + 108, y - 226]); trait("#1c2a2e", 4, [x + 103, y - 218], [x + 112, y - 232]);
       for (const k of [28, 78]) for (const j of [104, 62]) fenetre(x + k, y - j, 16, 22, P.lum);
-      trait(P.trait, 3, [x - 110, y - 94], [x - 110, y - 160]); rond(e === "vide" ? "#8fa2aa" : "#ff6a4d", x - 110, y - 163, 5); if (e !== "vide") lum(x - 110, y - 163, 50, "255,110,80");
+      trait(P.trait, 3, [x - 110, y - 94], [x - 110, y - 160]); rond("#ff6a4d", x - 110, y - 163, 5); lum(x - 110, y - 163, 50, "255,110,80");
     },
     cinema(x, y, P, e) {
       trait("#2a363b", 10, [x - 130, y - 40], [x - 130, y - 190]); trait("#2a363b", 10, [x + 130, y - 40], [x + 130, y - 190]);
-      rect(P.toit, x - 172, y - 222, 344, 178); rect(e === "vide" ? "#55656c" : "#eef3ea", x - 160, y - 210, 320, 154); ombre(x, y - 34, 180, 16);
-      if (e !== "vide") { lum(x, y - 130, 250, e === "passe" ? "255,225,180" : "190,240,255"); fenetres.push({ x: x - 160, y: y - 210, w: 320, h: 154, ecran: e }); }
+      rect(P.toit, x - 172, y - 222, 344, 178); rect("#eef3ea", x - 160, y - 210, 320, 154); ombre(x, y - 34, 180, 16);
+      { lum(x, y - 130, 250, e === "passe" ? "255,225,180" : "190,240,255"); fenetres.push({ x: x - 160, y: y - 210, w: 320, h: 154, ecran: e }); }
       bloc(x + 190, y + 20, 62, 58, 14, P); fenetre(x + 172, y - 22, 36, 18, P.lum); lum(x, y + 10, 90, P.lum, 0.6);
       for (let r = 0; r < 2; r++) for (let k = -3; k <= 3; k++) { if (!k) continue; const cx = x + k * 38, cy = y + 22 + r * 30; ombre(cx, cy + 3, 15, 5); g.fillStyle = e === "passe" ? ["#8a3b35", "#36557e", "#9a8f5a"][(k + 3) % 3] : P.ombre; g.beginPath(); g.roundRect(cx - 13, cy - 14, 26, 16, 5); g.fill(); }
     },
@@ -130,21 +112,28 @@ export function peindre(lieux, m) {
     },
   };
   for (const l of lieux) {
-    const e = etat(l, m), P = EPOQUES[e];
-    poser(l.y, () => { BATIMENTS[l.id](l.x, l.y - 24, P, e, l.projet); if (e === "vide" && l.id !== "parcelle") echafaudage(l.x, l.y - 24, 250, 120); });
+    const e = pays.natif, P = EPOQUES[e];
+    poser(l.y, () => { BATIMENTS[l.id](l.x, l.y - 24, P, e, l.projet); });
     // le mobilier de l'époque, autour
     for (const [dx, dy] of [[-250, 40], [250, 30], [-210, -130], [215, -125], [-120, 110], [135, 112]]) {
       const x = l.x + dx, y = l.y + dy;
       poser(y, () => {
         ombre(x, y, 14, 5);
         if (e === "passe") { trait("#2a2422", 5, [x, y], [x, y - 78], [x + 16, y - 86]); rond("#ffd9a0", x + 19, y - 82, 7, 5); lum(x + 18, y - 60, 120, "255,165,75"); if (dy < 0) { rect("#2d5fa8", x - 46, y - 52, 24, 52); rect("#bcd9ee", x - 42, y - 46, 16, 26); } }   // réverbère, cabine
+        else if (e === "proche") { // hologrammes, et panneaux en corolle
+          if (dy < 0) {
+            rond("#e6f4fa", x, y, 26, 9); rond("#17324f", x, y - 2, 20, 6); const f = g.createLinearGradient(0, y, 0, y - 130); f.addColorStop(0, "rgba(120,245,255,.6)"); f.addColorStop(1, "rgba(120,245,255,.05)"); poly(f, [x - 15, y - 3], [x - 46, y - 125], [x + 46, y - 125], [x + 15, y - 3]);
+            g.strokeStyle = "#c9fbff"; g.lineWidth = 2.5; if (dx < 0) { for (const k of [30, 18, 6]) { g.beginPath(); g.ellipse(x, y - 88, k, 30, 0, 0, 7); g.stroke(); } g.beginPath(); g.ellipse(x, y - 88, 48, 11, -0.3, 0, 7); g.stroke(); } // une planète
+            else { trait("#c9fbff", 3, [x, y - 52], [x, y - 92]); for (const [a, b, r] of [[0, -102, 18], [-17, -88, 13], [17, -88, 13]]) { g.beginPath(); g.arc(x + a, y + b, r, 0, 7); g.stroke(); } }                                                                                    // un arbre
+            lum(x, y - 70, 140, "110,235,255");
+          } else pays.lampe(outils, x, y);
+        }
         else if (e === "ville") { // écran publicitaire ou distributeur
           const c = dx < 0 ? "#ff5fa8" : "#5fe3ff", q = dx < 0 ? "255,80,165" : "80,215,255";
           if (dy < 0) { trait("#11142a", 7, [x, y], [x, y - 40]); rect("#11142a", x - 50, y - 108, 100, 70); rect(c, x - 45, y - 103, 90, 60); g.fillStyle = "#fff"; g.beginPath(); if (dx < 0) { g.moveTo(x, y - 52); g.bezierCurveTo(x - 44, y - 78, x - 18, y - 106, x, y - 86); g.bezierCurveTo(x + 18, y - 106, x + 44, y - 78, x, y - 52); } else { g.moveTo(x - 13, y - 92); g.lineTo(x + 18, y - 73); g.lineTo(x - 13, y - 54); } g.fill(); lum(x, y - 70, 150, q); }
           else { rect("#1b2042", x - 17, y - 56, 34, 56); rect(c, x - 13, y - 52, 26, 34); for (let k = 0; k < 6; k++) rect("#fff", x - 10 + (k % 3) * 8, y - 48 + Math.floor(k / 3) * 14, 5, 9); lum(x, y - 34, 95, q); }
         }
         else if (e === "futur") { trait("#e8fff7", 5, [x, y], [x + 3, y - 46]); for (let k = 0; k < 7; k++) rond(["#7ff0cb", "#4fcfa7", "#c9fff0"][k % 3], x + Math.cos(k) * 17, y - 58 + Math.sin(k * 2) * 13, 12); lum(x, y - 50, 115, "110,245,200", 0.8); }             // arbre lumineux
-        else { poly("#e07a3a", [x - 10, y], [x, y - 26], [x + 10, y]); rect("#f2efe4", x - 6, y - 13, 12, 5); }                                                                                                                // cône de chantier
       });
     }
   }
@@ -166,7 +155,7 @@ export function peindre(lieux, m) {
   for (const [x, y] of lampes) poser(y, () => pays.lampe(outils, x, y));
 
   // ---------- ce qui pousse ----------
-  const libre = (x, y) => chemins.every((c) => c.every(([a, b]) => Math.hypot(a - x, b - y) > 62 && (m === 2 || Math.hypot(a - x, b - y + 45) > 58))) && lampes.every(([a, b]) => Math.hypot(a - x, b - y) > 85) && lieux.every((l) => Math.hypot(l.x - x, (l.y - 60 - y) * 1.25) > 330) &&
+  const libre = (x, y) => chemins.every((c) => c.every(([a, b]) => Math.hypot(a - x, b - y) > 62 && Math.hypot(a - x, b - y + 45) > 58)) && lampes.every(([a, b]) => Math.hypot(a - x, b - y) > 85) && lieux.every((l) => Math.hypot(l.x - x, (l.y - 60 - y) * 1.25) > 330) &&
     ((x - LAC.x) / (LAC.rx + 45)) ** 2 + ((y - LAC.y) / (LAC.ry + 45)) ** 2 > 1 && !(Math.abs(x - 1300) < 340 && y > 220 && y < 730) && Math.hypot(x - 1300, y - 960) > 190 && Math.hypot(x - BUREAU.x, y - BUREAU.y) > 110 && Math.hypot(x - NUAGE.x, y - NUAGE.y) > 300 && !(x < 480 && Math.abs(y - 1282) < 45);
   // bande : largeur boisée au bord du monde ; part : densité ailleurs
   outils.semer = (max, bande, part, f) => { for (let i = 0, n = 0; i < 5000 && n < max; i++) { const x = alea(10, L - 10), y = alea(30, H - 10), bord = Math.min(x, L - x, y, H - y); if ((bord < bande || (alea() < part && (bande || bord > 190))) && libre(x, y)) { const s = alea(0.85, 1.4); n++; poser(y, () => f(x, y, s)); } } };

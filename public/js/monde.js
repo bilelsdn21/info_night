@@ -1,6 +1,6 @@
 // Le jeu : déplacement, lumière, lieux, souvenirs, anomalies.
 import { PHRASES, autres, rejoindre, renommer, parler, glisser } from "/js/ensemble.js";
-import { L, H, MUSEE, STATUE, BUREAU, LAC, HORLOGE, NUAGE, peindre, etat as etatDe } from "/js/decor.js";
+import { L, H, MUSEE, STATUE, BUREAU, LAC, HORLOGE, NUAGE, peindre } from "/js/decor.js";
 import { PAYSAGES } from "/js/paysages.js";
 import { ciel } from "/js/ciel.js";
 
@@ -19,7 +19,6 @@ const mondeDe = (an) => Math.min(3, Math.floor((an - 2006) / 10));
 const peints = [];
 let M = mondeDe(memo.lire("an", 2026)), pays = PAYSAGES[M], bascule = null;
 let { toile, lumieres, fenetres, moulins, chemins } = (peints[M] = peindre(monde.lieux, M));
-const etat = (l) => etatDe(l, M);
 function changerMonde(m) {
   if (m === M) return;
   const avant = toile; M = m; pays = PAYSAGES[m];
@@ -175,7 +174,7 @@ const paroles = () => {
   return [
     s ? `Les lumières qui flottent sont vos souvenirs. Il en reste ${monde.souvenirs.length - trouves.size}. Chacun rallume une fenêtre du musée.` : "Vous avez tout retrouvé. Regardez, le jour se lève.",
     a ? `Entre nous, quelque chose cloche ici. ${a.i}` : "Plus aucune anomalie. C'est presque inquiétant.",
-    "Chaque lieu vit à son époque. Les passants y changent d'allure. Vous, vous avez choisi votre année.",
+    "Vous avez choisi votre année, et le monde a suivi. Changez de personnage : ce sera le même endroit, dix ans plus tard.",
   ];
 };
 let tour = 0;
@@ -292,10 +291,7 @@ function avancer(dt, t) {
     if (Math.abs(dx) > 1) j.face = dx < 0 ? -1 : 1;
     j.pas += dt * 12;
   }
-  // l'époque des lieux proches déteint sur vous
-  let vise = profil.an;
-  if (M === 2) for (const l of monde.lieux) if (l.projet) vise += ((etat(l) === "passe" ? 2006 : 2046) - profil.an) * Math.min(1, Math.max(0, 1 - (Math.hypot(l.x - j.x, l.y - j.y) - 130) / 300));
-  j.annee += (vise - j.annee) * Math.min(1, dt * 4);
+  j.annee += (profil.an - j.annee) * Math.min(1, dt * 4);
   let p = null, dm = 105;
   for (const c of choses) { const e = Math.hypot(c.x - j.x, c.y - j.y) * (c.genre === "nuage" ? 0.33 : 1); if (e < dm) { dm = e; p = c; } }
   if (p !== pres) { pres = p; $("invite").hidden = !p; if (p) { $("i-nom").textContent = p.nom; $("i-sous").textContent = p.sous || ""; $("i-verbe").textContent = p.verbe; } }
@@ -312,7 +308,7 @@ cam.x = j.x - vw / 2; cam.y = j.y - vh / 2; borner();
 const r = (c, x, y, w, h, q = 0) => { g.fillStyle = c; g.beginPath(); g.roundRect(x, y, w, h, q); g.fill(); };
 const o = (c, x, y, a, b = a) => { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, a, b, 0, 0, 7); g.fill(); };
 const ligne = (c, w, ...p) => { g.strokeStyle = c; g.lineWidth = w; g.lineCap = "round"; g.beginPath(); p.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke(); };
-const epoqueEn = (x, y) => { let a = 2010 + M * 10 + (M === 3 ? 6 : 0); if (M === 2) for (const l of monde.lieux) if (l.projet && Math.hypot(l.x - x, l.y - y) < 290) a = etat(l) === "passe" ? 2006 : 2046; return a; };
+const epoqueDuMonde = () => [2010, 2020, 2030, 2046][M];
 function robot(t, p = { ...j, annee: profil.an, lanterne: true }) {
   const m = modeleDe(p.annee), s = p.bouge ? Math.sin(p.pas) : 0;
   g.save(); g.translate(p.x, p.y); if (p.tourne) { g.rotate(p.tourne); g.scale(p.taille, p.taille); } o("rgba(0,10,12,.45)", 0, 2, 17, 6); g.scale(p.face, 1); g.translate(0, p.bouge ? -Math.abs(s) * 3 : 0);
@@ -326,6 +322,7 @@ function monture(t, p) { // certains passants roulent : planche, trottinette, v�
   const c = p.coul; g.save(); g.translate(p.x, p.y); g.scale(p.face, 1);
   if (M === 0) { r("#7a4f2c", -22, -7, 44, 5); r("#222", -16, -3, 7, 7); r("#222", 9, -3, 7, 7); }
   else if (M === 3) { o("rgba(60,255,200,.4)", 0, 4, 25, 8); o("#fff", 0, -5, 24, 7); o(c, 0, -6, 15, 4); }
+  else if (M === 2) { r("#f1f8fb", -27, -20, 54, 19, 10); r("#6ff5e4", -20, -8, 40, 3); o("#16263f", -15, 0, 5, 3); o("#16263f", 15, 0, 5, 3); o("#fff3c0", 25, -12, 3); } // capsule sans chauffeur
   else { ligne("#dfe6f5", 5, [-18, -5], [20, -5], [26, -44]); ligne("#dfe6f5", 4, [19, -44], [29, -45]); o("#0c0e1c", -18, -1, 6); o("#0c0e1c", 22, -1, 6); o("#fff3c0", 28, -38, 4); }
   g.restore();
 }
@@ -349,7 +346,7 @@ function bulle(t, x, y) {
   g.fillStyle = "#0c1c26"; l.forEach((s, i) => g.fillText(s, x, y - h + 7 + 16 * K + i * 20 * K));
 }
 function dessinerTrain(t) { // il arrive, attend, repart. Comme tout le monde à la Gare
-  const l = monde.lieux.find((l) => l.id === "gare"), e = etat(l); if (e === "vide") return null;
+  const l = monde.lieux.find((l) => l.id === "gare"), e = pays.natif;
   const u = calme ? 9 : (t / 1000) % 24, fr = (v) => 1 - (1 - v) ** 3, x = u < 6 ? -330 + 600 * fr(u / 6) : u < 13 ? 270 : u < 19 ? 270 - 600 * ((u - 13) / 6) ** 3 : null;
   if (x === null) return null;
   const p = e === "passe", v = e === "ville", y = l.y - 24 + (p ? 32 : 22 + (calme ? 0 : Math.sin(t / 300) * 2));
@@ -358,8 +355,8 @@ function dessinerTrain(t) { // il arrive, attend, repart. Comme tout le monde à
 }
 function ambiance(t, lueur) { // dessiné en lumière
   for (const l of monde.lieux) {
-    if (etat(l) === "vide" || calme || M === 0 || M === 3) continue; // pas de projecteurs en plein jour
-    const c = { passe: "255,200,130", ville: "255,130,200", futur: "150,255,220" }[etat(l)];
+    if (calme || M === 0 || M === 3) continue; // pas de projecteurs en plein jour
+    const c = { passe: "255,200,130", ville: "255,130,200", proche: "140,235,255", futur: "150,255,220" }[pays.natif];
     const faisceau = (x, y, a, long, large) => { const X = x + Math.cos(a) * long, Y = y + Math.sin(a) * long, d = g.createLinearGradient(x, y, X, Y); d.addColorStop(0, `rgba(${c},.4)`); d.addColorStop(1, `rgba(${c},0)`); g.fillStyle = d; g.beginPath(); g.moveTo(x, y); g.lineTo(X - Math.sin(a) * large, Y + Math.cos(a) * large); g.lineTo(X + Math.sin(a) * large, Y - Math.cos(a) * large); g.fill(); };
     if (l.id === "theatre") for (const k of [-1, 1]) faisceau(l.x + k * 135, l.y - 130, -1.57 + k * (0.15 + 0.5 * Math.sin(t / 1700 + k)), 380, 55);
     if (l.id === "observatoire") faisceau(l.x + 62, l.y - 200, t / 2600, 460, 60);
@@ -371,7 +368,7 @@ function ambiance(t, lueur) { // dessiné en lumière
 }
 function nuage(t) {
   const v = calme ? 0 : t / 1000, proche = Math.max(0, 1 - Math.hypot(j.x - NUAGE.x, j.y - NUAGE.y) / 680);
-  if (!calme && M) for (let i = 0; i < 9; i++) { g.globalAlpha = 0.07; const x = ((i * 397 + t * 0.012 * (1 + (i % 3) * 0.4)) % (L + 900)) - 450; g.drawImage(BRUME, x - 330, 150 + i * 190, 660, 190); } // la brume qui traverse le monde
+  if (!calme && M === 1) for (let i = 0; i < 9; i++) { g.globalAlpha = 0.07; const x = ((i * 397 + t * 0.012 * (1 + (i % 3) * 0.4)) % (L + 900)) - 450; g.drawImage(BRUME, x - 330, 150 + i * 190, 660, 190); } // la brume qui traverse le monde
   for (let i = 0; i < 72; i++) {
     const anneau = (i % 18) / 18, a = i * 2.399 + v * (0.75 - anneau * 0.55), R = 55 + anneau * 285, q = 250 - anneau * 70 + Math.sin(v * 1.4 + i) * 20;
     g.globalAlpha = (apaise ? 0.3 : 0.62) + 0.1 * Math.sin(v + i); g.drawImage(DUVETS[i % 3], NUAGE.x + Math.cos(a) * R - q / 2, NUAGE.y - 14 + Math.sin(a) * R * 0.6 - q / 2, q, q);
@@ -395,7 +392,7 @@ function dessiner(t) {
   if (bascule) { fond(bascule.toile); g.save(); g.beginPath(); g.arc(j.x, j.y, ub * ub * Math.hypot(vw, vh), 0, 7); g.clip(); fond(toile); g.restore(); } else fond(toile);
   for (const f of fenetres) {
     if (f.ecran) { // l'écran du cinéma
-      const c = f.ecran === "passe" ? ["#e7d3a8", "#b98a5e", "#7c9a8a"] : f.ecran === "ville" ? ["#ff5fa8", "#5fe3ff", "#ffd35f"] : ["#bff3ff", "#7fd8c8", "#f6b7a0"], k = calme ? 0 : Math.floor(t / 900);
+      const c = f.ecran === "passe" ? ["#e7d3a8", "#b98a5e", "#7c9a8a"] : f.ecran === "proche" ? ["#6ff5e4", "#8fa8ff", "#f6d9ff"] : f.ecran === "ville" ? ["#ff5fa8", "#5fe3ff", "#ffd35f"] : ["#bff3ff", "#7fd8c8", "#f6b7a0"], k = calme ? 0 : Math.floor(t / 900);
       for (let i = 0; i < 3; i++) r(c[(i + k) % 3], f.x + 18 + i * 98, f.y + 20 + ((i * 37 + k * 23) % 50), 84, 70, 6);
     } else if (!f.seuil || f.seuil <= trouves.size) r(`rgba(${f.c},.95)`, f.x, f.y, f.w, f.h, 2);
   }
@@ -409,7 +406,7 @@ function dessiner(t) {
   if (!calme) for (let k = 0; k < 12; k++) { const u = (t / 5200 + k / 12) % 1; g.globalAlpha = Math.sin(u * 3.14); o(["#e0894a", "#d9b24f", "#b9553d"][k % 3], 1640 + Math.sin(u * 9 + k) * 34, 1095 - u * 125, 5, 3); } g.globalAlpha = 1;
   chat(t);
   const train = dessinerTrain(t);
-  passants.forEach((p, i) => { if (i > 4) monture(t, p); robot(t, { ...p, y: p.y - (i > 4 ? 7 : 0), bouge: !p.arret && i < 5, annee: epoqueEn(p.x, p.y) }); });
+  passants.forEach((p, i) => { if (i > 4) monture(t, p); robot(t, { ...p, y: p.y - (i > 4 ? 7 : 0), bouge: !p.arret && i < 5, annee: epoqueDuMonde() }); });
   // gardienne
   { const { x, y } = gardienne; o("rgba(0,10,12,.4)", x, y + 2, 15, 5); r("#24405e", x - 12, y - 42, 24, 42, [10, 10, 4, 4]); o("#b9805c", x, y - 50, 9); r("#18293d", x - 11, y - 61, 22, 8, 3); o("#fff3c9", x - 17, y - 26, 5); }
 
@@ -434,7 +431,7 @@ function dessiner(t) {
   g.globalCompositeOperation = "lighter"; ambiance(t, lueur); lueur(j.x + 22 * j.face, j.y - 36, 34, "255,225,160", 0.5); g.globalCompositeOperation = "source-over";
   { const d = g.createRadialGradient(1880, 778, 0, 1880, 778, 62); d.addColorStop(0, "rgba(0,4,8,.9)"); d.addColorStop(0.5, "rgba(0,4,8,.6)"); d.addColorStop(1, "rgba(0,4,8,0)"); g.fillStyle = d; g.fillRect(1765, 665, 230, 230); }
   if (part) { const d = g.createLinearGradient(0, cam.y + vh, 0, cam.y); d.addColorStop(0, `rgba(255,150,95,${0.16 * part})`); d.addColorStop(1, "rgba(255,200,150,0)"); g.fillStyle = d; g.fillRect(cam.x, cam.y, vw, vh); }
-  ciel(M, g, t, { x: cam.x, y: cam.y, w: vw, h: vh }, { lieux: monde.lieux, L, H, moulins }, calme);
+  ciel(M, g, t, { x: cam.x, y: cam.y, w: vw, h: vh }, { lieux: monde.lieux, L, H, moulins, an: profil.an }, calme);
   nuage(t);
   // souvenirs
   for (const m of monde.souvenirs) if (!trouves.has(m.id)) {
@@ -447,7 +444,7 @@ function dessiner(t) {
   if (autres.size && !chute) texte(`${profil.nom}, ${profil.an}`, j.x, j.y + 24, 15);
   if (t - monMotA < 4500) bulle(monMot, j.x, j.y - 82);
   for (const p of passants) if (p.arret) bulle(p.dit, p.x, p.y - 82);
-  for (const c of choses) if (c !== pres && (c.genre === "lieu" || c.genre === "nuage" || c.genre === "musee" || c.genre === "bureau")) texte(c.nom, c.x, c.y + 44, 17);
+  for (const c of choses) if (c !== pres && (c.genre === "lieu" || c.genre === "nuage" || c.genre === "musee" || c.genre === "bureau")) { texte(c.nom, c.x, c.y + 44, 17); if (c.projet) texte(c.projet.title, c.x, c.y + 64, 15, "#ffe27a"); }
   if (but) { const b = but.at(-1); g.strokeStyle = "#fff"; g.lineWidth = 2; g.beginPath(); g.ellipse(b.x, b.y, 15, 7, 0, 0, 7); g.stroke(); }
 }
 
