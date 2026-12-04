@@ -217,22 +217,22 @@ export function verdict(suspicion, allSignals) {
   if (suspicion >= 70) {
     level = "machine";
     title = "To IA or not to BE : Machine démasquée";
-    summary = "Trop d'indices convergent vers une IA : structure, formules ou copier-coller. Pas de badge aujourd'hui. Continue ta visite, je te surveille du coin de l'œil. Rejoue et sois toi-même.";
+    summary = "Trop d'indices convergent vers une IA : structure, formules ou copier-coller. La dernière porte reste fermée. Rejoue, et sois toi-même.";
     doubt = "Je peux me tromper : un humain très appliqué ou pressé peut déclencher ces mêmes signaux.";
   } else if (suspicion >= 58) {
     level = "probable-machine";
     title = "To IA or not to BE : Probablement une machine";
-    summary = "La balance penche côté IA, sans preuve absolue. Le badge reste dans mon tiroir : rejoue pour me convaincre.";
+    summary = "La balance penche côté IA, sans preuve absolue. Je t'ouvre quand même la dernière porte, mais sans badge. Rejoue pour me convaincre.";
     doubt = "Peu d'indices suffisent parfois à faire monter le score : marge d'erreur réelle.";
   } else if (suspicion > 42) {
     level = "doute";
     title = "To IA or not to BE : Je ne tranche pas";
-    summary = "Indices humains et signaux machine s'équilibrent. Je préfère assumer mon doute plutôt que deviner : le badge attendra, rejoue pour me départager.";
+    summary = "Indices humains et signaux machine s'équilibrent. Je préfère assumer mon doute plutôt que deviner : je t'ouvre la dernière porte, et le badge attendra.";
     doubt = "Score proche de la neutralité : impossible de conclure avec sérieux.";
   } else if (suspicion > 24) {
     level = "probable-humain";
     title = "To IA or not to BE : Probablement un humain";
-    summary = "Ton naturel et tes détails pèsent plus lourd que mes soupçons. Voici ton badge « Certifié humain », et un robot plus rapide. Ne le dis pas aux machines.";
+    summary = "Ton naturel et tes détails pèsent plus lourd que mes soupçons. La dernière porte est ouverte, voici ton badge « Certifié humain » et un robot plus rapide.";
     doubt = "Une IA entraînée à imiter un ton relâché pourrait encore me bluffer.";
   } else {
     level = "humain";

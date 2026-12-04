@@ -52,3 +52,10 @@ body:not(.pret)::after { content: "Le musée ouvre ses portes…"; position: fix
 #badge { display: inline-flex; align-items: center; padding: 0 .9rem; border-radius: 99px; background: #17703a !important; color: #fff !important; font-weight: 700; }
 #badge[hidden] { display: none !important; }
 @media (max-width: 700px) { #croix { bottom: 9.2rem; } .visite:has(.owl:not(.closed)) #croix { visibility: hidden; } }
+
+#portes { display: inline-flex; align-items: center; min-height: 44px; padding: 0 1rem; font-weight: 700; }
+#porte-dit { position: fixed; z-index: 4; left: 50%; top: 34%; translate: -50% 0; margin: 0; padding: .8rem 1.8rem; border: 3px solid #17202a; border-radius: 99px; background: #ffd83d; color: #17202a; font: 800 clamp(1.1rem, 3vw, 1.7rem)/1.2 system-ui, sans-serif; text-align: center; opacity: 0; pointer-events: none; transition: opacity .4s; }
+#porte-dit.vu { opacity: 1; }
+.suite { align-self: center; padding: .6rem 1.2rem; border: 2px solid var(--bord); border-radius: 99px; font-weight: 700; }
+.suite:hover { background: var(--sol); }
+@media (max-width: 640px) { #ouvrir-visites { display: none; } #portes { padding: 0 .7rem; font-size: .9rem !important; } }

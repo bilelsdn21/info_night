@@ -3,7 +3,7 @@ const $ = (id) => document.getElementById(id);
 export function guide({ choses, peint, aller, L, H, moi, memo }) {
   const el = (n, p = {}, ...k) => { const e = Object.assign(document.createElement(n), p); e.append(...k); return e; };
   const DITS = {
-    musee: ["To IA or not to BE", "Un musée en 3D à travers 40 ans. Archibald, le hibou détective, vous soupçonne d'être une IA.", "/c/musee/"],
+    musee: ["To IA or not to BE", "Un musée en 3D à travers 40 ans. Un hibou détective garde les portes : prouvez que vous n'êtes pas une IA.", "/c/musee/"],
     nuage: ["Musée 2046", "Une enquête : huit archives d'un musée ont été modifiées. Trouvez-les.", "/c/bug-dans-la-matrice/"],
     arcade: ["", "Un casse-briques à travers 40 ans d'inventions. Quatre thèmes à débloquer."],
     theatre: ["", "La vie d'un compte au travail, de l'arrivée au départ. Jouez les quatre rôles."],

@@ -21,7 +21,7 @@ function mount() {
   root.innerHTML = `
     <button type="button" class="owl-launcher" id="owl-open" aria-controls="owl" hidden>
       <span class="ico" aria-hidden="true">🦉</span>
-      <span><b>Interrogatoire</b><small>Prouve que tu es humain</small></span>
+      <span><b>Archibald</b><small>Il garde les portes du temps</small></span>
     </button>
     <section class="owl closed" id="owl" role="complementary" aria-label="Interrogatoire d'Archibald, le hibou détective" inert>
       <header class="owl-head">
@@ -51,7 +51,7 @@ function mount() {
   document.body.append(...root.children);
   bind();
   start(true);
-  if (innerWidth > 700 && !connu()) openPanel(false); else $("owl-open").hidden = false;
+  $("owl-open").hidden = false;
 }
 
 // ---------- affichage ----------
@@ -92,7 +92,7 @@ function fit() { const t = $("owl-text"); t.style.height = "auto"; t.style.heigh
 
 // ---------- déroulé ----------
 // un visiteur déjà reconnu humain n'est pas interrogé à chaque visite
-const connu = () => { try { return localStorage.getItem("archibald") === "humain"; } catch { return false; } };
+const connu = () => { try { return !!localStorage.getItem("archibald.portes"); } catch { return false; } };
 function start(arrivee) {
   Object.assign(state, { turn: 0, signals: [], answers: [], finished: false, busy: false, pasted: false });
   $("owl-log").replaceChildren();
@@ -100,10 +100,29 @@ function start(arrivee) {
   setProgress(); lock(false);
   setSuspicion(START_SUSPICION, "Détective, très méfiant");
   if (arrivee !== true || !connu()) dispatchEvent(new CustomEvent("archibald:verdict", { detail: { human: false } })); // (re)verrouille le musée
-  note(`Réponds toi-même, ou fais répondre une IA pour tenter de me tromper. Je te démasque en ${MAX_TURNS} questions.`);
-  sayOwl("", QUESTIONS[0]);
-  state.asked = Date.now();
+  note(`Réponds toi-même, ou fais répondre une IA pour tenter de me tromper. ${MAX_TURNS} questions, et je rends mon verdict.`);
+  attendre("Je garde les trois portes du temps. À chacune, deux questions. Avance, je t'y attends.");
 }
+
+// entre deux portes, il se tait : on marche. On peut aussi continuer sans bouger.
+function attendre(texte) {
+  state.attente = true; lock(true);
+  const b = el("button", { type: "button", className: "suite", textContent: "Répondre tout de suite" });
+  b.addEventListener("click", () => { interroger("Pressé ? Ça aussi, je le note."); $("owl-text").focus(); });
+  sayOwl("", texte); $("owl-log").append(b); scroll();
+}
+function interroger(intro) {
+  if (!state.attente || state.finished) return;
+  state.attente = false; document.querySelectorAll("#owl-log .suite").forEach((b) => b.remove());
+  sayOwl(intro, QUESTIONS[state.turn]); state.asked = Date.now(); lock(false);
+}
+// le robot bute sur une porte fermée
+addEventListener("archibald:halte", (e) => {
+  const { an, derniere } = e.detail;
+  if (state.finished) { start(); interroger(`Encore toi, devant la porte de ${an}. On reprend depuis le début.`); }
+  else interroger(derniere ? `Halte ! Dernière porte, celle de ${an}. Après tes deux réponses, je tranche.` : `Halte ! Porte de ${an}. Deux réponses, et je t'ouvre.`);
+  openPanel(innerWidth > 700);
+});
 
 function send() {
   if (state.finished || state.busy) return;
@@ -127,7 +146,13 @@ function send() {
   const dots = typing();
   setTimeout(() => {
     dots.remove();
-    if (state.turn < MAX_TURNS) {
+    const porte = {}; // deux réponses : une porte s'ouvre (sauf la dernière, qui attend le verdict)
+    if (state.turn < MAX_TURNS && state.turn % 2 === 0) dispatchEvent(new CustomEvent("archibald:porte", { detail: porte }));
+    if (porte.ouverte) {
+      sayOwl("", pique);
+      attendre("Ça passe, pour cette fois. Je t'attends à la prochaine porte.");
+      document.activeElement?.blur(); clearTimeout(state.range); state.range = setTimeout(() => state.attente && closePanel(), 5200);
+    } else if (state.turn < MAX_TURNS) {
       sayOwl(pique, QUESTIONS[state.turn]);
       state.asked = Date.now();
       lock(false);
@@ -162,7 +187,6 @@ function conclude(lastPique) {
   log.scrollTop += card.getBoundingClientRect().top - log.getBoundingClientRect().top - 12; // titre du verdict en haut
   $("owl-status").textContent = v.title;
   const human = v.level === "humain" || v.level === "probable-humain"; // « doute » reste verrouillé
-  try { localStorage.setItem("archibald", human ? "humain" : ""); } catch {}
   dispatchEvent(new CustomEvent("archibald:verdict", { detail: { human, level: v.level, suspicion: state.suspicion } }));
 }
 
@@ -172,7 +196,7 @@ function openPanel(focus = true) {
   if (focus) $("owl-text").focus();
 }
 function closePanel() {
-  const p = $("owl"); p.classList.add("closed"); p.inert = true; $("owl-open").hidden = false; $("owl-open").focus(); dispatchEvent(new Event("archibald:panneau"));
+  const p = $("owl"); p.classList.add("closed"); p.inert = true; $("owl-open").hidden = false; dispatchEvent(new Event("archibald:panneau"));
 }
 
 function bind() {
@@ -189,7 +213,7 @@ function bind() {
   $("owl-close").addEventListener("click", closePanel);
   $("owl-quit").addEventListener("click", closePanel);
   $("owl-open").addEventListener("click", () => openPanel());
-  $("owl-restart").addEventListener("click", () => { start(); input.focus(); });
+  $("owl-restart").addEventListener("click", () => { dispatchEvent(new Event("archibald:fermer")); start(); });
 }
 
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount); else mount();

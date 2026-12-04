@@ -236,11 +236,38 @@ const touches = new Set();
 const DIR = { ArrowUp: [0, -1], KeyW: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1], ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0] };
 let anAffiche = 0;
 let but = null, proche = null, visite = null, modele = -1, saut = 1;
-// On visite librement. Archibald enquête à côté : s'il vous croit humain, vous gagnez un badge et un robot plus rapide.
-let humain = false; try { humain = localStorage.getItem("archibald") === "humain"; } catch {}
-const badge = () => { $("badge").hidden = !humain; };
-addEventListener("archibald:verdict", (e) => { humain = !!e.detail?.human; badge(); });
-badge();
+// Archibald garde les trois portes du temps. Deux réponses ouvrent une porte ; la dernière attend son verdict.
+const AN_PORTE = [2016, 2026, 2036];
+let humain = false, passe = false; try { const a = localStorage.getItem("archibald.portes"); passe = !!a; humain = a === "humain"; } catch {}
+const portes = AN_PORTE.map((an, k) => {
+  const t = toile(128, 256, (g) => { for (let x = 0; x < 4; x++) { const d = g.createLinearGradient(x * 32, 0, x * 32 + 32, 0); d.addColorStop(0, "rgba(255,255,255,0)"); d.addColorStop(0.5, "rgba(255,255,255,1)"); d.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = d; g.fillRect(x * 32, 0, 32, 256); } g.fillStyle = "rgba(255,255,255,.5)"; for (let y = 0; y < 256; y += 32) g.fillRect(0, y, 128, 3); }, 12, 1);
+  const v = new T.Mesh(new T.PlaneGeometry(72, 7), new T.MeshBasicMaterial({ map: t, color: ["#ff3f9a", "#6ff5e4", "#ff8fbd"][k], transparent: true, opacity: 0.9, side: T.DoubleSide, depthWrite: false }));
+  v.rotation.y = Math.PI / 2; v.position.set(BORNES[k + 1], 3.5, 6); scene.add(v);
+  return { an, x: BORNES[k + 1], v, t, ouverte: passe };
+});
+let devant = null; // la porte fermée contre laquelle on s'arrête
+function etatPortes() { const n = portes.filter((p) => p.ouverte).length; $("portes").textContent = n === 3 ? "Les 3 portes sont ouvertes" : `Portes du temps : ${n} sur 3`; $("badge").hidden = !humain; }
+function ouvrirPorte(p) { if (!p || p.ouverte) return; p.ouverte = true; devant = null; etatPortes(); const d = $("porte-dit"); d.textContent = `La porte de ${p.an} s'ouvre`; d.classList.add("vu"); setTimeout(() => d.classList.remove("vu"), 2600); }
+const plusProche = () => devant || portes.filter((p) => !p.ouverte).sort((a, b) => Math.abs(a.x - robot.position.x) - Math.abs(b.x - robot.position.x))[0];
+addEventListener("archibald:porte", (e) => { if (portes.filter((p) => !p.ouverte).length > 1) { ouvrirPorte(plusProche()); e.detail.ouverte = true; } });
+addEventListener("archibald:fermer", () => { portes.forEach((p) => (p.ouverte = false)); humain = false; devant = null; try { localStorage.removeItem("archibald.portes"); } catch {} etatPortes(); }); // tout recommencer
+addEventListener("archibald:verdict", (e) => {
+  if (!e.detail?.level) return;
+  humain = e.detail.human; if (e.detail.level !== "machine") { portes.forEach(ouvrirPorte); try { localStorage.setItem("archibald.portes", humain ? "humain" : "doute"); } catch {} }
+  etatPortes();
+});
+etatPortes();
+// on bute sur une porte fermée : Archibald arrive
+function buter(p, avantX) {
+  for (const d of p.x > avantX ? portes : [...portes].reverse()) {
+    if (d.ouverte) continue;
+    const s = avantX < d.x ? -1 : 1; if ((p.x - d.x) * s >= 1) continue;
+    p.x = d.x + s; but = null; visite = null; guide = null;
+    if (devant !== d) { devant = d; dispatchEvent(new CustomEvent("archibald:halte", { detail: { an: d.an, derniere: portes.filter((q) => !q.ouverte).length === 1 } })); }
+    return;
+  }
+  if (devant && Math.abs(p.x - devant.x) > 2.5) devant = null;
+}
 const ouvert = () => document.querySelector("dialog[open]");
 addEventListener("keydown", (e) => {
   if (ouvert() || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -387,13 +414,14 @@ function avancer(dt) {
   }
   const n = Math.hypot(dx, dz);
   if (!n) { robot.rotation.y *= 1 - Math.min(1, dt * 3); return false; } // à l'arrêt, il se tourne vers vous
-  const p = robot.position;
+  const p = robot.position, avantX = p.x;
   p.x = T.MathUtils.clamp(p.x + (dx / n) * vitesse * dt, -BORD.x, BORD.x);
   p.z = T.MathUtils.clamp(p.z + (dz / n) * vitesse * dt, BORD.zMin, BORD.zMax);
   for (const o of oeuvres) { // on contourne les socles
     const ex = p.x - o.x, ez = p.z - o.z, e = Math.hypot(ex, ez);
     if (e < 2.6) { const a = Math.atan2(ez, ex) + (but ? 0.06 : 0); p.x = o.x + Math.cos(a) * 2.6; p.z = o.z + Math.sin(a) * 2.6; }
   }
+  buter(p, avantX);
   const cap = Math.atan2(dx, dz) - robot.rotation.y;
   robot.rotation.y += Math.atan2(Math.sin(cap), Math.cos(cap)) * Math.min(1, dt * 10);
   return true;
@@ -439,6 +467,7 @@ function image(t) {
     camera.lookAt(regard);
     soleil.position.set(p.x - 14, 30, p.z + 12); soleil.target.position.set(p.x, 0, p.z - 4);
     animer(t);
+    for (const q of portes) { const o = q.ouverte ? 0 : 0.8 + 0.15 * Math.sin(t / 300); q.v.material.opacity += (o - q.v.material.opacity) * Math.min(1, dt * 3); q.v.visible = q.v.material.opacity > 0.02; if (!calme) q.t.offset.y = -t / 2600; }
     if (!ORIGINE) { habiller(p.x, dt); rendu.render(scene, camera); return requestAnimationFrame(image); }
     const [a, b] = an < 2026 ? [0, 1] : [1, 2];
     couleur.lerpColors(CIEL[a][1], CIEL[b][1], T.MathUtils.clamp((an - CIEL[a][0]) / 20, 0, 1));
@@ -451,4 +480,4 @@ modeles[2][1].visible = true;
 camera.lookAt(regard); rendu.render(scene, camera);
 requestAnimationFrame(image);
 document.body.classList.add("pret");
-window.Musee = { robot: robot.position, oeuvres, allerVoir: (id) => allerVoir(oeuvres.find((o) => o.id === id)) }; // pour les tests
+window.Musee = { portes, robot: robot.position, oeuvres, allerVoir: (id) => allerVoir(oeuvres.find((o) => o.id === id)) }; // pour les tests
