@@ -195,3 +195,4 @@ form small { font-weight: 400; color: var(--gris); }
 .boutons { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 #guide .actions { position: sticky; bottom: 0; margin-top: 0.6rem; padding: 0.8rem 0 1.2rem; background: inherit; }
 @media (max-width: 860px) { .g-deux, .etapes { grid-template-columns: 1fr; } .g-carte { position: relative; } .epingle:not(#persos button) { width: 34px; height: 34px; } #guide .actions .aide { display: none; } }
+.score { pointer-events: none; } /* on marche aussi en touchant derrière le score */
