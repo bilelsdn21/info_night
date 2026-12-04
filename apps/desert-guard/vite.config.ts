@@ -22,6 +22,7 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ["**/*.{js,css,html,jpg,png,svg}"],
+        globIgnores: ["**/intro.*"],
         navigateFallback: base + "index.html",
         navigateFallbackDenylist: [/^\/api\//],
         // Take control of the page on first visit, so the app works offline without a reload.

@@ -8,10 +8,34 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:wght@500;700;800&family=Fredoka:wght@500;600;700&family=Jersey+10&family=Quicksand:wght@600;700&display=swap">
 <script>/* le thème suit l'année choisie dans « Les Nuits de 2026 » */
 try{var a=Number(JSON.parse(localStorage.getItem("an")))||2026;document.documentElement.dataset.th=Math.max(0,Math.min(3,Math.floor((a-2006)/10)))}catch(e){document.documentElement.dataset.th=2}</script>
-  <script type="module" crossorigin src="/c/desert-guard/assets/index-B8bZ7DSN.js"></script>
+  <script type="module" crossorigin src="/c/desert-guard/assets/index-DRAFAJX0.js"></script>
   <link rel="stylesheet" crossorigin href="/c/desert-guard/assets/index-Dritr02S.css">
 <link rel="manifest" href="/c/desert-guard/manifest.webmanifest"></head>
 <body>
 <div id="root"></div>
+<!-- Le film d'ouverture : une fois par visite. L'application démarre quand il se termine (voir src/main.tsx). -->
+<style>
+#intro{position:fixed;inset:0;z-index:9000;background:#000;transition:opacity .6s}#intro.fin{opacity:0;pointer-events:none}
+#intro video{width:100%;height:100%;object-fit:cover;display:block}@media(orientation:portrait){#intro video{object-fit:contain}}
+#intro div{position:absolute;right:16px;bottom:16px;display:flex;gap:10px}
+#intro button{min-height:48px;padding:12px 20px;border:2px solid #fff;border-radius:99px;background:rgba(0,0,0,.65);color:#fff;font:700 16px system-ui,sans-serif;cursor:pointer}
+#intro button:focus-visible{outline:3px solid #ffd83d;outline-offset:3px}
+@media(max-width:560px){#intro div{bottom:84px;left:16px;right:16px;justify-content:flex-end;flex-wrap:wrap}}
+</style>
+<div id="intro" hidden role="region" aria-label="Film d'ouverture"><video playsinline preload="auto" poster="/c/desert-guard/intro.jpg"></video><div><button type="button" id="intro-son" hidden>Activer le son</button><button type="button" id="intro-passer">Passer le film</button></div></div>
+<script>
+window.__intro=new Promise(function(fini){
+  var b=document.getElementById("intro"),v=b.querySelector("video"),son=document.getElementById("intro-son"),vu=false,garde;
+  try{vu=sessionStorage.getItem("dg.intro")||location.hash.length>2||matchMedia("(prefers-reduced-motion: reduce)").matches||!navigator.onLine}catch(e){}
+  if(vu){b.remove();return fini()}
+  function fin(){if(!fini)return;clearTimeout(garde);try{sessionStorage.setItem("dg.intro","1")}catch(e){}v.pause();b.classList.add("fin");setTimeout(function(){b.remove()},650);removeEventListener("keydown",touche);fini();fini=null}
+  function touche(e){if(e.key==="Escape")fin()}
+  b.hidden=false;addEventListener("keydown",touche);document.getElementById("intro-passer").onclick=fin;v.onended=fin;v.onerror=fin;
+  v.onplaying=function(){clearTimeout(garde)};garde=setTimeout(fin,8000); // réseau trop lent : on n'attend pas
+  son.onclick=function(){v.muted=false;son.hidden=true};
+  v.src="/c/desert-guard/intro.mp4";
+  v.play().catch(function(e){if(!fini||e.name!=="NotAllowedError")return;v.muted=true;son.hidden=false;v.play().catch(fin)}); // sans le son si le navigateur l'exige
+});
+</script>
 </body>
 </html>

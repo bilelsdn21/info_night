@@ -34,4 +34,5 @@ if ("serviceWorker" in navigator) registerSW({
   }
 });
 
-createRoot(document.getElementById("root")!).render(<StrictMode><App /></StrictMode>);
+// the opening film plays first (index.html); the app appears when it ends or is skipped
+void ((window as any).__intro ?? Promise.resolve()).then(() => createRoot(document.getElementById("root")!).render(<StrictMode><App /></StrictMode>));
