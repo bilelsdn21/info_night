@@ -34,6 +34,6 @@
 :root:is([data-th="0"], [data-th="3"]) .owl { --o-red: #a82318; --o-green: #146b3c; --o-amber: #7a5200; }
 :root:is([data-th="0"], [data-th="3"]) .verdict :is(h3) { color: var(--encre); }
 .verrou { z-index: 3; }
-@media (min-width: 901px) { .verrou { left: calc((100vw - 430px) / 2) !important; max-width: calc(100vw - 480px) !important; } }
+@media (min-width: 901px) { .verrou { bottom: 11.5rem !important; left: calc((100vw - 430px) / 2) !important; max-width: calc(100vw - 480px) !important; } }
 @media (max-width: 900px) { .verrou { bottom: auto !important; top: 8.6rem; } }
 @media (max-width: 640px) { .verrou { top: 12.5rem; width: calc(100vw - 2rem); } #style { display: none; } .enseigne { font-size: 1.05rem; } .bandeau { gap: 0.4rem; } }
