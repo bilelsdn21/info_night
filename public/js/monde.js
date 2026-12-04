@@ -4,6 +4,7 @@ import { L, H, MUSEE, STATUE, BUREAU, LAC, HORLOGE, NUAGE, peindre } from "/js/d
 import { PAYSAGES } from "/js/paysages.js";
 import { ciel } from "/js/ciel.js";
 import { demo } from "/js/arcade.js";
+import { sableMouvant, ventDesert } from "/js/desert.js";
 
 const $ = (id) => document.getElementById(id);
 const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -19,11 +20,11 @@ await document.fonts.load('600 20px "Lexend"').catch(() => {});
 const mondeDe = (an) => Math.min(3, Math.floor((an - 2006) / 10));
 const peints = [];
 let M = mondeDe(memo.lire("an", 2026)), pays = PAYSAGES[M], bascule = null;
-let { toile, lumieres, fenetres, moulins, chemins } = (peints[M] = peindre(monde.lieux, M));
+let { toile, lumieres, fenetres, moulins, chemins, masque } = (peints[M] = peindre(monde.lieux, M));
 function changerMonde(m) {
   if (m === M) return;
   const avant = toile; M = m; pays = PAYSAGES[m];
-  ({ toile, lumieres, fenetres, moulins } = peints[m] ||= peindre(monde.lieux, m));
+  ({ toile, lumieres, fenetres, moulins, masque } = peints[m] ||= peindre(monde.lieux, m));
   if (!calme) bascule = { toile: avant, t: performance.now() }; // le nouveau monde s'étend en cercle autour de vous
 }
 
@@ -390,7 +391,7 @@ function dessiner(t) {
   const repere = () => g.setTransform(s, 0, 0, s, -cam.x * s, -cam.y * s);
   repere(); const fond = (f) => g.drawImage(f, cam.x, cam.y, vw, vh, cam.x, cam.y, vw, vh);
   const ub = bascule ? Math.max(0, t - bascule.t) / 1100 : 1; if (ub >= 1) bascule = null;
-  if (bascule) { fond(bascule.toile); g.save(); g.beginPath(); g.arc(j.x, j.y, ub * ub * Math.hypot(vw, vh), 0, 7); g.clip(); fond(toile); g.restore(); } else fond(toile);
+  if (bascule) { fond(bascule.toile); g.save(); g.beginPath(); g.arc(j.x, j.y, ub * ub * Math.hypot(vw, vh), 0, 7); g.clip(); fond(toile); g.restore(); } else { fond(toile); sableMouvant(g, t, { x: cam.x, y: cam.y, w: vw, h: vh }, M, masque, calme); }
   for (const f of fenetres) {
     if (f.jeu) demo(g, f, calme ? 4000 : t);
     else if (f.ecran) { // l'écran du cinéma
@@ -433,6 +434,7 @@ function dessiner(t) {
   g.globalCompositeOperation = "lighter"; ambiance(t, lueur); lueur(j.x + 22 * j.face, j.y - 36, 34, "255,225,160", 0.5); g.globalCompositeOperation = "source-over";
   { const d = g.createRadialGradient(1880, 778, 0, 1880, 778, 62); d.addColorStop(0, "rgba(0,4,8,.9)"); d.addColorStop(0.5, "rgba(0,4,8,.6)"); d.addColorStop(1, "rgba(0,4,8,0)"); g.fillStyle = d; g.fillRect(1765, 665, 230, 230); }
   if (part) { const d = g.createLinearGradient(0, cam.y + vh, 0, cam.y); d.addColorStop(0, `rgba(255,150,95,${0.16 * part})`); d.addColorStop(1, "rgba(255,200,150,0)"); g.fillStyle = d; g.fillRect(cam.x, cam.y, vw, vh); }
+  ventDesert(g, t, { x: cam.x, y: cam.y, w: vw, h: vh }, M, calme);
   ciel(M, g, t, { x: cam.x, y: cam.y, w: vw, h: vh }, { lieux: monde.lieux, L, H, moulins, an: profil.an }, calme);
   nuage(t);
   // souvenirs

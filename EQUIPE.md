@@ -20,12 +20,11 @@ Un projet qui a besoin de son propre serveur se met en ligne à part : sur `/dep
 - [ ] Soupçonneux et taquin, jamais blessant ; il réagit à ce qu'on lui dit
 - [ ] Il justifie ses soupçons et reconnaît ses doutes (le jury répondra lui-même, puis avec une IA)
 
-## L'Observatoire : [Ctrl+Alt+Lab](https://www.nuitdelinfo.com/defis/01a21de8-b424-7777-ba0f-f255a4769b1a)
-Réservé aux équipes de sites situés en France.
-- [ ] Un objet avec un nom, ce qu'il mesure, où il est installé, son utilité pour le sujet national
-- [ ] Des données simulées crédibles : variations douces, bruit, pics, cycles
-- [ ] Un affichage qui se met à jour tout seul
-- [ ] Une réaction quand un seuil est dépassé, et un bouton « Simuler un dépassement »
+## L'Observatoire : survivre dans le désert
+Le désert est prêt autour du bâtiment, dans les quatre mondes (`public/js/desert.js`). Il manque l'application :
+- [ ] Elle s'ouvre dans le navigateur, et sa page principale s'appelle `index.html`
+- [ ] Textes en français, lisibles sur téléphone
+- [ ] Aucun fichier ne dépasse 25 Mo
 
 ## Le Cinéma : [TELEVORA](https://www.nuitdelinfo.com/defis/01a22291-f882-7510-9a40-87f00776c04f)
 - [ ] Une vidéo MP4 de 30 secondes, en 1920 × 1080 au moins, avec de l'animation 3D

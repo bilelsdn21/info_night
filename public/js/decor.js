@@ -1,5 +1,6 @@
 // Peint tout le décor d'un monde dans une grande image. Il y a quatre mondes, un par époque (voir paysages.js).
 import { PAYSAGES } from "/js/paysages.js";
+import { dansDesert, murs, solDesert, objetsDesert, relever } from "/js/desert.js";
 export const L = 2600, H = 1900;
 export const MUSEE = { x: 1300, y: 640 }, STATUE = { x: 1300, y: 960 }, BUREAU = { x: 960, y: 1400 };
 export const LAC = { x: 905, y: 1040, rx: 160, ry: 100 };
@@ -47,7 +48,7 @@ export function peindre(lieux, m) {
   ].map((c) => lisser(c));
   const ombre = (x, y, rx, ry = rx * 0.25) => rond("rgba(0,10,12,.4)", x, y, rx, ry);
   const outils = { g, alea, rect, poly, rond, trait, halo, lum, poser, ombre, lisser, chemins, moulins, L, H, LAC };
-  pays.sol(outils);
+  pays.sol(outils); solDesert(outils, m); const masquer = relever(toile);
 
 
   // ---------- briques de construction ----------
@@ -141,8 +142,9 @@ export function peindre(lieux, m) {
     });
   };
   for (const l of lieux) {
-    const e = pays.natif, P = EPOQUES[e];
+    const e = pays.natif, P = l.id === "observatoire" ? murs(m, EPOQUES[e]) : EPOQUES[e];
     poser(l.y, () => { BATIMENTS[l.id](l.x, l.y - 24, P, e, l.projet); });
+    if (l.id === "observatoire") { objetsDesert(outils, m); continue; } // lui, c'est le désert qui l'entoure
     // le mobilier de l'époque, autour
     for (const [dx, dy] of [[-250, 40], [250, 30], [-210, -130], [215, -125], [-120, 110], [135, 112]]) {
       const x = l.x + dx, y = l.y + dy;
@@ -184,12 +186,12 @@ export function peindre(lieux, m) {
   for (const [x, y] of lampes) poser(y, () => pays.lampe(outils, x, y));
 
   // ---------- ce qui pousse ----------
-  const libre = (x, y) => chemins.every((c) => c.every(([a, b]) => Math.hypot(a - x, b - y) > 62 && Math.hypot(a - x, b - y + 45) > 58)) && lampes.every(([a, b]) => Math.hypot(a - x, b - y) > 85) && lieux.every((l) => Math.hypot(l.x - x, (l.y - 60 - y) * 1.25) > 330) &&
+  const libre = (x, y) => dansDesert(x, y) > (x > 2300 ? 1.32 : 1.12) && chemins.every((c) => c.every(([a, b]) => Math.hypot(a - x, b - y) > 62 && Math.hypot(a - x, b - y + 45) > 58)) && lampes.every(([a, b]) => Math.hypot(a - x, b - y) > 85) && lieux.every((l) => Math.hypot(l.x - x, (l.y - 60 - y) * 1.25) > 330) &&
     ((x - LAC.x) / (LAC.rx + 45)) ** 2 + ((y - LAC.y) / (LAC.ry + 45)) ** 2 > 1 && !(Math.abs(x - 1300) < 340 && y > 220 && y < 730) && Math.hypot(x - 1300, y - 960) > 190 && Math.hypot(x - BUREAU.x, y - BUREAU.y) > 110 && Math.hypot(x - NUAGE.x, y - NUAGE.y) > 300 && !(x < 480 && Math.abs(y - 1282) < 45);
   // bande : largeur boisée au bord du monde ; part : densité ailleurs
   outils.semer = (max, bande, part, f) => { for (let i = 0, n = 0; i < 5000 && n < max; i++) { const x = alea(10, L - 10), y = alea(30, H - 10), bord = Math.min(x, L - x, y, H - y); if ((bord < bande || (alea() < part && (bande || bord > 190))) && libre(x, y)) { const s = alea(0.85, 1.4); n++; poser(y, () => f(x, y, s)); } } };
   pays.nature(outils);
 
   objets.sort((a, b) => a[0] - b[0]).forEach(([, f]) => f());
-  return { toile, lumieres, fenetres, chemins, moulins };
+  return { toile, lumieres, fenetres, chemins, moulins, masque: masquer() };
 }
