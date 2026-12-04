@@ -117,18 +117,18 @@ const AB = window.AB = {
   // appelé quand une partie commence
   jouer() {
     if (gagnes.has(ici)) return; gagnes.add(ici); try { localStorage.setItem('themes', JSON.stringify([...gagnes])); } catch {}
-    const e = document.getElementById('gain'); e.textContent = gagnes.size === 4 ? `${M[ici].nom} unlocked. All 4 worlds found: the MULTIVERSE is open!` : `Theme unlocked: ${M[ici].nom} · ${gagnes.size}/4`;
+    const e = document.getElementById('gain'); e.textContent = gagnes.size === 4 ? `${M[ici].nom} débloqué. 4 mondes sur 4 : le MULTIVERS s’ouvre !` : `Thème débloqué : ${M[ici].nom} · ${gagnes.size}/4`;
     setTimeout(() => (e.textContent = ''), 4500); return true;
   },
   menu() {
-    const b = (c, n, s) => `<button class="th${ouvert(c) ? '' : ' lk'}" data-c="${c}" aria-pressed="${c === choix}">${n}<small>${ouvert(c) ? s : 'locked'}</small></button>`;
-    return `<div class="ths" role="group" aria-label="Theme">${b('o', 'ORIGINAL', 'the first look')}${M.map((m, i) => b(i, m.nom, m.ans)).join('')}${b('m', 'MULTIVERSE', 'all 4 worlds')}</div><p id="thd" role="status">${gagnes.has(ici) ? `${gagnes.size} of 4 themes unlocked.` : `You are in the ${M[ici].nom} world. Press START to unlock its theme.`}</p>`;
+    const b = (c, n, s) => `<button class="th${ouvert(c) ? '' : ' lk'}" data-c="${c}" aria-pressed="${c === choix}">${n}<small>${ouvert(c) ? s : 'verrouillé'}</small></button>`;
+    return `<div class="ths" role="group" aria-label="Thème">${b('o', 'ORIGINAL', 'le premier style')}${M.map((m, i) => b(i, m.nom, m.ans)).join('')}${b('m', 'MULTIVERS', 'les 4 mondes')}</div><p id="thd" role="status">${gagnes.has(ici) ? `Thèmes débloqués : ${gagnes.size} sur 4.` : `Vous êtes dans le monde de ${M[ici].nom}. Jouez pour débloquer son thème.`}</p>`;
   },
   brancher(rafraichir) {
     document.querySelectorAll('.th').forEach((e) => (e.onclick = () => {
       const c = e.dataset.c > '' && M[e.dataset.c] ? +e.dataset.c : e.dataset.c;
       if (ouvert(c)) { AB.choisir(c); rafraichir(); document.querySelector(`.th[data-c="${c}"]`)?.focus(); }
-      else document.getElementById('thd').textContent = c === 'm' ? `Play in all 4 worlds to open the Multiverse (${gagnes.size}/4).` : `Choose a year between ${M[c].ans.replace('–', ' and ')} in the open world, then play here again.`;
+      else document.getElementById('thd').textContent = c === 'm' ? `Jouez dans les 4 mondes pour ouvrir le Multivers (${gagnes.size}/4).` : `Choisissez une année entre ${M[c].ans.replace('–', ' et ')} dans le monde ouvert, puis revenez jouer ici.`;
     }));
   },
 };
