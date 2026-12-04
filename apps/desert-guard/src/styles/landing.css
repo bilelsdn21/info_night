@@ -1,0 +1,176 @@
+/* Landing page: HUD (head-up display) of the explorer's connected equipment.
+   Reuses the site's variables; only .hud-* classes plus the sidebar home entries. */
+
+/* Sidebar logo doubles as the "home" button: same look as the original .brand block */
+.brand-home{width:100%;background:none;border:0;border-bottom:1px solid var(--line);color:inherit;font:inherit;text-align:left;cursor:pointer;border-radius:0}
+.brand-home:hover .logo{box-shadow:0 0 30px color-mix(in srgb, var(--gold) 46.7%, transparent)}
+/* Sidebar "Accueil" entry, set apart from the module list */
+.nav .nav-home{color:var(--gold);margin-bottom:8px;position:relative}
+.nav .nav-home::after{content:"";position:absolute;left:10px;right:10px;bottom:-5px;border-bottom:1px solid var(--line)}
+
+.hud{--cy:var(--cyan);--mono:"JetBrains Mono","Cascadia Mono",Consolas,"Courier New",monospace;
+  position:relative;min-height:100vh;display:flex;flex-direction:column;overflow:hidden;color:var(--text);
+  background:radial-gradient(ellipse at 50% 42%,color-mix(in srgb, var(--text) 8%, var(--fond)) 0%,var(--fond) 58%,var(--fond) 100%)}
+.hud button{font-family:inherit;cursor:pointer}
+.hud-grid{position:absolute;inset:0;pointer-events:none;opacity:.35;
+  background-image:linear-gradient(color-mix(in srgb, var(--cyan) 7.1%, transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb, var(--cyan) 7.1%, transparent) 1px,transparent 1px);background-size:44px 44px;
+  mask-image:radial-gradient(ellipse at center,#000 35%,transparent 80%)}
+.hud-scan{position:absolute;inset:0;pointer-events:none;z-index:3;background:repeating-linear-gradient(0deg,color-mix(in srgb, var(--text) 2.4%, transparent) 0 1px,transparent 1px 3px)}
+.hud-corner{position:absolute;width:34px;height:34px;border:2px solid var(--gold);opacity:.75;z-index:2;pointer-events:none}
+.hud-corner.tl{top:12px;left:12px;border-right:0;border-bottom:0}.hud-corner.tr{top:12px;right:12px;border-left:0;border-bottom:0}
+.hud-corner.bl{bottom:12px;left:12px;border-right:0;border-top:0}.hud-corner.br{bottom:12px;right:12px;border-left:0;border-top:0}
+
+/* top status bar */
+.hud-top{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:22px clamp(18px,3vw,44px) 10px}
+.hud-brand{display:flex;align-items:center;gap:12px}
+.hud-brand .logo{width:42px;height:42px;font-size:21px}
+.hud-brand h1{margin:0;font-size:16px;letter-spacing:1.4px;font-style:italic}.hud-brand h1 span{color:var(--gold)}
+.hud-brand small{display:block;color:var(--muted);font-size:12.5px;letter-spacing:1.2px;text-transform:uppercase;margin-top:4px}
+.hud-status{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-family:var(--mono);font-size:13.5px}
+.hud-chip{padding:5px 9px;border:1px solid var(--line);border-radius:4px;letter-spacing:.6px;color:var(--muted)}
+.hud-chip.ok{color:var(--green);border-color:color-mix(in srgb, var(--green) 33.3%, transparent)}.hud-chip.warn{color:var(--orange);border-color:color-mix(in srgb, var(--orange) 40%, transparent)}.hud-chip.bad{color:var(--red);border-color:color-mix(in srgb, var(--red) 40%, transparent)}
+.hud-clock{color:var(--gold2);letter-spacing:1px;min-width:64px}
+
+/* main: callouts | scene | callouts */
+.hud-main{position:relative;z-index:1;flex:1;display:grid;grid-template-columns:minmax(230px,300px) minmax(0,1fr) minmax(230px,300px);gap:clamp(10px,2vw,28px);align-items:center;padding:0 clamp(18px,3vw,44px)}
+.hud-col{display:flex;flex-direction:column;gap:12px;min-width:0}
+.hud-label{margin:0 0 2px;font-family:var(--mono);font-size:12.5px;letter-spacing:2.6px;color:var(--cy);font-weight:600}
+.hud-center{position:relative;min-width:0;display:flex;flex-direction:column;align-items:center}
+.hud-scene{width:100%;max-width:min(620px,calc(100vh - 250px));min-width:260px;height:auto;display:block;overflow:visible}
+
+/* device read-out panels */
+.hud-callout{position:relative;display:flex;flex-direction:column;gap:7px;text-align:left;padding:12px 14px 11px;color:var(--text);
+  background:linear-gradient(135deg,color-mix(in srgb, color-mix(in srgb, var(--text) 7%, var(--fond)) 93.3%, transparent),color-mix(in srgb, var(--fond) 86.7%, transparent));border:1px solid color-mix(in srgb, var(--cyan) 26.7%, transparent);transition:.2s;min-width:0;
+  clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
+.hud-callout::before{content:"";position:absolute;top:0;bottom:0;width:3px;background:var(--cy);opacity:.7}
+.hud-callout.left::before{right:0}.hud-callout.right::before{left:0}
+.hud-callout.hot{border-color:var(--gold);background:linear-gradient(135deg,#2a230fee,color-mix(in srgb, var(--fond) 86.7%, transparent));box-shadow:0 0 24px color-mix(in srgb, var(--gold) 20%, transparent)}
+.hud-callout.hot::before{background:var(--gold);opacity:1}
+.hud-callout.dim{opacity:.5}
+.hud-callout-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.hud-callout-head b{font-size:15px;letter-spacing:.3px}
+.hud-link{display:flex;align-items:center;gap:5px;font-family:var(--mono);font-size:12px;letter-spacing:1.2px;color:var(--green)}
+.hud-link i{width:6px;height:6px;border-radius:50%;background:currentColor;box-shadow:0 0 8px currentColor;animation:hudBlink 1.8s infinite}
+.hud-code{font-family:var(--mono);font-size:12px;letter-spacing:1.4px;color:var(--muted)}
+.hud-values{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.hud-values span{display:flex;flex-direction:column;gap:1px}
+.hud-values em{font-style:normal;font-size:12px;letter-spacing:.8px;color:var(--muted);text-transform:uppercase}
+.hud-values b{font-family:var(--mono);font-size:16px;color:var(--gold2);font-weight:600}
+.hud-bar{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;color:var(--muted)}
+.hud-bar em{font-style:normal;letter-spacing:.8px;text-transform:uppercase}
+.hud-bar>span{height:5px;background:color-mix(in srgb, var(--cyan) 12.2%, transparent);position:relative;overflow:hidden}
+.hud-bar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,var(--cy),var(--gold));transition:width .6s}
+.hud-bar b{color:var(--text);font-weight:600}
+
+/* telemetry + environment */
+.hud-panel{padding:11px 14px;border:1px solid var(--line);background:color-mix(in srgb, var(--fond) 70.2%, transparent)}
+.hud-tele{display:grid;grid-template-columns:auto auto auto 1fr;align-items:baseline;gap:6px}
+.hud-tele>span{color:var(--red);font-size:15px;animation:hudBeat 1s infinite}
+.hud-tele b{font-family:var(--mono);font-size:24px;color:var(--text)}
+.hud-tele em{font-style:normal;font-family:var(--mono);font-size:12.5px;color:var(--muted)}
+.hud-spark{width:100%;height:30px;align-self:center}
+.hud-spark polyline{fill:none;stroke:var(--red);stroke-width:1.6;vector-effect:non-scaling-stroke}
+.hud-env{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px}
+.hud-env span{display:flex;justify-content:space-between;gap:6px;font-size:13.5px}
+.hud-env em{font-style:normal;color:var(--muted)}.hud-env b{font-family:var(--mono);color:var(--gold2);font-weight:600}
+.hud-alert{margin:9px 0 0;font-family:var(--mono);font-size:12.5px;color:var(--orange);letter-spacing:.4px}
+.hud-alert.ok{color:var(--green)}.hud-alert.critical{color:var(--red)}
+
+/* bottom: command line, actions, module strip */
+.hud-bottom{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:13px;padding:6px clamp(18px,3vw,44px) 26px}
+.hud-cmd{margin:0;display:flex;align-items:center;gap:4px;font-family:var(--mono);font-size:13.5px;letter-spacing:1px;color:var(--green);max-width:100%}
+.hud-cmd span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.hud-caret{width:8px;height:14px;background:var(--green);animation:hudBlink 1s steps(1) infinite}
+.hud-actions{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.hud-btn{font-family:var(--mono)!important;letter-spacing:1.6px;text-transform:uppercase;font-size:14px;padding:13px 22px;color:var(--gold2);background:color-mix(in srgb, var(--fond) 80%, transparent);border:1px solid color-mix(in srgb, var(--gold) 60%, transparent);transition:.2s;
+  clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+.hud-btn:hover{background:color-mix(in srgb, var(--gold) 13.3%, transparent)}
+.hud-btn.primary{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#1b1404;border-color:var(--gold2);font-weight:700;box-shadow:0 0 30px color-mix(in srgb, var(--gold) 26.7%, transparent)}
+.hud-btn.primary:hover{filter:brightness(1.08)}
+.hud-btn.small{padding:7px 13px;font-size:13.5px}
+.hud-btn:disabled{opacity:.6;cursor:wait}
+.hud-modules{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;max-width:980px}
+.hud-module{display:flex;align-items:center;gap:6px;padding:6px 10px;font-size:13.5px;color:var(--muted);background:color-mix(in srgb, var(--fond) 60%, transparent);border:1px solid var(--line);border-radius:4px;transition:.2s}
+.hud-module span{color:var(--gold);font-size:15px}
+.hud-module:hover{color:var(--gold2);border-color:color-mix(in srgb, var(--gold) 53.3%, transparent)}
+.hud-foot{margin:0;font-size:12.5px;color:var(--muted);text-align:center}
+
+/* scene (SVG) */
+.hud-rings circle,.hud-rings path{fill:none;stroke:var(--cy);stroke-opacity:.35;stroke-width:1}
+.hud-rings .faint{stroke-dasharray:2 6}
+.hud-ticks line{stroke:var(--cy);stroke-opacity:.45;stroke-width:1}
+.hud-cardinals text{fill:var(--gold);font-family:var(--mono);font-size:15px;font-weight:700;text-anchor:middle}
+.hud-sweep{transform-origin:300px 300px;animation:hudSpin 6s linear infinite}
+.hud-leaders path{fill:none;stroke:var(--cy);stroke-opacity:.45;stroke-width:1.2;stroke-dasharray:4 5;animation:hudFlow 1.4s linear infinite}
+.hud-leaders path.on{stroke:var(--gold);stroke-opacity:1;stroke-width:1.8}
+.hud-leaders circle{fill:var(--cy)}
+.hud-part,.hud-body{stroke:var(--gold);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.hud-body{stroke-opacity:.45}
+.hud-part{cursor:pointer;transition:opacity .25s,filter .25s;stroke-opacity:.9}
+.hud-part.hot{filter:drop-shadow(0 0 10px color-mix(in srgb, var(--gold) 80%, transparent));stroke:var(--gold2);stroke-width:2.6}
+.hud-part.dim{opacity:.32}
+.hud-thin{stroke-width:1.2!important;stroke-opacity:.6;fill:none}
+.hud-solar{fill:color-mix(in srgb, var(--cyan) 20%, transparent);stroke:var(--cy)!important}
+.hud-water{fill:color-mix(in srgb, var(--cyan) 33.3%, transparent);stroke:var(--cy)!important}
+.hud-vent{stroke:var(--cy)!important;stroke-dasharray:3 4;fill:none}
+.hud-lens{fill:color-mix(in srgb, var(--cyan) 66.7%, transparent);stroke:var(--cy)!important;filter:drop-shadow(0 0 6px var(--cyan))}
+.hud-glint{stroke:var(--text)!important;stroke-width:1.6!important}
+.hud-screen{fill:var(--green);stroke:none!important}
+.hud-led{fill:var(--green);stroke:none!important;animation:hudBlink 1.8s infinite}
+.hud-eye{fill:var(--cy);stroke:none!important;animation:hudBlink 3.2s infinite}
+.hud-pulse{fill:none;stroke:var(--green)!important;stroke-width:1.4!important;transform-box:fill-box;transform-origin:center;animation:hudPulse 2.4s ease-out infinite}
+.hud-pulse.late{animation-delay:1.2s}
+.hud-orbit-path circle{fill:none;stroke:var(--gold);stroke-opacity:.25;stroke-dasharray:1 7}
+.hud-orbit{transform-origin:300px 300px;animation:hudSpin 40s linear infinite}
+.hud-upright{transform-box:fill-box;transform-origin:center;animation:hudSpin 40s linear infinite reverse}
+.hud-target{fill:color-mix(in srgb, var(--fond) 60%, transparent);stroke:var(--gold)!important;stroke-opacity:.5;stroke-dasharray:3 4}
+
+/* boot sequence (visual only: never blocks clicks) */
+.hud-boot{position:absolute;inset:0;z-index:4;pointer-events:none;display:flex;flex-direction:column;justify-content:center;gap:8px;padding:0 12vw;
+  background:var(--fond);font-family:var(--mono);font-size:15px;letter-spacing:1px;color:var(--green);animation:hudBootOut .5s ease 1.9s forwards}
+.hud-boot p{margin:0;opacity:0;animation:hudLine .2s ease forwards}
+.hud-boot p:first-child{color:var(--gold);opacity:1}
+.hud-boot b{color:var(--text)}
+.hud.booting .hud-reveal{opacity:0;animation:hudLine .6s ease 2.1s forwards}
+
+@keyframes hudSpin{to{transform:rotate(360deg)}}
+@keyframes hudFlow{to{stroke-dashoffset:-18}}
+@keyframes hudBlink{0%,100%{opacity:1}50%{opacity:.3}}
+@keyframes hudPulse{0%{opacity:.9;transform:scale(.6)}100%{opacity:0;transform:scale(1.3)}}
+@keyframes hudBeat{0%,100%{transform:scale(1)}15%{transform:scale(1.25)}30%{transform:scale(1)}}
+@keyframes hudLine{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@keyframes hudBootOut{to{opacity:0;visibility:hidden}}
+@media (prefers-reduced-motion:reduce){
+  .hud *{animation:none!important}
+  .hud .hud-reveal{opacity:1!important}
+}
+
+/* responsive */
+@media (max-width:1100px){
+  .hud-main{grid-template-columns:1fr 1fr;padding-top:8px}
+  .hud-center{grid-column:1/-1;grid-row:1}
+  .hud-scene{max-width:520px}
+  .hud-leaders{display:none}
+}
+@media (max-width:700px){
+  .hud-main{grid-template-columns:minmax(0,1fr)}
+  .hud-top{justify-content:center}
+  .hud-status{justify-content:center}
+  .hud-status .online{display:none}
+  .hud-module small{display:none}
+  .hud-module{padding:8px 10px}
+  .hud-btn{width:100%}
+  .hud-actions{width:100%}
+  .hud-corner{width:22px;height:22px}
+}
+
+/* Desert explorer: realistic materials, thin dark outlines; devices glow gold when pointed at */
+.hud-explorer .hud-part,.hud-explorer .hud-body{stroke:#1c140b;stroke-width:1.1;stroke-opacity:.75}
+.hud-explorer .hud-part.hot{stroke:#ffd078;stroke-width:1.6;stroke-opacity:1}
+.hud-strap{fill:none;stroke:#f6b94b!important;stroke-width:2!important;stroke-opacity:.7!important}
+.hud-zip{fill:none;stroke:#f6b94b!important;stroke-width:1.4!important;stroke-dasharray:2 2}
+.hud-tube{fill:none;stroke:var(--cy)!important;stroke-width:2.2!important;stroke-opacity:.9!important}
+.hud-ecg{fill:none;stroke:#07101f!important;stroke-width:1!important}
+.hud-crease,.hud-face{fill:none;stroke:#2a1d10!important;stroke-width:1!important;stroke-opacity:.5!important}
+.hud-sole{fill:none;stroke:#1a0f06!important;stroke-width:2.4!important;stroke-opacity:.9!important}
+.hud-weave{fill:none;stroke:#8a3b2a!important;stroke-width:1!important;stroke-opacity:.55!important;stroke-dasharray:3 2}

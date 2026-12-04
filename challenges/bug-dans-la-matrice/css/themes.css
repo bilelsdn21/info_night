@@ -82,3 +82,6 @@
 :root[data-th] .timeline-head { z-index: 250; }
 :root[data-th] .timeline-head__title { line-height: 1.1; }
 @media (min-width: 1000px) { .timeline-head { max-width: 290px; } .cloud { left: 250px; } }
+
+.village-link { background:#ffd83d!important;color:#17202a!important;border:3px solid #17202a!important;box-shadow:0 0 0 3px #fff,0 4px 14px rgba(0,0,0,.4)!important;border-radius:99px!important;font:800 17px/1.2 system-ui,sans-serif!important;padding:11px 18px!important;letter-spacing:0!important;text-decoration:none!important;text-shadow:none!important;opacity:1 }
+@media (max-width: 480px) { .village-link { font-size: 14px!important; padding: 9px 12px!important; } }

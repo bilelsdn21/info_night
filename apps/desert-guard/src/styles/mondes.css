@@ -1,0 +1,35 @@
+/* Un cockpit par monde. data-th vient de l'année où vit le visiteur (voir index.html). */
+:root{--fond:#07101f;--text:#eef3fb;--gold:#f6b94b;--gold2:#ffd078;--orange:#ff913d;--cyan:#35b9f5;--cyan2:#bdeaff;--green:#42d58a;--red:#ff6d71;--purple:#9b79ff;--sand:#C6AB80;
+ --bg:var(--fond);--panel:color-mix(in srgb,var(--text) 5%,var(--fond));--panel2:color-mix(in srgb,var(--text) 9%,var(--fond));--line:color-mix(in srgb,var(--text) 22%,transparent);--muted:color-mix(in srgb,var(--text) 72%,var(--fond));--shadow:0 14px 34px rgba(0,0,0,.28);--coin:13px;--police:Inter,"Segoe UI",Arial,sans-serif;--titre:var(--police);--surgold:#1b1404}
+/* 2006, l'été */
+:root[data-th="0"]{--fond:#fff3d0;--text:#2b1d12;--gold:#9a5a08;--gold2:#7c4304;--orange:#a84300;--cyan:#14508f;--cyan2:#14508f;--green:#1f6b2c;--red:#b3241a;--purple:#6a3fa0;--sand:#8a6230;--muted:#5d4630;--shadow:0 5px 0 rgba(70,40,10,.25);--coin:0px;--police:Verdana,Tahoma,sans-serif;--titre:"Jersey 10",monospace;--surgold:#fff;font-synthesis:none}
+/* 2016, l'automne */
+:root[data-th="1"]{--fond:#1b0d38;--text:#fff6fb;--gold:#ffad5c;--gold2:#ffc98f;--orange:#ff9350;--cyan:#6fe3ff;--cyan2:#c4f4ff;--green:#6fefa8;--red:#ff7f9c;--purple:#c79bff;--coin:22px;--police:"Fredoka","Segoe UI",sans-serif;--surgold:#2a0f14}
+/* 2026, l'hiver */
+:root[data-th="2"]{--fond:#06192b;--text:#f1faff;--gold:#8ff8ee;--gold2:#b6fff8;--orange:#ffc38a;--cyan:#9fc4ff;--cyan2:#d5e6ff;--green:#7df9c8;--red:#ff9385;--purple:#c5a8ff;--coin:14px;--police:"Exo 2","Segoe UI",sans-serif;--surgold:#06263a}
+/* 2036, le printemps */
+:root[data-th="3"]{--fond:#fdf1e6;--text:#123f31;--gold:#a8326a;--gold2:#8c2256;--orange:#a34410;--cyan:#0c6a64;--cyan2:#0c6a64;--green:#0f6b43;--red:#b0203f;--purple:#6f3fa8;--sand:#9a6a4c;--muted:#3f6354;--coin:22px 6px 22px 6px;--police:"Quicksand","Segoe UI",sans-serif;--surgold:#fff;font-weight:600}
+
+body,.hud{font-family:var(--police);line-height:1.4}
+:root[data-th] .hud{--cy:var(--cyan);--mono:var(--police);background:radial-gradient(ellipse at 50% 42%,color-mix(in srgb,var(--gold) 20%,var(--fond)) 0%,var(--fond) 62%)}
+:root[data-th] :is(h1,h2,h3,h4,.metric-value,.big-number,.feature-stat,.guide-big,.hud-btn){font-family:var(--titre)}
+:root[data-th="0"] :is(h1,h2,h3,h4){font-size-adjust:.5}
+:root[data-th] :is(.metric,.panel,.hero,.detail-card,.feature-card,.feature-hero,.module-heading,.side-note,.map,.action,.feature-actions button,.controls button,.exp-controls button,.nav button,.res-item,.hud-panel,.hud-module,.dg-input,.pill){border-radius:var(--coin)}
+:root[data-th] :is(.metric,.panel,.detail-card,.feature-card){backdrop-filter:none}
+:root[data-th] .hud-btn.primary{background:var(--gold);color:var(--surgold);border-color:var(--gold)}
+:root[data-th] .pill.demo,:root[data-th] .dg-res.demo:after{background:var(--gold);color:var(--surgold)}
+:root:is([data-th="0"],[data-th="3"]) .hud-scan{display:none}
+.hud-callout.dim{opacity:.75}
+:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+button{min-height:36px}.nav button{min-height:40px}
+.status:before{flex:none}.metric-head{font-size:13px}
+/* place pour le lien « ← Retour au monde » */
+.sidebar{padding-bottom:76px}.hud-bottom{padding-bottom:70px}main{padding-bottom:76px}
+.sidebar{position:sticky;top:0;max-height:100vh;overflow-y:auto;scrollbar-width:thin}
+@media(min-width:851px){.app{grid-template-columns:250px minmax(0,1fr)}}
+@media(max-width:1500px){.metrics{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:850px){.sidebar{padding-bottom:10px;overflow:visible}.hud-btn{font-size:14px}}
+@media(max-width:560px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sidebar>*{flex-shrink:0}
+:root:is([data-th="0"],[data-th="3"]) :is(.status,.metric-icon){color:color-mix(in srgb,var(--accent) 48%,var(--text))}
+:root[data-th="0"] :is(.metric-value,.big-number,.feature-stat,.guide-big,.hud-btn){font-size-adjust:.5}

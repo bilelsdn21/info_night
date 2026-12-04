@@ -9,6 +9,7 @@ const express = require("express");
 const { WebSocketServer } = require("ws");
 const path = require("path");
 const fs = require("fs");
+const os = require("os");
 const { store, safeSlug, safeRel } = require("./storage");
 
 const app = express();
@@ -22,6 +23,7 @@ const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).cat
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const monde = () => JSON.parse(fs.readFileSync(path.join(__dirname, "data", "monde.json"), "utf8"));
 
+app.use("/api/desert", express.json({ limit: "2mb" })); // une fiche peut avoir une photo
 app.use(express.json({ limit: "100kb" }));
 app.use(express.static(path.join(__dirname, "public"), { extensions: ["html"] }));
 
@@ -84,9 +86,34 @@ app.delete("/api/drop/:slug", guard, wrap(async (req, res) => {
   res.json({ deleted: slug });
 }));
 
+// ---------------- Desert Guard : la carte partagée des ressources du désert ----------------
+// Les fiches sont gardées dans la base. Les trajets GPS, eux, restent sur l'appareil du visiteur : ils sont refusés ici.
+const desert = (async () => {
+  const { Store: Desert } = require("./desert-store"), dossier = fs.mkdtempSync(path.join(os.tmpdir(), "desert-"));
+  let lu = true, plus_tard = null;
+  const sauve = await store.kvGet("desert").catch((e) => { lu = false; console.error("désert :", e.message); });
+  if (sauve) fs.writeFileSync(path.join(dossier, "db.json"), JSON.stringify(sauve));
+  const d = new Desert(dossier);
+  d.save = () => { clearTimeout(plus_tard); if (lu) plus_tard = setTimeout(() => store.kvSet("desert", d.data).catch((e) => console.error("désert :", e.message)), 1500); };
+  return d;
+})();
+let envois = 0; setInterval(() => (envois = 0), 60000).unref(); // au plus 300 envois par minute
+app.get("/api/desert/health", (req, res) => res.json({ ok: true, serverTime: Date.now(), version: 1 }));
+app.get("/api/desert/resources", wrap(async (req, res) => {
+  const serverTime = Date.now(), bb = String(req.query.bbox || "").split(",").map(Number);
+  res.set("Cache-Control", "no-store").json({ ...(await desert).resources(Number(req.query.since) || 0, bb.length === 4 && bb.every(Number.isFinite) ? bb : null), serverTime });
+}));
+app.post("/api/desert/sync", wrap(async (req, res) => {
+  const ops = req.body?.ops, d = await desert;
+  if (!Array.isArray(ops) || ops.length > 200) return res.status(400).json({ error: "ops : tableau de 1 à 200 opérations attendu." });
+  if (++envois > 300 || Object.keys(d.data.resources).length > 1500) return res.status(429).json({ error: "Trop d'envois, réessayez plus tard." });
+  const permis = ops.filter((o) => ["resource", "verification", "report"].includes(o?.entity));
+  res.json({ results: [...d.applyOps(permis), ...ops.filter((o) => !permis.includes(o)).map((o) => ({ opId: o?.opId, status: "rejected", error: "Les trajets restent sur l'appareil." }))], serverTime: Date.now() });
+}));
+
 // un lien de retour vers le monde, ajouté aux pages des projets
 function avecRetour(html) {
-  const lien = `<a href="/" data-retour style="all:initial;position:fixed;left:12px;bottom:12px;z-index:99999;padding:10px 14px;border-radius:8px;background:#0c1720;color:#fff;font:600 15px/1.2 system-ui,sans-serif;cursor:pointer;outline:2px solid #fff">← Retour au monde</a>`;
+  const lien = `<a href="/" data-retour style="all:initial;position:fixed;left:14px;bottom:14px;z-index:99999;padding:13px 20px;border-radius:99px;background:#ffd83d;color:#17202a;font:800 17px/1.2 system-ui,sans-serif;cursor:pointer;border:3px solid #17202a;box-shadow:0 0 0 3px #fff,0 6px 18px rgba(0,0,0,.45)">← Retour au monde</a>`;
   const i = html.toLowerCase().lastIndexOf("</body>");
   return i < 0 ? html + lien : html.slice(0, i) + lien + html.slice(i);
 }

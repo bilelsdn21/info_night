@@ -351,7 +351,7 @@ function taille() {
 }
 addEventListener("resize", taille); taille();
 const recul = () => (camera.aspect < 0.8 ? 1.3 : 1);
-const oeil = new T.Vector3(), regard = new T.Vector3(robot.position.x, 1, 4), couleur = new T.Color();
+const oeil = new T.Vector3(), regard = new T.Vector3(robot.position.x, 1.4, 0), couleur = new T.Color();
 camera.position.set(robot.position.x, 10.5, 19.5);
 if (ORIGINE) { $("style").textContent = "Les quatre mondes"; $("style").href = "./"; }
 const tmpA = new T.Color(), doux = { hemi: 1.9, soleil: 1.8, nuit: 0 }; let th = null;
@@ -400,7 +400,7 @@ function image(t) {
     if (an !== anAffiche) {
       anAffiche = an; $("annee").textContent = Math.min(2046, Math.max(2006, an));
       const m = modeles.reduce((b, [a], i) => (Math.abs(a - an) < Math.abs(modeles[b][0] - an) ? i : b), 0);
-      if (m !== modele) { modele = m; saut = 0; modeles.forEach(([, g], i) => (g.visible = i === m)); document.body.dataset.epoque = modeles[m][0]; }
+      if (m !== modele) { if (modele >= 0) saut = 0; modele = m; modeles.forEach(([, g], i) => (g.visible = i === m)); document.body.dataset.epoque = modeles[m][0]; }
     }
     saut = Math.min(1, saut + dt * 4);
     robot.scale.setScalar(calme ? 1 : 0.55 + 0.45 * saut + Math.sin(saut * Math.PI) * 0.2);

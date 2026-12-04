@@ -74,7 +74,7 @@ form small { font-weight: 400; color: var(--gris); }
 @media (max-width: 640px) {
   .haut nav { flex-direction: column; align-items: flex-end; }
   .haut nav button { font-size: 0.95rem; }
-  .score { top: 11.6rem; left: 1rem; }
+  .score { top: 15.4rem; left: 1rem; }
   #plan { width: 110px; left: 1rem; bottom: 1rem; }
   .invite { bottom: 7.5rem; width: calc(100vw - 2rem); }
 }
@@ -172,3 +172,26 @@ form small { font-weight: 400; color: var(--gris); }
 [data-perso="2"] #an { accent-color: #7ff0e4; }
 [data-perso="2"] .score { border-radius: 18px; background: #0d2038d9; }
 [data-perso="2"] #plan { border: 2px solid #7ff0e4; border-radius: 22px; }
+
+/* ---------- le guide ---------- */
+#ouvrir-guide:not(#persos button), [data-perso] #ouvrir-guide:not(#persos button) { background: #ffd83d !important; color: #17202a !important; border-color: #17202a !important; font-weight: 600; }
+#guide { width: min(72rem, calc(100vw - 2rem)); padding-bottom: 0; }
+.etapes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem 1.6rem; padding: 0; margin: 0 0 1.2rem; list-style: none; counter-reset: e; }
+.etapes li { counter-increment: e; line-height: 1.5; }
+.etapes b::before { content: counter(e) ". "; }
+.retour-ex { display: inline-block; padding: 0.1rem 0.7rem; border: 2px solid #17202a; border-radius: 99px; background: #ffd83d; color: #17202a; font-weight: 700; white-space: nowrap; }
+.g-deux { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 1.4rem; align-items: start; }
+.g-carte { position: sticky; top: 0; }
+#g-plan { display: block; width: 100%; border-radius: 12px; border: 3px solid #17202a; }
+.epingle:not(#persos button), [data-perso] .epingle:not(#persos button) { position: absolute; translate: -50% -50%; min-height: 0; width: 44px; height: 44px; padding: 0; border: 3px solid #17202a !important; border-radius: 50% !important; background: #ffd83d !important; color: #17202a !important; font-weight: 700; font-size: 1.15rem; }
+#g-liste { list-style: none; margin: 0; padding: 0; display: grid; }
+#g-liste li { display: grid; grid-template-columns: auto 1fr; gap: 0.9rem; padding: 0.8rem 0.6rem; border-top: 1px solid color-mix(in srgb, currentColor 25%, transparent); }
+#g-liste li:first-child { border-top: 0; }
+#g-liste li.vise { background: color-mix(in srgb, #ffd83d 30%, transparent); border-radius: 10px; }
+#g-liste .num { width: 36px; height: 36px; display: grid; place-items: center; border: 3px solid #17202a; border-radius: 50%; background: #ffd83d; color: #17202a; font-weight: 700; }
+#g-liste strong { font-size: 1.15rem; margin-right: 0.6rem; }
+#g-liste small { font-size: 0.95rem; opacity: 0.85; }
+#g-liste p { margin: 0.2rem 0 0.6rem; line-height: 1.45; }
+.boutons { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+#guide .actions { position: sticky; bottom: 0; margin-top: 0.6rem; padding: 0.8rem 0 1.2rem; background: inherit; }
+@media (max-width: 860px) { .g-deux, .etapes { grid-template-columns: 1fr; } .g-carte { position: relative; } .epingle:not(#persos button) { width: 34px; height: 34px; } #guide .actions .aide { display: none; } }

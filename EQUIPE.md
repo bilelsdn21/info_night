@@ -6,6 +6,20 @@
 
 Un projet qui a besoin de son propre serveur se met en ligne à part : sur `/depot`, donnez seulement son lien.
 
+
+## À rendre avant 8 h 01
+1. Sur la page de l'équipe (nuitdelinfo.com), choisir le **Sujet 2026 : le musée des réussites de l'Humanité**.
+2. Déposer le lien du site : https://hogwarts-castle.onrender.com
+3. Pour un défi qui demande un lien précis :
+
+| Défi | Lien |
+|---|---|
+| Défi national | https://hogwarts-castle.onrender.com |
+| To IA or not to BE | https://hogwarts-castle.onrender.com/c/musee/ |
+| Bug dans la matrice | https://hogwarts-castle.onrender.com/c/bug-dans-la-matrice/ |
+| Objet connecté, désert | https://hogwarts-castle.onrender.com/c/desert-guard/ |
+| Jeu | https://hogwarts-castle.onrender.com/c/anomaly-breaker/ |
+
 ## La Gare : [Jour 1 → Dernier jour](https://www.nuitdelinfo.com/defis/01a22cb7-8fff-70d1-80b1-32f1b9d8f2d3)
 - [ ] Demande de compte validée par quelqu'un d'autre : acceptée, refusée, en attente, mise en pause
 - [ ] Suivi visible à tout moment par la personne qui demande
@@ -20,11 +34,8 @@ Un projet qui a besoin de son propre serveur se met en ligne à part : sur `/dep
 - [ ] Soupçonneux et taquin, jamais blessant ; il réagit à ce qu'on lui dit
 - [ ] Il justifie ses soupçons et reconnaît ses doutes (le jury répondra lui-même, puis avec une IA)
 
-## L'Observatoire : survivre dans le désert
-Le désert est prêt autour du bâtiment, dans les quatre mondes (`public/js/desert.js`). Il manque l'application :
-- [ ] Elle s'ouvre dans le navigateur, et sa page principale s'appelle `index.html`
-- [ ] Textes en français, lisibles sur téléphone
-- [ ] Aucun fichier ne dépasse 25 Mo
+## L'Observatoire : Desert Guard 2040
+Déjà intégré ([code d'origine](https://github.com/thndrgo-bit/iot)). Le code source est dans `apps/desert-guard/`. Après un changement : `npm install` puis `npm run publier` dans ce dossier.
 
 ## Le Cinéma : [TELEVORA](https://www.nuitdelinfo.com/defis/01a22291-f882-7510-9a40-87f00776c04f)
 - [ ] Une vidéo MP4 de 30 secondes, en 1920 × 1080 au moins, avec de l'animation 3D

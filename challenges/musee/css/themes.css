@@ -37,3 +37,9 @@
 @media (min-width: 901px) { .verrou { bottom: 11.5rem !important; left: calc((100vw - 430px) / 2) !important; max-width: calc(100vw - 480px) !important; } }
 @media (max-width: 900px) { .verrou { bottom: auto !important; top: 8.6rem; } }
 @media (max-width: 640px) { .verrou { top: 12.5rem; width: calc(100vw - 2rem); } #style { display: none; } .enseigne { font-size: 1.05rem; } .bandeau { gap: 0.4rem; } }
+
+.bandeau .enseigne { background:#ffd83d!important;color:#17202a!important;border:3px solid #17202a!important;box-shadow:0 0 0 3px #fff,0 4px 14px rgba(0,0,0,.4)!important;border-radius:99px!important;font:800 17px/1.2 system-ui,sans-serif!important;padding:11px 18px!important;letter-spacing:0!important;text-decoration:none!important;text-shadow:none!important;opacity:1 } /* le même bouton de sortie dans tous les projets */
+/* le fond a déjà la couleur du monde pendant que la 3D se prépare */
+:root[data-th="0"] body { background: #8fd0f5; } :root[data-th="1"] body { background: #1c0f3f; } :root[data-th="2"] body { background: #0b3450; } :root[data-th="3"] body { background: #ffd3e2; }
+body:not(.pret) #scene { visibility: hidden; }
+body:not(.pret)::after { content: "Le musée ouvre ses portes…"; position: fixed; inset: 0; display: grid; place-items: center; font: 700 1.4rem var(--titre); color: var(--an, #fff); text-shadow: 0 2px 8px #0008; }

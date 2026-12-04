@@ -17,6 +17,7 @@
   <div class="haut">
     <output id="annee" aria-label="Année">2026</output>
     <nav aria-label="Jeu">
+      <button type="button" id="ouvrir-guide">Guide <kbd>G</kbd></button>
       <button type="button" id="signaler">Signaler une anomalie <kbd>F</kbd></button>
       <button type="button" id="changer">Personnage <kbd>P</kbd></button>
       <button type="button" id="ouvrir-carnet">Carnet <kbd>C</kbd></button>
@@ -56,6 +57,14 @@
     <h2 id="k-titre">Carnet</h2>
     <ul id="liste"></ul>
     <div class="actions"><a href="/collection">Version texte</a> <a href="/depot">Déposer un projet</a> <button type="button" data-fermer>Fermer</button></div>
+  </dialog>
+
+  <dialog id="guide" aria-labelledby="g-titre">
+    <h2 id="g-titre">Le guide de la visite</h2>
+    <ol class="etapes"><li><b>Choisissez</b> un projet ci-dessous et ouvrez-le, ou marchez jusqu'à son numéro.</li><li><b>Entrez</b> avec la touche E, ou le bouton qui apparaît devant le lieu.</li><li><b>Revenez</b> ici avec le bouton jaune <span class="retour-ex">← Retour au monde</span></li></ol>
+    <div class="g-deux"><div class="g-carte"><canvas id="g-plan" role="img" aria-label="Plan du monde. Les numéros renvoient à la liste."></canvas><div id="g-epingles"></div></div><ol id="g-liste"></ol></div>
+    <p id="g-fermes" class="aide"></p>
+    <div class="actions"><button type="button" class="fort" data-fermer>Commencer la visite</button> <span class="aide">Ce guide reste dans le menu, en haut à droite.</span></div>
   </dialog>
 
   <div id="voile" aria-hidden="true"></div>

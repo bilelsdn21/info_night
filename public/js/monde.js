@@ -4,6 +4,7 @@ import { L, H, MUSEE, STATUE, BUREAU, LAC, HORLOGE, NUAGE, peindre } from "/js/d
 import { PAYSAGES } from "/js/paysages.js";
 import { ciel } from "/js/ciel.js";
 import { demo } from "/js/arcade.js";
+import { guide } from "/js/guide.js";
 import { sableMouvant, ventDesert } from "/js/desert.js";
 
 const $ = (id) => document.getElementById(id);
@@ -127,6 +128,7 @@ addEventListener("keydown", (e) => {
   else if (e.code === "KeyF") signaler();
   else if (e.code === "KeyC") carnet();
   else if (e.code === "KeyP") changer();
+  else if (e.code === "KeyG") ouvrirGuide();
   else if (/^Digit[1-5]$/.test(e.code)) lancer(+e.code[5] - 1);
 });
 addEventListener("keyup", (e) => touches.delete(e.code));
@@ -469,6 +471,9 @@ function dessinerPlan() {
 }
 plan.onclick = (e) => { const b = plan.getBoundingClientRect(); aller(((e.clientX - b.left) / b.width) * L, ((e.clientY - b.top) / b.height) * H); };
 
+const ouvrirGuide = guide({ choses, peint: () => toile, aller, L, H, moi: j, memo });
+$("accueil").addEventListener("close", () => memo.lire("guide", false) || ouvrirGuide()); // la première fois, juste après le choix du personnage
+
 let avant = performance.now(), im = 0, an = 0;
 function image(t) {
   const dt = Math.min(0.05, Math.max(0, t - avant) / 1000); avant = t;
@@ -482,5 +487,6 @@ requestAnimationFrame(image);
 addEventListener("pageshow", (e) => { $("voile").classList.remove("ferme"); if (e.persisted && chute) { chute = 0; j.x = NUAGE.x + 340; j.y = NUAGE.y - 170; } });
 $("an").value = profil.an; choisir();
 if (!memo.lire("an", 0)) $("accueil").showModal();
+else if (location.hash === "#guide" || !memo.lire("guide", false)) ouvrirGuide();
 document.body.classList.add("pret");
 window.Monde = { changerMonde, j, autres, aller, choses, souvenirs: monde.souvenirs, ANOMALIES, pres: () => pres?.id, but: () => but }; // pour les tests

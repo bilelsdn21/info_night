@@ -1,0 +1,105 @@
+/* Explore & LifeMap — built only from the existing palette and components. */
+:root{--sand:color-mix(in srgb, var(--text) 70%, var(--fond))}
+.dg-map{position:relative;border-radius:10px;overflow:hidden;border:1px solid #d9a75a55}
+.dg-map-canvas{position:absolute;inset:0}
+.dg-map .leaflet-container{font:inherit;background:
+ repeating-linear-gradient(145deg,transparent 0 18px,#eac28b12 19px 20px,transparent 21px 38px),
+ linear-gradient(color-mix(in srgb, color-mix(in srgb, var(--text) 70%, var(--fond)) 9.4%, transparent) 1px,transparent 1px) 0 0/40px 40px,linear-gradient(90deg,color-mix(in srgb, color-mix(in srgb, var(--text) 70%, var(--fond)) 9.4%, transparent) 1px,transparent 1px) 0 0/40px 40px,
+ radial-gradient(ellipse at 55% 42%,#8a6338 0,#5e4128 35%,color-mix(in srgb, var(--text) 13%, var(--fond)) 70%,color-mix(in srgb, var(--text) 11%, var(--fond)) 100%)}
+.dg-map-offline{position:absolute;z-index:500;top:12px;left:50%;transform:translateX(-50%);font-size:12.5px;color:var(--gold2);background:color-mix(in srgb, color-mix(in srgb, var(--text) 5%, var(--fond)) 90.2%, transparent);border:1px solid color-mix(in srgb, var(--gold) 40%, transparent);padding:6px 10px;border-radius:6px;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis}
+.dg-map .leaflet-control-attribution{background:color-mix(in srgb, var(--fond) 80%, transparent);color:var(--muted);font-size:12px}
+.dg-map .leaflet-control-attribution a{color:var(--gold2)}
+.dg-map .leaflet-bar a{background:color-mix(in srgb, var(--text) 6%, var(--fond));color:var(--gold2);border-color:var(--line)}
+.dg-map .leaflet-popup-content-wrapper,.dg-map .leaflet-popup-tip{background:color-mix(in srgb, var(--text) 9%, var(--fond));color:var(--text);border:1px solid color-mix(in srgb, var(--gold) 40%, transparent)}
+.dg-map .leaflet-popup-content{font-size:13.5px;margin:10px 12px}
+.dg-map .map-legend{z-index:500}
+
+/* Markers */
+.dg-pos{width:18px;height:18px;border-radius:50%;background:var(--text);border:4px solid var(--cyan);box-shadow:0 0 0 7px color-mix(in srgb, var(--cyan) 25.1%, transparent),0 0 14px var(--cyan)}
+.dg-pos.stale{border-color:var(--muted);box-shadow:0 0 0 7px color-mix(in srgb, color-mix(in srgb, var(--text) 67%, var(--fond)) 18.8%, transparent)}
+.dg-start{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:color-mix(in srgb, var(--text) 4%, var(--fond));border:2px solid var(--sand);color:var(--sand);font-size:16px;box-shadow:0 0 12px color-mix(in srgb, color-mix(in srgb, var(--text) 70%, var(--fond)) 53.3%, transparent)}
+.dg-next{width:22px;height:22px;border-radius:50%;border:3px solid var(--gold);background:color-mix(in srgb, var(--gold) 20%, transparent);box-shadow:0 0 0 6px color-mix(in srgb, var(--gold) 13.3%, transparent),0 0 16px var(--gold);animation:dgPulse 1.6s infinite}
+@keyframes dgPulse{50%{box-shadow:0 0 0 11px color-mix(in srgb, var(--gold) 6.3%, transparent),0 0 22px var(--gold)}}
+.dg-res{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-size:17px;background:linear-gradient(145deg,color-mix(in srgb, var(--text) 8%, var(--fond)),var(--fond));border:2px solid var(--ring,var(--sand));box-shadow:0 4px 14px #0008,0 0 10px var(--ring,color-mix(in srgb, color-mix(in srgb, var(--text) 70%, var(--fond)) 40%, transparent))}
+.dg-res.sel{transform:scale(1.18);box-shadow:0 0 0 4px color-mix(in srgb, var(--gold) 33.3%, transparent),0 0 18px var(--gold)}
+.dg-res.pending{border-style:dashed}
+.dg-res.demo:after{content:"DÉMO";position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);font-size:9px;letter-spacing:.5px;background:var(--gold);color:var(--fond);border-radius:4px;padding:0 3px;font-weight:700}
+.dg-res{position:relative}
+
+/* Status strip */
+.dg-status-row{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.pill.orange{color:var(--orange);border-color:color-mix(in srgb, var(--orange) 33.3%, transparent);background:color-mix(in srgb, var(--orange) 6.3%, transparent)}
+.pill.red{color:var(--red);border-color:color-mix(in srgb, var(--red) 33.3%, transparent);background:color-mix(in srgb, var(--red) 6.3%, transparent)}
+.pill.cyan{color:var(--cyan);border-color:color-mix(in srgb, var(--cyan) 33.3%, transparent);background:color-mix(in srgb, var(--cyan) 6.3%, transparent)}
+.pill.demo{color:var(--fond);background:var(--gold);border-color:var(--gold);font-weight:700}
+.demo-banner{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;border:1px dashed color-mix(in srgb, var(--gold) 60%, transparent);border-radius:10px;background:color-mix(in srgb, var(--gold) 6.3%, transparent);color:var(--gold2);font-size:13.5px;margin-bottom:14px}
+.demo-banner b{letter-spacing:1px}
+.demo-banner .feature-actions{margin:0 0 0 auto}
+
+/* Layouts */
+.explore-layout{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr);gap:15px;margin-bottom:15px}
+.lifemap-layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(300px,1fr);gap:15px;margin-bottom:15px}
+.side-stack{display:grid;gap:14px;align-content:start;min-width:0}
+@media(max-width:1050px){.explore-layout,.lifemap-layout{grid-template-columns:1fr}}
+
+/* Controls */
+.feature-actions button:disabled,.action:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.feature-actions button.danger{border-color:color-mix(in srgb, var(--red) 53.3%, transparent);background:color-mix(in srgb, var(--red) 7.1%, transparent);color:var(--red)}
+.feature-actions button.go{border-color:color-mix(in srgb, var(--green) 53.3%, transparent);background:color-mix(in srgb, var(--green) 7.1%, transparent);color:var(--green)}
+.exp-controls{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.exp-controls button{border:1px solid color-mix(in srgb, var(--gold) 53.3%, transparent);background:color-mix(in srgb, var(--gold) 7.1%, transparent);color:var(--gold2);border-radius:9px;padding:11px 6px;font-size:13.5px;font-weight:650;letter-spacing:.6px;display:grid;gap:3px;justify-items:center;transition:.2s}
+.exp-controls button span{font-size:17px}
+.exp-controls button:hover:not(:disabled){background:color-mix(in srgb, var(--gold) 18%, transparent);transform:translateY(-1px)}
+.exp-controls button:disabled{opacity:.35;cursor:not-allowed}
+.exp-controls button.return{border-color:var(--sand);color:var(--gold2);background:color-mix(in srgb, color-mix(in srgb, var(--text) 70%, var(--fond)) 9.4%, transparent)}
+.exp-controls button.stop{border-color:color-mix(in srgb, var(--red) 53.3%, transparent);color:var(--red);background:color-mix(in srgb, var(--red) 6.3%, transparent)}
+@media(max-width:560px){.exp-controls{grid-template-columns:repeat(3,1fr)}}
+
+/* Guidance */
+.guide{display:flex;gap:14px;align-items:center}
+.guide-dial{width:96px;height:96px;flex-shrink:0;border-radius:50%;border:2px solid color-mix(in srgb, color-mix(in srgb, var(--text) 70%, var(--fond)) 60%, transparent);background:radial-gradient(circle,color-mix(in srgb, color-mix(in srgb, var(--text) 70%, var(--fond)) 13.3%, transparent),var(--fond) 70%);display:grid;place-items:center;position:relative}
+.guide-dial:before{content:"N";position:absolute;top:4px;left:50%;transform:translateX(-50%);font-size:12px;color:var(--muted)}
+.guide-arrow{font-size:40px;color:var(--gold);text-shadow:0 0 14px color-mix(in srgb, var(--gold) 60%, transparent);transition:transform .4s}
+.guide-unknown{font-size:12.5px;color:var(--muted);text-align:center;padding:8px;line-height:1.3}
+.guide-big{font-size:26px;font-weight:750;margin:4px 0}
+.guide-big small{font-size:13.5px;color:var(--muted);font-weight:500}
+.warn-box{padding:10px 12px;border-left:3px solid var(--orange);background:color-mix(in srgb, var(--orange) 6.3%, transparent);border-radius:0 8px 8px 0;font-size:12.5px;color:var(--orange);line-height:1.5;margin-top:10px}
+.warn-box.red{border-color:var(--red);background:color-mix(in srgb, var(--red) 6.3%, transparent);color:var(--red)}
+.info-box{padding:10px 12px;border-left:3px solid var(--cyan);background:color-mix(in srgb, var(--cyan) 5.1%, transparent);border-radius:0 8px 8px 0;font-size:12.5px;color:var(--cyan2);line-height:1.5;margin-top:10px}
+
+/* Forms */
+.dg-form{display:grid;gap:10px}
+.dg-form .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dg-form label{display:grid;gap:5px;font-size:12.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
+.dg-input,.dg-form input,.dg-form select,.dg-form textarea{font:inherit;font-size:14px;color:var(--text);background:color-mix(in srgb, var(--text) 4%, var(--fond));border:1px solid var(--line);border-radius:8px;padding:9px 10px;width:100%;text-transform:none;letter-spacing:0}
+.dg-input:focus,.dg-form input:focus,.dg-form select:focus,.dg-form textarea:focus{outline:none;border-color:color-mix(in srgb, var(--gold) 60%, transparent);box-shadow:0 0 0 3px color-mix(in srgb, var(--gold) 11%, transparent)}
+.dg-form textarea{min-height:58px;resize:vertical}
+.dg-form .hint{font-size:12.5px;color:var(--muted);text-transform:none;letter-spacing:0}
+.dg-form .err{color:var(--red);font-size:13.5px}
+.photo-preview{max-width:100%;max-height:140px;border-radius:8px;border:1px solid var(--line)}
+@media(max-width:560px){.dg-form .row{grid-template-columns:1fr}}
+
+/* Lists */
+.res-list{display:grid;gap:7px;max-height:330px;overflow:auto;padding-right:3px}
+.res-item{display:flex;gap:10px;align-items:center;padding:9px 10px;border:1px solid var(--line);border-radius:9px;background:color-mix(in srgb, var(--text) 2%, transparent);cursor:pointer;text-align:left;color:inherit;font:inherit;width:100%}
+.res-item:hover,.res-item.sel{border-color:color-mix(in srgb, var(--gold) 46.7%, transparent);background:color-mix(in srgb, var(--gold) 5.1%, transparent)}
+.res-item .ico{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:color-mix(in srgb, var(--text) 8%, var(--fond));border:1px solid var(--ring,var(--line));flex-shrink:0}
+.res-item b{font-size:14px;display:block}
+.res-item small{font-size:12.5px;color:var(--muted)}
+.res-item .dist{margin-left:auto;font-size:13.5px;color:var(--gold);white-space:nowrap}
+.search-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.search-row .dg-input{flex:1;min-width:160px}
+.coord-table{max-height:200px}
+.trust-chip{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;padding:4px 9px;border-radius:20px;border:1px solid;white-space:nowrap}
+.trust-chip i{width:6px;height:6px;border-radius:50%;background:currentColor}
+.progress-line{height:6px;border-radius:10px;background:color-mix(in srgb, var(--text) 7.1%, transparent);overflow:hidden;margin:8px 0}
+.progress-line span{display:block;height:100%;background:linear-gradient(90deg,#d88b32,var(--gold2))}
+.dg-modal-bg{position:fixed;inset:0;background:color-mix(in srgb, var(--fond) 80%, transparent);z-index:1000;display:grid;place-items:center;padding:16px}
+.dg-modal{width:min(560px,100%);max-height:92vh;overflow:auto}
+
+/* GPS & PathMemory AI: Explore and LifeMap stacked */
+.module-toolbar{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.module-toolbar .feature-actions{margin:0 0 14px}
+.module-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:22px 0 13px;padding:12px 16px;border:1px solid color-mix(in srgb, var(--gold) 33.3%, transparent);border-radius:13px;background:linear-gradient(90deg,color-mix(in srgb, var(--gold) 8.6%, transparent),color-mix(in srgb, color-mix(in srgb, var(--text) 4%, var(--fond)) 80%, transparent))}
+.module-heading h3{margin:0;font-size:15px;letter-spacing:.3px}
+.module-heading h3 span{color:var(--gold);margin-right:9px}
