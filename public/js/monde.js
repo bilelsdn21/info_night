@@ -91,7 +91,7 @@ Object.assign(j, { coul: profil.coul, annee: profil.an, x: Math.min(L - 130, Mat
 const gardienne = { x: 1395, y: 1395, genre: "pnj", nom: "La gardienne de nuit", verbe: "Parler" };
 const choses = [
   ...monde.lieux.map((l) => ({ ...l, genre: "lieu", verbe: l.projet ? "Entrer" : "Regarder", sous: l.projet ? l.projet.title : "Ce lieu attend son projet" })),
-  { id: "musee", genre: "musee", nom: "Le Musée des réussites", verbe: "Entrer", ...MUSEE },
+  { id: "musee", genre: "musee", nom: "Le Musée des réussites", verbe: "Entrer", sous: "Archibald garde la porte", ...MUSEE },
   { id: "statue", genre: "statue", nom: "La statue de l'inventrice", verbe: "Lire la plaque", x: STATUE.x, y: STATUE.y + 24 },
   { id: "bureau", genre: "bureau", nom: "Le Bureau des anomalies", verbe: "Entrer", ...BUREAU },
   gardienne,
@@ -192,7 +192,7 @@ function agir(c) {
     if (c.projet) { garder(); $("voile").classList.add("ferme"); return setTimeout(() => (location.href = c.projet.href), calme ? 0 : 450); }
     return montrer(c.nom, c.texte, { sur: "En chantier", liens: [["Déposer un projet ici", "/depot?lieu=" + c.id]] });
   }
-  if (c.genre === "musee") return montrer(c.nom, `${trouves.size} souvenirs sur ${monde.souvenirs.length} sont accrochés. Le musée garde ce que l'Humanité a réussi entre 2006 et 2046.`, { liens: [["Visiter la collection", "/collection"]] });
+  if (c.genre === "musee") { garder(); $("voile").classList.add("ferme"); return setTimeout(() => (location.href = "/c/musee/"), calme ? 0 : 450); }
   if (c.genre === "statue") return montrer("À l'inventrice inconnue", "« Elle n'avait ni diplôme, ni budget, ni permission. » Statue inaugurée le 30 février 2019.", { sur: "Plaque" });
   if (c.genre === "bureau") return montrer(c.nom, notees.size === ANOMALIES.length ? "Dossier clos. Sept anomalies, une seule explication : ce monde est un souvenir, et les souvenirs se trompent. La huitième anomalie, c'est vous. Vous vous rappelez un futur qui n'a pas eu lieu." : `Ce monde est reconstruit de mémoire, et la mémoire fait des erreurs. Quand un détail vous paraît faux, approchez-vous et signalez-le. Dossier : ${notees.size} sur ${ANOMALIES.length}.`);
   montrer(c.nom, paroles()[tour++ % 3], { ecouter: true });

@@ -41,3 +41,5 @@ Déjà intégré : **Anomaly Breaker** ([code d'origine](https://github.com/chad
 Déjà intégré. Ne montrez pas la fin du README au jury avant qu'il ait joué.
 
 Dans le Nuage : **Musée 2046** ([code d'origine](https://github.com/chadyosman06-cyber/evolutionMuseum)), dans `challenges/bug-dans-la-matrice/`. Tous ses textes sont dans `js/data.js`, ses quatre thèmes dans `css/themes.css`.
+
+Dans le Musée : **To IA or not to BE** ([code d'origine](https://github.com/Elaa-17/To_Ai_Or_Not_To_Be)), dans `challenges/musee/`. Les questions d'Archibald sont dans `js/detective-engine.js`, les œuvres dans `musee.json`, les quatre mondes dans `js/mondes.js`.

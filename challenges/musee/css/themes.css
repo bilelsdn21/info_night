@@ -1,0 +1,39 @@
+/* Les quatre mondes du musée. Sans data-th : le style d'origine (?style=origine). */
+[data-retour] { display: none !important; } /* le musée a son propre lien « ← Le monde » */
+
+:root[data-th] { --ui: var(--texte); --fiche: var(--papier); }
+:root[data-th="0"] { color-scheme: light; --encre: #2b1d12; --papier: #fff6dc; --sol: #f1e2b8; --doux: #5f4a35; --or: #14508f; --bord: #2b1d12; --titre: "Jersey 10", monospace; --texte: Verdana, Tahoma, sans-serif; --fort: #1f66c0; --surfort: #fff; --an: #fff; --ombre: #21354a; --coin: 0px; font-synthesis: none; }
+:root[data-th="1"] { --encre: #ffffff; --papier: #241050; --sol: #3b1d78; --doux: #dccbff; --or: #ff9ed2; --bord: #ff5fa8; --titre: "Fredoka", sans-serif; --texte: "Fredoka", system-ui, sans-serif; --fort: #c81e6e; --surfort: #fff; --an: #fff; --ombre: #ff3f9a; --coin: 22px; }
+:root[data-th="2"] { --encre: #f1faff; --papier: #0c2c44; --sol: #17486a; --doux: #bcd6e4; --or: #8ff8ee; --bord: #6ff5e4; --titre: "Exo 2", sans-serif; --texte: "Exo 2", system-ui, sans-serif; --fort: #8ff8ee; --surfort: #06263a; --an: #f1faff; --ombre: #0fb5ad; --coin: 14px; }
+:root[data-th="3"] { color-scheme: light; --encre: #0f3d2e; --papier: #f6fff8; --sol: #d5f3e2; --doux: #37604f; --or: #0b6448; --bord: #4fb58a; --titre: "Quicksand", sans-serif; --texte: "Quicksand", system-ui, sans-serif; --fort: #0b6448; --surfort: #fff; --an: #fffdf2; --ombre: #0f4a38; --coin: 22px 6px 22px 6px; font-weight: 600; }
+
+:root[data-th] body { font-size: 1.08rem; }
+:root[data-th] :is(h1, h2, h3, .enseigne, #annee) { font-family: var(--titre); text-shadow: none; }
+:root[data-th] :is(.bandeau nav > *, .temps button, .invite button, dialog button, .actions a.fort) { border: 2px solid var(--bord) !important; border-radius: var(--coin) !important; background: var(--papier) !important; color: var(--encre) !important; box-shadow: none; text-decoration: none; font-family: var(--texte); font-size: 0.98rem; }
+:root[data-th] :is(.bandeau nav > *, .temps button, .invite button, dialog button):hover { background: var(--sol) !important; }
+:root[data-th] :is(dialog button.fort, dialog .actions a.fort) { background: var(--fort) !important; color: var(--surfort) !important; border-color: var(--fort) !important; font-weight: 700; }
+:root[data-th] .temps button.ici { background: var(--fort) !important; color: var(--surfort) !important; }
+:root[data-th] .bandeau { border-bottom: 2px solid var(--bord); }
+:root[data-th] .souvenirs { background: var(--papier); color: var(--encre); border: 2px solid var(--bord); border-radius: var(--coin); }
+:root[data-th] #annee { color: var(--an); -webkit-text-stroke: 0; text-shadow: 0 3px 0 var(--ombre), 0 0 14px var(--ombre); font-weight: 800; letter-spacing: 0; }
+:root[data-th] .invite, :root[data-th] .verrou { background: var(--papier) !important; color: var(--encre) !important; border: 2px solid var(--bord) !important; border-radius: var(--coin) !important; font-family: var(--texte); }
+:root[data-th] dialog { background: var(--papier); color: var(--encre); border: 2px solid var(--bord); border-top: 10px solid var(--c); border-radius: var(--coin); }
+:root[data-th] :is(dialog h2, dialog .an) { color: var(--or); }
+:root[data-th] :is(dialog .futur, dialog .aide) { color: var(--doux); }
+:root[data-th="0"] :is(dialog h2, .enseigne) { font-size-adjust: 0.48; }
+
+/* Archibald s'habille aussi selon l'époque */
+:root[data-th] :is(.owl, .owl-launcher) { --o-bg: var(--papier); --o-bg2: var(--papier); --o-card: var(--sol); --o-line: var(--bord); --o-gold: var(--or); --o-text: var(--encre); --o-muted: var(--doux); font-family: var(--texte); }
+:root[data-th] .owl { border-radius: var(--coin); border-color: var(--bord); }
+:root[data-th] :is(.owl-id h2, .verdict h3) { font-family: var(--titre); }
+:root[data-th] :is(.row.user .bubble, .owl-send, .again) { background: var(--fort); color: var(--surfort); }
+:root[data-th] :is(.owl-send, .again):hover:not(:disabled) { background: var(--fort); filter: brightness(1.12); }
+:root[data-th] .owl-dots i { background: var(--sol); outline: 1px solid var(--bord); } :root[data-th] .owl-dots i.done { background: var(--or); } :root[data-th] .owl-dots i.now { background: var(--bord); }
+:root[data-th] .note { background: var(--sol); }
+:root[data-th] .owl-input textarea::placeholder { color: var(--doux); }
+:root:is([data-th="0"], [data-th="3"]) .owl { --o-red: #a82318; --o-green: #146b3c; --o-amber: #7a5200; }
+:root:is([data-th="0"], [data-th="3"]) .verdict :is(h3) { color: var(--encre); }
+.verrou { z-index: 3; }
+@media (min-width: 901px) { .verrou { left: calc((100vw - 430px) / 2) !important; max-width: calc(100vw - 480px) !important; } }
+@media (max-width: 900px) { .verrou { bottom: auto !important; top: 8.6rem; } }
+@media (max-width: 640px) { .verrou { top: 12.5rem; width: calc(100vw - 2rem); } #style { display: none; } .enseigne { font-size: 1.05rem; } .bandeau { gap: 0.4rem; } }

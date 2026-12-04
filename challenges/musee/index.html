@@ -1,0 +1,90 @@
+<!doctype html>
+<!-- To IA or not to BE, par Elaa-17 : https://github.com/Elaa-17/To_Ai_Or_Not_To_Be
+     Les quatre mondes sont dans js/mondes.js et css/themes.css. Style d'origine : ?style=origine -->
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Musée des réussites de l'Humanité, 2006–2046</title>
+  <meta name="description" content="Un musée à parcourir en 3D : ce que l'Humanité a réussi entre 2006 et 2046.">
+  <link rel="icon" href="/icone.svg">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:wght@500;700;800&family=Fredoka:wght@500;700&family=Jersey+10&family=Quicksand:wght@600;700&display=swap">
+  <link rel="stylesheet" href="css/musee.css">
+  <link rel="stylesheet" href="css/detective.css">
+  <link rel="stylesheet" href="css/themes.css">
+  <noscript><meta http-equiv="refresh" content="0; url=/collection"></noscript>
+</head>
+<body class="visite" data-epoque="2026">
+  <a class="evitement" href="/collection">Lire la collection en version texte</a>
+  <h1 class="cache">Musée des réussites de l'Humanité</h1>
+  <canvas id="scene" aria-label="Vue 3D du musée. La même collection existe en version texte."></canvas>
+
+  <header class="bandeau">
+    <a class="enseigne" href="/">← Le monde</a>
+    <nav aria-label="Principale">
+      <button type="button" id="ouvrir-visites">Visites guidées</button>
+      <a id="style" href="?style=origine">Style d'origine</a>
+      <a href="/collection">Version texte</a>
+    </nav>
+  </header>
+
+  <div class="souvenirs">
+    <label for="jauge">Souvenirs du futur sauvés : <b id="compte"></b></label>
+    <progress id="jauge" value="0" max="1"></progress>
+  </div>
+
+  <div class="invite" id="invite" hidden>
+    <span id="invite-titre"></span>
+    <button type="button" id="regarder">Regarder <kbd>E</kbd></button>
+  </div>
+
+  <footer class="temps">
+    <output id="annee" aria-label="Année">2026</output>
+    <nav aria-label="Aller à une année">
+      <button type="button" data-annee="2006">2006</button>
+      <button type="button" data-annee="2016">2016</button>
+      <button type="button" data-annee="2026">2026</button>
+      <button type="button" data-annee="2036">2036</button>
+      <button type="button" data-annee="2046">2046</button>
+    </nav>
+  </footer>
+
+  <dialog id="accueil" aria-labelledby="a-titre">
+    <h2 id="a-titre">Vous revenez de 2046</h2>
+    <p>Pendant quelques minutes, vous avez vu ce que l'Humanité allait réussir. Vos souvenirs s'effacent déjà.</p>
+    <p>Ce musée traverse quatre mondes, de 2006 à 2046. Sauvez les souvenirs du futur. Mais d'abord, Archibald, le hibou détective, veut vérifier que vous êtes humain.</p>
+    <p class="aide"><span class="clavier">Marchez avec les flèches ou ZQSD, ou cliquez sur le sol.</span><span class="tactile">Touchez le sol pour marcher, une œuvre pour la regarder.</span></p>
+    <div class="actions"><button type="button" class="fort" data-fermer>Entrer dans le musée</button> <a href="/collection">Lire en version texte</a></div>
+  </dialog>
+
+  <dialog id="visites" aria-labelledby="v-titre">
+    <h2 id="v-titre">Visites guidées</h2>
+    <p>Le robot vous emmène d'une œuvre à l'autre.</p>
+    <div id="liste-visites" class="choix"></div>
+    <div class="actions"><button type="button" data-fermer>Fermer</button></div>
+  </dialog>
+
+  <dialog id="fiche" aria-labelledby="f-titre">
+    <p class="an"><span id="f-an"></span> <span class="futur" id="f-futur">Souvenir du futur, imaginé</span></p>
+    <h2 id="f-titre"></h2>
+    <p id="f-texte"></p>
+    <div id="f-question" class="choix" aria-live="polite"></div>
+    <div class="actions">
+      <a class="fort" id="f-lien" hidden></a>
+      <button type="button" class="fort" id="f-suite" hidden></button>
+      <button type="button" id="f-ecouter">Écouter</button>
+      <button type="button" id="f-fermer">Fermer</button>
+    </div>
+  </dialog>
+
+  <dialog id="fin" aria-labelledby="fin-titre">
+    <h2 id="fin-titre">Tous vos souvenirs sont sauvés</h2>
+    <p>Rien de tout cela n'existe encore. Entre 2026 et 2046, il reste vingt ans, et quelqu'un doit commencer.</p>
+    <p>Le banc, tout au bout du musée, vous attend.</p>
+    <div class="actions"><button type="button" class="fort" data-fermer>Revenir en 2026</button></div>
+  </dialog>
+
+  <script type="module" src="js/musee.js"></script>
+<script type="module" src="js/detective.js"></script>
+</body>
+</html>
