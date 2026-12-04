@@ -94,7 +94,7 @@ const choses = [
   { id: "statue", genre: "statue", nom: "La statue de l'inventrice", verbe: "Lire la plaque", x: STATUE.x, y: STATUE.y + 24 },
   { id: "bureau", genre: "bureau", nom: "Le Bureau des anomalies", verbe: "Entrer", ...BUREAU },
   gardienne,
-  { id: "nuage", genre: "nuage", nom: "Le Nuage", verbe: "Tomber dedans", sous: "Il avale des bouts du monde", x: NUAGE.x, y: NUAGE.y },
+  { id: "nuage", genre: "nuage", nom: "Le Nuage", verbe: "Tomber dedans", sous: "Il a avalé tout un musée", x: NUAGE.x, y: NUAGE.y },
 ];
 const apaise = memo.lire("multivers", false);
 
@@ -183,7 +183,7 @@ function tomberDansNuage(t) {
   if (chute) return;
   chute = t; but = null; touches.clear(); memo.ecrire("place", { x: NUAGE.x + 340, y: NUAGE.y - 170 });
   setTimeout(() => $("voile").classList.add("ferme"), calme ? 0 : 900);
-  setTimeout(() => (location.href = "/multivers"), calme ? 200 : 1350);
+  setTimeout(() => (location.href = "/c/bug-dans-la-matrice/"), calme ? 200 : 1350);
 }
 function agir(c) {
   if (c.genre === "nuage") return tomberDansNuage(performance.now());

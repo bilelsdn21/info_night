@@ -1,0 +1,84 @@
+/* Les quatre thèmes du musée, un par monde. Sans data-th : le style d'origine (Archive interdite et alerte). */
+[data-retour] { display: none !important; } /* le musée a déjà son lien « ← Le monde » */
+
+/* ───────────── 2006 : Cube ───────────── */
+:root[data-th="0"] {
+  --bg-rgb: 255, 246, 220; --panel-rgb: 255, 248, 228; --cyan-rgb: 20, 78, 140; --text-rgb: 43, 29, 18; --alert-rgb: 184, 34, 22; --voile-rgb: 22, 44, 70;
+  --sur: #fff; --bg2: #a9dcfb; --art: #cfeafc; --eclat: #b8321f; --dim: 0.9; --faint: 0.8; --verre: 0.93; --verre2: 0.98; --radius: 0px;
+  --f-title: 'Jersey 10', 'Courier New', monospace; --f-body: Verdana, Tahoma, sans-serif; --f-mono: Verdana, Tahoma, sans-serif; font-synthesis: none;
+}
+:root[data-th="0"] :is(.btn, .year, .icon-btn, .village-link, .navlink, .fact, .tag, .yref, .toast, .jitem, .journal-fab, .modal__art, .jroom, .progress, .hint, .xref) { border-radius: 0; }
+:root[data-th="0"] .glass, :root[data-th="0"] .card { border: 3px solid #2b1d12; box-shadow: inset -5px -5px 0 rgba(90, 50, 15, 0.2), inset 5px 5px 0 #fff, 0 8px 0 rgba(43, 29, 18, 0.3); }
+:root[data-th="0"] .btn { border: 2px solid #2b1d12; box-shadow: inset -3px -3px 0 rgba(0, 0, 0, 0.22), inset 3px 3px 0 rgba(255, 255, 255, 0.5); letter-spacing: 0.02em; }
+:root[data-th="0"] .btn--primary { background: #2f7de0; background: #1f66c0; }
+:root[data-th="0"] .year { border: 2px solid #2b1d12; background: #8bd05f; box-shadow: inset -3px -4px 0 rgba(0, 0, 0, 0.22), inset 3px 3px 0 rgba(255, 255, 255, 0.5); }
+:root[data-th="0"] .year:nth-child(3n) { background: #e2b878; }
+:root[data-th="0"] .year:nth-child(3n + 1) { background: #c3cbd2; }
+:root[data-th="0"] :is(.room__title, .modal__title, .drawer__title, .dialog__title, .card__title, .timeline-head__title, .brand) { font-size-adjust: 0.47; letter-spacing: 0.01em; }
+:root[data-th="0"] .scanlines { display: none; }
+
+/* ───────────── 2016 : Bulle ───────────── */
+:root[data-th="1"] {
+  --bg-rgb: 22, 10, 52; --panel-rgb: 42, 20, 88; --cyan-rgb: 255, 158, 210; --text-rgb: 255, 255, 255; --alert-rgb: 255, 211, 95; --voile-rgb: 14, 6, 36;
+  --sur: #35062a; --bg2: #3b1763; --art: #1c0e3f; --eclat: #7fe9ff; --dim: 0.86; --faint: 0.74; --verre: 0.93; --verre2: 0.95; --radius: 28px;
+  --f-title: 'Fredoka', system-ui, sans-serif; --f-body: system-ui, 'Segoe UI', Roboto, sans-serif; --f-mono: 'Fredoka', system-ui, sans-serif;
+}
+:root[data-th="1"] .glass { border-radius: 28px 28px 28px 8px; border-color: rgba(255, 158, 210, 0.45); }
+:root[data-th="1"] .card { border-radius: 28px 28px 28px 8px; }
+:root[data-th="1"] .fact, :root[data-th="1"] .jitem { border-radius: 18px 18px 18px 4px; }
+:root[data-th="1"] .btn--primary { background: linear-gradient(100deg, #c81e6e, #6f35d8); border-color: transparent; color: #fff; box-shadow: 0 0 22px rgba(255, 63, 154, 0.5); }
+:root[data-th="1"] .year { border-radius: 20px 20px 20px 5px; background: #ff9bd0; border-color: #fff; color: #35062a; }
+:root[data-th="1"] .year:nth-child(3n) { background: #5fe3ff; }
+:root[data-th="1"] .year:nth-child(3n + 1) { background: #ffd86b; }
+:root[data-th="1"] h1, :root[data-th="1"] h2 { font-weight: 600; }
+:root[data-th="1"] .brand, :root[data-th="1"] .intro__title { letter-spacing: 0.03em; }
+
+/* ───────────── 2026 : Écho ───────────── */
+:root[data-th="2"] {
+  --bg-rgb: 5, 22, 40; --panel-rgb: 12, 44, 68; --cyan-rgb: 143, 248, 238; --text-rgb: 241, 250, 255; --alert-rgb: 255, 143, 128; --voile-rgb: 3, 14, 28;
+  --sur: #06263a; --bg2: #0a3350; --art: #07203a; --eclat: #ffffff; --dim: 0.86; --faint: 0.74; --verre: 0.93; --verre2: 0.94; --radius: 20px;
+  --f-title: 'Exo 2', system-ui, sans-serif; --f-body: 'Exo 2', system-ui, sans-serif; --f-mono: 'Exo 2', system-ui, sans-serif;
+}
+:root[data-th="2"] .glass { border-color: rgba(143, 248, 238, 0.4); }
+:root[data-th="2"] .btn { border-radius: 12px; }
+:root[data-th="2"] .year { border: 0; border-radius: 0; padding-inline: 20px; background: #eaf8ff; color: #0d2a44; clip-path: polygon(11px 0, calc(100% - 11px) 0, 100% 50%, calc(100% - 11px) 100%, 11px 100%, 0 50%); }
+:root[data-th="2"] .year:nth-child(3n) { background: #8ff8ee; }
+:root[data-th="2"] h1, :root[data-th="2"] h2 { font-weight: 700; }
+
+/* ───────────── 2036 : Pousse ───────────── */
+:root[data-th="3"] {
+  --bg-rgb: 236, 251, 243; --panel-rgb: 250, 255, 250; --cyan-rgb: 11, 100, 72; --text-rgb: 15, 58, 45; --alert-rgb: 176, 30, 84; --voile-rgb: 12, 60, 48;
+  --sur: #fff; --bg2: #ffe0d6; --art: #dff6ea; --eclat: #c2337a; --dim: 0.92; --faint: 0.82; --verre: 0.92; --verre2: 0.98; --radius: 24px;
+  --f-title: 'Quicksand', system-ui, sans-serif; --f-body: 'Quicksand', system-ui, sans-serif; --f-mono: 'Quicksand', system-ui, sans-serif; font-weight: 600;
+}
+:root[data-th="3"] .glass { border-radius: 52px 14px 52px 14px; }
+:root[data-th="3"] .card { border-radius: 40px 10px 40px 10px; }
+:root[data-th="3"] :is(.btn, .fact, .jitem, .toast) { border-radius: 20px 6px 20px 6px; }
+:root[data-th="3"] .btn--primary { background: #0b6448; }
+:root[data-th="3"] .year { border-radius: 18px 5px 18px 5px; background: #a4ecc2; border-color: #0f4a38; }
+:root[data-th="3"] .year:nth-child(3n) { background: #ffbfd8; }
+:root[data-th="3"] .year:nth-child(3n + 1) { background: #fffdf2; }
+:root[data-th="3"] h1, :root[data-th="3"] h2 { font-weight: 700; }
+:root[data-th="3"] .scanlines { display: none; }
+
+/* ───────────── communs aux quatre ───────────── */
+:root[data-th] body { background: rgb(var(--bg-rgb)); }
+:root[data-th] :is(.eyebrow, .btn) { font-weight: 700; }
+:root[data-th] .year.is-sealed { background: rgba(var(--bg-rgb), 0.82); color: rgb(var(--text-rgb)); }
+:root[data-th] .year.is-selected { background: rgb(var(--cyan-rgb)); color: var(--sur); }
+/* le texte posé sur l'orage a toujours une plaque derrière lui */
+:root[data-th] :is(.timeline-head, .room__head, .sealed) { padding: 18px 22px; border-radius: var(--radius); background: rgba(var(--panel-rgb), var(--verre)); border: 1px solid var(--line); }
+:root[data-th] .intro__title { text-shadow: none; }
+.archive__actions, .archive__end { flex-wrap: wrap; }
+.overlay { color: var(--text); font-family: var(--f-body); }
+@media (max-width: 720px) {
+  :root[data-th] .timeline-head { padding: 10px 14px; }
+  :root[data-th="3"] .glass { border-radius: 34px 10px 34px 10px; }
+}
+
+:root[data-th] :is(.glass, .card, .topbar, .journal-fab, .toast, .modal) { -webkit-backdrop-filter: none; backdrop-filter: none; } /* le fond bouge : flouter coûterait trop cher */
+:root[data-th] .intro__title { letter-spacing: 0.03em; }
+.intro__lead, .intro__mission, .room__title { text-wrap: balance; }
+:root[data-th] .timeline-head { z-index: 250; }
+:root[data-th] .timeline-head__title { line-height: 1.1; }
+@media (min-width: 1000px) { .timeline-head { max-width: 290px; } .cloud { left: 250px; } }

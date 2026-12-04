@@ -33,6 +33,19 @@ Les lieux et les souvenirs sont dans `data/monde.json`. Pour l'équipe : [EQUIPE
 | 6 | Grande allée | Le même chat passe deux fois | Le déjà-vu, signe d'un souvenir rejoué |
 | 7 | Plan, en bas à droite | Le plan montre un lieu qui n'existe pas | Se méfier aussi de l'interface |
 
-**Le Nuage.** Au sud-ouest, un nuage avale le visiteur et le jette dans le multivers (`/multivers`). Le jeu y photographie un vrai projet de l'équipe, en fait une copie et y glisse des anomalies : un mot à l'envers, un chiffre changé, une image retournée. Il faut comparer les deux univers. Trois manches, de une à trois anomalies, différentes à chaque partie.
+**Le Nuage.** Au sud-ouest, un nuage avale le visiteur et le jette dans le **Musée 2046** (`/c/bug-dans-la-matrice/`, [code d'origine](https://github.com/chadyosman06-cyber/evolutionMuseum)). Huit archives y ont été modifiées. Après cinq années consultées, l'enquête commence. Dans une pièce, on choisit une ligne ou un détail de l'image, puis « Signaler l'incohérence ». Les salles s'ouvrent l'une après l'autre.
+
+| Salle | Pièce | À signaler | Pourquoi |
+|---|---|---|---|
+| I | Soirée d'ouverture du Café | L'appareil lumineux, au centre de la photo | L'holo-ardoise date de 2038 |
+| II | Portrait du fondateur | « Inchangé depuis 2019 », à la deuxième ouverture | Ses yeux, sa bague et l'horloge ont bougé |
+| II | Chambre d'écho | Le registre des visites | Le badge dit « Première visite » |
+| III | Biographie d'Inès Morel | Le décès ou la conférence | Morte en 2041, elle parle en 2044 |
+| III | Carnet neuronal | Premier prototype : 2024 | La chronologie dit 2029 |
+| IV | Livre d'or | Le message d'E. Venn | Daté de 2042, avant l'ouverture |
+| IV | Plan de l'architecte | La salle VI | Le musée n'a que cinq espaces |
+| IV | Dossier K-31 | « Observé » ou « Prédit » | Un dossier de 2031 décrit la visite en direct |
+
+Les huit trouvées, l'Archive interdite s'ouvre et le Nuage s'apaise dans le monde. De là, « Tomber plus loin » mène au multivers (`/multivers`) : le jeu y copie un vrai projet de l'équipe et y glisse des anomalies.
 
 Quand les sept sont signalées, le Bureau des anomalies révèle la huitième : le visiteur lui-même.

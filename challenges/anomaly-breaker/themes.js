@@ -108,7 +108,7 @@ const gagnes = new Set((Array.isArray(lire('themes', [])) ? lire('themes', []) :
 let choix = ici, T = null; // choix : 0 à 3, « o » (l'original) ou « m » (le multivers)
 const ouvert = (c) => c === 'o' || c === ici || (c === 'm' ? gagnes.size === 4 : gagnes.has(c));
 const AB = window.AB = {
-  ici, calme, get T() { return T; }, change() {},
+  mondes: M, ici, calme, get T() { return T; }, change() {},
   poser(i) { const n = M[i] || null; if (n === T && AB.pret) return; AB.pret = true; T = n; if (n) document.documentElement.dataset.th = i; else delete document.documentElement.dataset.th; AB.change(); },
   choisir(c) { choix = c; AB.poser(c === 'm' ? ici : c); },
   // dans le multivers, chaque ère se joue dans un autre monde, et le boss les traverse tous

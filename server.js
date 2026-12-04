@@ -136,7 +136,7 @@ app.get("/collection", wrap(async (req, res) => {
   const m = await carte();
   res.send(page("Version texte", `<h1>Le musée des réussites</h1>
 <p class="chapo">Ce que l'Humanité a réussi entre 2006 et 2046. Jusqu'en 2026, tout est vrai. Après, ce sont des souvenirs du futur, que nous avons imaginés.</p>
-<h2>Les lieux</h2><ul class="fiches">${m.lieux.map((l) => `<li><h3>${esc(l.nom)}</h3><p>${esc(l.texte)}</p>${l.projet ? `<p><a href="${esc(l.projet.href)}">Entrer : ${esc(l.projet.title)}</a></p>` : "<p><em>Ce lieu attend son projet.</em></p>"}</li>`).join("")}</ul>
+<h2>Les lieux</h2><ul class="fiches">${m.lieux.map((l) => `<li><h3>${esc(l.nom)}</h3><p>${esc(l.texte)}</p>${l.projet ? `<p><a href="${esc(l.projet.href)}">Entrer : ${esc(l.projet.title)}</a></p>` : "<p><em>Ce lieu attend son projet.</em></p>"}</li>`).join("")}<li><h3>Le Nuage</h3><p>Il a avalé tout un musée. Dedans, huit archives ont été modifiées.</p><p><a href="/c/bug-dans-la-matrice/">Entrer : Musée 2046</a></p></li></ul>
 <h2>Les souvenirs</h2><ul class="fiches">${m.souvenirs.map((s) => `<li><p class="an">${s.an}${s.an > 2026 ? " <span>imaginé</span>" : ""}</p><h3>${esc(s.titre)}</h3><p>${esc(s.texte)}</p></li>`).join("")}</ul>`));
 }));
 
