@@ -23,7 +23,19 @@ const DEMOS = {
     const y = haut(40 + d), p = Math.cos((40 + d) / 26) * 0.5; g.save(); g.translate(40, y); g.rotate(p); g.fillStyle = "#5f7fca"; g.beginPath(); g.ellipse(0, 0, 14, 7, 0, 0, 7); g.moveTo(-11, 0); g.lineTo(-22, -7); g.lineTo(-19, 0); g.lineTo(-22, 6); g.fill(); g.fillStyle = "#fff"; g.beginPath(); g.arc(8, -1, 1.6, 0, 7); g.fill(); g.restore();
   },
 };
+// les thèmes d'Anomaly Breaker déjà débloqués : une étoile au-dessus de la petite borne de leur génération
+let themes = [], lu = -1e9;
+function etoiles(g, f, t) {
+  if (t - lu > 1000) { lu = t; try { themes = JSON.parse(localStorage.getItem("themes")) || []; } catch { themes = []; } }
+  [-150, -112, 110, 148].forEach((k, i) => {
+    if (!themes.includes?.(i)) return;
+    const x = f.x + 72 + k, y = f.y + 138 + Math.sin(t / 350 + i) * 3; g.beginPath();
+    for (let n = 0; n < 10; n++) { const a = n * 0.6283 - 1.5708, r = n % 2 ? 6 : 13; g.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); }
+    g.closePath(); g.lineJoin = "round"; g.lineWidth = 5; g.strokeStyle = "#1d2a36"; g.stroke(); g.fillStyle = "#ffd83d"; g.fill();
+  });
+}
 export function demo(g, f, t) {
+  etoiles(g, f, t);
   g.save(); g.translate(f.x, f.y); g.beginPath(); g.rect(0, 0, f.w, f.h); g.clip(); DEMOS[f.jeu](g, f.w, f.h, t);
   if (t % 2400 < 1300) { g.font = "600 24px Lexend, sans-serif"; g.textAlign = "center"; g.lineWidth = 5; g.lineJoin = "round"; g.strokeStyle = "#0a0f1e"; g.strokeText("JOUEZ !", f.w / 2, f.h / 2 + 9); g.fillStyle = "#fff"; g.fillText("JOUEZ !", f.w / 2, f.h / 2 + 9); }
   g.restore();

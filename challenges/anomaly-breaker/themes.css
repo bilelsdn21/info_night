@@ -1,0 +1,47 @@
+/* Les quatre thèmes d'Anomaly Breaker. Sans data-th, le jeu garde exactement son style d'origine. */
+:root[data-th="0"]{--bg:#3f86c4;--mint:#c8f58a;--amb:#ffe14d;--cream:#fff6dc;--org:#d8432f;--ink:#2b1d12;--ff:"Jersey 10","Courier New",monospace;--v1:rgba(16,40,70,.74);--v2:rgba(16,40,70,.1)}
+:root[data-th="1"]{--bg:#120a2b;--mint:#7fe9ff;--amb:#ffd86b;--cream:#fff;--org:#d81b74;--ink:#1d1140;--ff:"Fredoka","Baloo 2",system-ui,sans-serif;--v1:rgba(24,10,56,.74);--v2:rgba(24,10,56,.1)}
+:root[data-th="2"]{--bg:#06182c;--mint:#8ff8ee;--amb:#ffe3a0;--cream:#f1faff;--org:#0b6f86;--ink:#0d2a44;--ff:"Exo 2",system-ui,sans-serif;--v1:rgba(5,20,38,.74);--v2:rgba(5,20,38,.1)}
+:root[data-th="3"]{--bg:#9fdcd0;--mint:#d2ffe4;--amb:#ffe08a;--cream:#fffdf2;--org:#b8326f;--ink:#0f4a38;--ff:"Quicksand",system-ui,sans-serif;--v1:rgba(10,58,46,.74);--v2:rgba(10,58,46,.1)}
+:root[data-th] #ov:not(:empty){background:radial-gradient(ellipse at center,var(--v1),var(--v2))}
+:root[data-th="0"] :is(.btn,.panel,.card,.holo,.it,.it img,.chips img,#ctl button,.th){border-radius:0}
+:root[data-th="0"] .btn{box-shadow:inset -.2em -.2em 0 rgba(0,0,0,.25),inset .2em .2em 0 rgba(255,255,255,.45),0 0 0 .14em #2b1d12}
+:root[data-th="1"] .btn.pri{background:linear-gradient(100deg,#d81b74,#7a3df0);box-shadow:0 0 1.3em rgba(255,63,154,.7)}
+:root[data-th="2"] :is(.btn,.it,.card,.th){border-radius:.5em}
+:root[data-th="2"] .btn{box-shadow:0 0 0 .1em rgba(143,248,238,.6),0 0 1.2em rgba(111,245,228,.3)}
+:root[data-th="3"] :is(.btn,.it,.card,.th,.panel){border-radius:1.5em .35em 1.5em .35em}
+
+h2{text-wrap:balance}
+:root[data-th] #ov>:is(h1,h2,h3,p){text-shadow:0 .07em 0 var(--v),0 0 .35em var(--v),0 0 .7em var(--v)}
+:root[data-th="0"]{--v:#10283f;font-synthesis:none}
+:root[data-th="0"] #app :is(.btn,.th,.panel,.holo p,.hst,.card,.it){font-size:1.25em;line-height:1.15}
+:root[data-th="0"] #app .th{font-size:1em;min-width:5.8em}
+:root[data-th="0"] h2{font-size:1.7em}
+:root[data-th="0"] .tag{font-size:1.5em}
+:root[data-th="0"] h1{font-size:5.6em}
+:root[data-th="0"] :is(#thd,#gain){font-size:1.35em}
+:root[data-th="0"] #gain{border-radius:0}
+:root[data-th="1"]{--v:#180a38}
+:root[data-th="2"]{--v:#051426}
+:root[data-th="3"]{--v:#0a3a2e}
+
+/* la rangée de thèmes, dans le menu */
+.ths{display:flex;flex-wrap:wrap;gap:.45em;justify-content:center;margin-top:.5em}
+.th{font:inherit;font-size:.85em;line-height:1.15;min-width:7em;padding:.45em .7em;border:.16em solid rgba(255,255,255,.28);border-radius:.8em;background:rgba(6,22,26,.72);color:var(--cream);cursor:pointer}
+.th small{display:block;font-size:.85em;opacity:.9}
+.th[aria-pressed=true]{border-color:var(--amb);background:var(--cream);color:var(--ink)}
+.th.lk{color:#c3cfd0;border:.16em dashed rgba(255,255,255,.35)}
+.th:focus-visible,#ctl button:focus-visible,.it:focus-visible{outline:.2em solid #fff;outline-offset:.15em}
+#thd{margin:0;min-height:1.4em;font-size:.95em;color:var(--cream)}
+#gain{position:absolute;left:50%;top:70%;width:max-content;max-width:92%;transform:translateX(-50%);z-index:3;padding:.6em 1.4em;border-radius:1em;background:var(--amb);color:#1d1a10;font-size:1.1em;text-align:center;pointer-events:none;transition:opacity .5s}
+#gain:empty{opacity:0}
+
+/* téléphone tenu droit : les menus sortent du cadre 4:3 pour rester lisibles */
+@media (max-aspect-ratio:1/1){
+  #app{font-size:min(3.3vw,17px)}
+  #ov:not(:empty){position:fixed;overflow-y:auto;justify-content:safe center;touch-action:pan-y}
+  h1{font-size:3.4em}
+  #ov:not(:empty)~#ctl{display:none!important}
+  #ctl{top:auto;bottom:-3.4em}
+  #ctl button{font-size:1.1em;width:44px;height:44px}
+}

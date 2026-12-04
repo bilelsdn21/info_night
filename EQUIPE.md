@@ -33,6 +33,7 @@ Réservé aux équipes de sites situés en France.
 - [ ] Outils de création gratuits, aucun contenu protégé
 
 ## L'Arcade : le jeu de l'équipe
+Déjà intégré : **Anomaly Breaker** ([code d'origine](https://github.com/chadyosman06-cyber/CodeBreaker)), dans `challenges/anomaly-breaker/`. Y jouer depuis chacun des quatre mondes débloque ses quatre thèmes, puis le Multivers. Pour le remplacer par une nouvelle version, déposez-la sur le site :
 - [ ] Un jeu qui s'ouvre dans le navigateur (HTML/JavaScript, Phaser, ou un export web de Unity, Godot, Construct…)
 - [ ] La page principale s'appelle `index.html`, et aucun fichier ne dépasse 25 Mo
 - [ ] Jouable au clavier et au doigt, avec les commandes affichées au début
