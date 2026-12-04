@@ -104,7 +104,18 @@ app.get("/c/:slug/*", wrap(async (req, res, next) => {
   }
   if (file) {
     res.set("Cache-Control", "no-cache").type(path.extname(rel) || "application/octet-stream");
-    return res.send(/\.html?$/i.test(rel) ? avecRetour(file.data.toString("utf8")) : file.data);
+    if (/\.html?$/i.test(rel)) return res.send(avecRetour(file.data.toString("utf8")));
+    // jeux Unity compressés : le navigateur doit savoir les ouvrir
+    const z = rel.match(/(\.(?:js|wasm|data|json))\.(gz|br)$/i);
+    if (z) return res.type(z[1]).set("Content-Encoding", z[2].toLowerCase() === "gz" ? "gzip" : "br").send(file.data);
+    // vidéos : Safari et l'iPhone les demandent par morceaux
+    const bouts = req.range(file.data.length);
+    res.set("Accept-Ranges", "bytes");
+    if (Array.isArray(bouts) && bouts.type === "bytes" && bouts.length === 1) {
+      const { start, end } = bouts[0];
+      return res.status(206).set("Content-Range", `bytes ${start}-${end}/${file.data.length}`).send(file.data.subarray(start, end + 1));
+    }
+    return res.send(file.data);
   }
   if (req.params[0]) return next();
   const s = summarize(c);

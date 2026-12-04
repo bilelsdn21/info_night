@@ -3,6 +3,7 @@ import { PHRASES, autres, rejoindre, renommer, parler, glisser } from "/js/ensem
 import { L, H, MUSEE, STATUE, BUREAU, LAC, HORLOGE, NUAGE, peindre } from "/js/decor.js";
 import { PAYSAGES } from "/js/paysages.js";
 import { ciel } from "/js/ciel.js";
+import { demo } from "/js/arcade.js";
 
 const $ = (id) => document.getElementById(id);
 const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -35,7 +36,7 @@ const ANOMALIES = [
   { id: "lampe", x: 1880, y: 850, r: 95, t: "Cette lampe éclaire en noir.", i: "Sur le chemin du théâtre, une lampe fait mal son travail." },
   { id: "feuilles", x: 1640, y: 1080, r: 100, t: "Les feuilles montent.", i: "À l'est de la place, l'automne se trompe de sens." },
   { id: "chat", x: 1300, y: 1420, r: 160, t: "Le même chat, deux fois.", i: "Attendez un peu sur la grande allée. Un chat passe. Comptez." },
-  { id: "plan", x: FAUX.x, y: FAUX.y, r: 120, t: "Ce lieu n'existe que sur le plan.", i: "Le plan montre six lieux. En avez-vous visité six ?" },
+  { id: "plan", x: FAUX.x, y: FAUX.y, r: 120, t: "Ce lieu n'existe que sur le plan.", i: "Le plan montre sept lieux. En avez-vous visité sept ?" },
 ];
 
 // ---------- écran ----------
@@ -391,7 +392,8 @@ function dessiner(t) {
   const ub = bascule ? Math.max(0, t - bascule.t) / 1100 : 1; if (ub >= 1) bascule = null;
   if (bascule) { fond(bascule.toile); g.save(); g.beginPath(); g.arc(j.x, j.y, ub * ub * Math.hypot(vw, vh), 0, 7); g.clip(); fond(toile); g.restore(); } else fond(toile);
   for (const f of fenetres) {
-    if (f.ecran) { // l'écran du cinéma
+    if (f.jeu) demo(g, f, calme ? 4000 : t);
+    else if (f.ecran) { // l'écran du cinéma
       const c = f.ecran === "passe" ? ["#e7d3a8", "#b98a5e", "#7c9a8a"] : f.ecran === "proche" ? ["#6ff5e4", "#8fa8ff", "#f6d9ff"] : f.ecran === "ville" ? ["#ff5fa8", "#5fe3ff", "#ffd35f"] : ["#bff3ff", "#7fd8c8", "#f6b7a0"], k = calme ? 0 : Math.floor(t / 900);
       for (let i = 0; i < 3; i++) r(c[(i + k) % 3], f.x + 18 + i * 98, f.y + 20 + ((i * 37 + k * 23) % 50), 84, 70, 6);
     } else if (!f.seuil || f.seuil <= trouves.size) r(`rgba(${f.c},.95)`, f.x, f.y, f.w, f.h, 2);

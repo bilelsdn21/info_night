@@ -32,5 +32,10 @@ Réservé aux équipes de sites situés en France.
 - [ ] Elle présente une partie de notre projet, avec une histoire et un message clair pour le grand public
 - [ ] Outils de création gratuits, aucun contenu protégé
 
+## L'Arcade : le jeu de l'équipe
+- [ ] Un jeu qui s'ouvre dans le navigateur (HTML/JavaScript, Phaser, ou un export web de Unity, Godot, Construct…)
+- [ ] La page principale s'appelle `index.html`, et aucun fichier ne dépasse 25 Mo
+- [ ] Jouable au clavier et au doigt, avec les commandes affichées au début
+
 ## Le monde lui-même : [Bug dans la matrice](https://www.nuitdelinfo.com/defis/01a1d3ab-7a58-72c4-8e3b-b460b18865f6)
 Déjà intégré. Ne montrez pas la fin du README au jury avant qu'il ait joué.

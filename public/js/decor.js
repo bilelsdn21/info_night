@@ -43,6 +43,7 @@ export function peindre(lieux, m) {
     [[1200, 960], [1000, 860], [760, 700], [540, 590]], [[1400, 960], [1620, 840], [1850, 690], [2060, 590]],
     [[1300, 1330], [1100, 1330], [800, 1310], [460, 1270]], [[1300, 1330], [1500, 1330], [1800, 1310], [2080, 1270]],
     [[1120, 1330], [960, 1430], [860, 1530], [780, 1620]], [[2080, 1290], [2230, 1500], [2300, 1660]],
+    [[1300, 1560], [1470, 1630], [1660, 1705], [1870, 1715]],
   ].map((c) => lisser(c));
   const ombre = (x, y, rx, ry = rx * 0.25) => rond("rgba(0,10,12,.4)", x, y, rx, ry);
   const outils = { g, alea, rect, poly, rond, trait, halo, lum, poser, ombre, lisser, chemins, moulins, L, H, LAC };
@@ -110,6 +111,34 @@ export function peindre(lieux, m) {
       if (!projet) return;
       bloc(x, y - 20, 170, 70, 0, P); poly(P.toit, [x - 100, y - 88], [x, y - 150], [x + 100, y - 88]); fenetre(x - 66, y - 70, 26, 26, P.lum); fenetre(x + 40, y - 70, 26, 26, P.lum); porte(x, y - 20, P, 30, 40);
     },
+  };
+  // ---------- l'Arcade : une borne géante où l'on entre, et quatre petites, une par génération ----------
+  const boite = (c, x, y, w, h, r) => { g.fillStyle = c; g.beginPath(); g.roundRect(x, y, w, h, r); g.fill(); };
+  BATIMENTS.arcade = (x, y, P, e) => {
+    const S = { // corps, flanc, enseigne, lettres, accent, arrondi
+      passe: ["#e0483a", "#b0332a", "#ffd83d", "#7a2b12", "#4a9fdd", 0], ville: ["#1a1438", "#0e0a24", "#ff3f9a", "#ffffff", "#5fe3ff", 10],
+      proche: ["#eef7fb", "#b9d0de", "#12304e", "#8ff8ee", "#6ff5e4", 34], futur: ["#fdfbf0", "#cfe8d6", "#ff8fbd", "#ffffff", "#58bd94", 74],
+    }[e], [corps, flanc, ens, lettres, vif, R] = S, l = { passe: "255,215,90", ville: "255,70,160", proche: "110,245,235", futur: "255,180,215" }[e];
+    // piste de danse devant l'entrée
+    for (let a = 0; a < 12; a++) for (let b = 0; b < 3; b++) { g.globalAlpha = 0.85; boite([vif, ens, corps, flanc][(a + b * 3) % 4], x - 168 + a * 28, y + 8 + b * 17, 25, 14, e === "passe" ? 0 : 5); } g.globalAlpha = 1;
+    bloc(x, y, 350, 84, 20, P); for (const k of [-160, -124, 100, 136]) fenetre(x + k, y - 58, 24, 28, P.lum);
+    // la grande borne
+    ombre(x + 12, y + 3, 110, 14); boite(flanc, x - 92, y - 246, 196, 246, [R, R, 4, 4]); boite(corps, x - 98, y - 246, 190, 246, [R, R, 4, 4]);
+    boite(ens, x - 86, y - 236, 166, 38, e === "passe" ? 0 : [Math.min(R, 30), Math.min(R, 30), 6, 6]); g.fillStyle = lettres; g.font = "600 29px Lexend, sans-serif"; g.textAlign = "center"; g.fillText("ARCADE", x - 3, y - 206);
+    boite("#0a0f1e", x - 80, y - 192, 154, 96, e === "passe" ? 0 : 12); fenetres.push({ x: x - 72, y: y - 184, w: 138, h: 80, jeu: e });
+    poly(flanc, [x - 98, y - 88], [x + 92, y - 88], [x + 106, y - 60], [x - 112, y - 60]); // pupitre
+    trait("#1c2326", 7, [x - 62, y - 74], [x - 70, y - 98]); rond(ens, x - 71, y - 101, 10); ["#ff5a4a", "#ffd83d", "#4fd38a", "#59a8ff"].forEach((c, k) => { rond("rgba(0,0,0,.35)", x + 12 + k * 20, y - 72, 8, 6); rond(c, x + 12 + k * 20, y - 75, 8, 6); });
+    porte(x - 3, y, { trait: vif, lum: l }, 40, 34);
+    for (const k of [-62, 56]) { boite("#1c2326", x + k - 9, y - 42, 18, 26, 3); boite("#ffd83d", x + k - 2, y - 36, 4, 12, 1); } // fentes à pièces
+    lum(x, y - 145, 210, l); lum(x, y - 215, 130, l, 0.8); lum(x, y + 30, 150, l, 0.35);
+    if (e === "passe") { const M = ["..#...#..", "...###...", ".#######.", "##.###.##", "#########", "#.#...#.#"]; M.forEach((r, b) => [...r].forEach((c, a) => c === "#" && rect("#63cf58", x - 39 + a * 8, y - 298 + b * 8, 8, 8))); }
+    if (e === "ville") { g.lineWidth = 5; for (const [c, d] of [["#ff3f9a", 0], ["#5fe3ff", 5]]) { g.strokeStyle = c; g.beginPath(); g.roundRect(x - 98 + d, y - 246 + d, 190 - d * 2, 246 - d * 2, 10); g.stroke(); } boite("#5fe3ff", x - 46, y - 292, 86, 40, 20); boite("#1a1438", x - 41, y - 287, 76, 30, 15); trait("#5fe3ff", 5, [x - 32, y - 272], [x - 16, y - 272]); trait("#5fe3ff", 5, [x - 24, y - 280], [x - 24, y - 264]); rond("#ff3f9a", x + 12, y - 268, 5); rond("#ffd35f", x + 23, y - 276, 5); lum(x, y - 272, 100, "80,215,255"); }
+    if (e === "proche") { boite("#12304e", x - 48, y - 286, 90, 36, 16); boite("#8ff8ee", x - 38, y - 279, 70, 14, 7); g.strokeStyle = "#8ff8ee"; g.lineWidth = 3; for (const k of [124, 142]) { g.beginPath(); g.ellipse(x - 3, y - 150, k, k * 0.3, -0.12, 0.35, 2.8); g.stroke(); } lum(x, y - 270, 100, l); } // casque et anneaux
+    if (e === "futur") { trait("#58bd94", 7, [x - 3, y - 244], [x - 8, y - 270]); for (let k = 0; k < 7; k++) rond(k % 2 ? "#ffbfd8" : "#ff8fbd", x - 8 + Math.cos(k * 0.9) * 19, y - 282 + Math.sin(k * 0.9) * 15, 13, 11); rond("#ffd36e", x - 8, y - 282, 11); for (let k = 0; k < 12; k++) rond(["#58bd94", "#7fdcb2"][k % 2], x - 106 + (k % 2) * 8, y - 14 - k * 13, 10, 7); for (let k = 0; k < 10; k++) rond(["#7fdcb2", "#58bd94"][k % 2], x + 96 - (k % 2) * 7, y - 10 - k * 14, 10, 7); }
+    // les quatre générations, côte à côte
+    [[-150, "#d9d1b8", "#8d8570", "#7ff0b0"], [-112, "#2a1a55", "#ff3f9a", "#ff8fc8"], [110, "#f1f8fb", "#6ff5e4", "#9ffcff"], [148, "#7fdcb2", "#ff8fbd", "#fff1a8"]].forEach(([k, c, d, s], i) => {
+      const X = x + k, Y = y + 30, r = [0, 4, 13, [16, 16, 8, 8]][i]; ombre(X, Y + 1, 19, 5); boite(c, X - 15, Y - 58, 30, 58, r); boite(d, X - 15, Y - 25, 30, 7, 2); boite("#0a0f1e", X - 11, Y - 51, 22, 20, i ? 4 : 0); boite(s, X - 8, Y - 48, 16, 14, i ? 3 : 0); boite("#0a0f1e", X - 4, Y - 44, 3, 4, 0); boite("#0a0f1e", X + 3, Y - 44, 3, 4, 0); rond(i === 1 ? "#5fe3ff" : "#ff5a4a", X + 7, Y - 22, 3); trait("#1c2326", 2.5, [X - 6, Y - 21], [X - 8, Y - 29]); lum(X, Y - 38, 46, l, 0.6);
+    });
   };
   for (const l of lieux) {
     const e = pays.natif, P = EPOQUES[e];
